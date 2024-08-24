@@ -1,12 +1,7 @@
+import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
-import {
-  aws_ec2 as ec2,
-  aws_ecr as ecr,
-  aws_ecs as ecs,
-  aws_ecs_patterns as ecsPatterns,
-  aws_elasticloadbalancingv2 as elbv2,
-  aws_ssm as ssm,
-} from "aws-cdk-lib";
+import { aws_ec2 as ec2, aws_ecr as ecr, aws_ssm as ssm } from "aws-cdk-lib";
+import { PolicyStatement, type Role } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
 
@@ -39,7 +34,7 @@ class Vpc extends Construct {
 }
 
 type FargateProps = {
-  vpc: ec2.IVpc;
+  vpcConnector: apprunner.IVpcConnector;
   repository: ecr.IRepository;
   env: Environment;
 };
@@ -73,67 +68,45 @@ export class Application extends Construct {
       stringValue: auth0ClientSecretValue,
     });
 
-    const cluster = new ecs.Cluster(this, "FargateCluster", {
-      vpc: props.vpc,
+    // Currently we need simple architecture, so we use single AppRunner service.
+    // In the future, we can split the service into multiple services.
+    // For example, split the service into API service and scraping service.
+    const svc = new apprunner.Service(this, "ApiService", {
+      autoDeploymentsEnabled: true,
+      cpu: apprunner.Cpu.ONE_VCPU,
+      memory: apprunner.Memory.FOUR_GB,
+      healthCheck: apprunner.HealthCheck.http({
+        path: "/healthz",
+      }),
+      source: apprunner.Source.fromEcr({
+        repository: props.repository,
+        imageConfiguration: {
+          port: 8000,
+          environmentSecrets: {
+            AUTH0_DOMAIN: apprunner.Secret.fromSsmParameter(auth0Domain),
+            AUTH0_CLIENT_ID: apprunner.Secret.fromSsmParameter(auth0ClientId),
+            AUTH0_CLIENT_SECRET: apprunner.Secret.fromSsmParameter(auth0ClientSecret),
+          },
+        },
+      }),
+      vpcConnector: props.vpcConnector,
     });
 
-    const taskDefinition = new ecs.FargateTaskDefinition(this, "TaskDef", {
-      memoryLimitMiB: 4096,
-      cpu: 1024,
-    });
-
-    const container = taskDefinition.addContainer("Container", {
-      image: ecs.ContainerImage.fromEcrRepository(props.repository),
-      secrets: {
-        AUTH0_DOMAIN: ecs.Secret.fromSsmParameter(auth0Domain),
-        AUTH0_CLIENT_ID: ecs.Secret.fromSsmParameter(auth0ClientId),
-        AUTH0_CLIENT_SECRET: ecs.Secret.fromSsmParameter(auth0ClientSecret),
-      },
-      logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
-    });
-
-    container.addPortMappings({
-      containerPort: 8000,
-    });
-
-    // const certificate = acm.Certificate.fromCertificateArn(
-    //   this,
-    //   "Certificate",
-    //   props.env === "dev"
-    //     ? "arn:aws:acm:ap-northeast-1:654654532800:certificate/aa814a36-ae53-482e-8511-269b0190a860"
-    //     : "arn:aws:acm:ap-northeast-1:590184070477:certificate/513d7311-23a0-4ae6-b215-7ef5132fd884",
-    // );
-
-    // const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
-    //   hostedZoneId: props.env === "dev" ? "Z0077836158UA21GAPQYI" : "Z031916710CTL6BZXAN74",
-    //   zoneName: "thepen.com",
-    // });
-
-    const loadBalancedEcsService = new ecsPatterns.ApplicationLoadBalancedFargateService(this, "FargateService", {
-      cluster,
-      taskDefinition: taskDefinition,
-      desiredCount: Number(1),
-      idleTimeout: cdk.Duration.minutes(1),
-      protocol: elbv2.ApplicationProtocol.HTTP,
-      publicLoadBalancer: true,
-    });
-
-    const scalableTarget = loadBalancedEcsService.service.autoScaleTaskCount({
-      minCapacity: 1,
-      maxCapacity: 8,
-    });
-
-    scalableTarget.scaleOnCpuUtilization("CpuScaling", {
-      targetUtilizationPercent: 60,
-    });
-
-    scalableTarget.scaleOnMemoryUtilization("MemoryScaling", {
-      targetUtilizationPercent: 60,
-    });
-
-    loadBalancedEcsService.targetGroup.configureHealthCheck({
-      path: "/healthz",
-    });
+    // TODO: Remove this after the following issue is resolved.
+    // https://github.com/aws/aws-cdk/issues/26640
+    // As a workaround, we add the following permissions to the service role for now.
+    (svc.node.findChild("AccessRole") as Role).addToPrincipalPolicy(
+      new PolicyStatement({
+        actions: [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:DescribeImages",
+          "ecr:GetAuthorizationToken",
+          "ecr:GetDownloadUrlForLayer",
+        ],
+        resources: [props.repository.repositoryArn],
+      }),
+    );
   }
 }
 
@@ -146,11 +119,18 @@ export class BackendStack extends cdk.Stack {
     super(scope, id, props);
 
     const vpc = new Vpc(this, "Vpc");
+    const vpcConnector = new apprunner.VpcConnector(this, "VpcConnector", {
+      vpc: vpc.vpc,
+      vpcSubnets: vpc.vpc.selectSubnets({
+        subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS,
+      }),
+    });
+
     const repository = ecr.Repository.fromRepositoryName(this, "ApiRepository", "pen-editor-api");
 
     new Application(this, "Application", {
-      vpc: vpc.vpc,
       repository,
+      vpcConnector,
       env: props.env,
     });
   }
