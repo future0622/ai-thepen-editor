@@ -1,0 +1,103 @@
+{
+  "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:557690624776:task-definition/BackendStackApplicationTaskDefA87C150F:6",
+  "containerDefinitions": [
+    {
+      "name": "Container",
+      "image": "557690624776.dkr.ecr.ap-northeast-1.amazonaws.com/pen-editor-api:latest",
+      "cpu": 0,
+      "links": [],
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "entryPoint": [],
+      "command": [],
+      "environment": [],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "secrets": [
+        {
+          "name": "AUTH0_DOMAIN",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_DOMAIN"
+        },
+        {
+          "name": "AUTH0_CLIENT_ID",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_ID"
+        },
+        {
+          "name": "AUTH0_CLIENT_SECRET",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_SECRET"
+        }
+      ],
+      "dnsServers": [],
+      "dnsSearchDomains": [],
+      "extraHosts": [],
+      "dockerSecurityOptions": [],
+      "dockerLabels": {},
+      "ulimits": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "BackendStack-ApplicationTaskDefContainerLogGroupC6038222-zph88YnLJxMj",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "FargateApp"
+        },
+        "secretOptions": []
+      },
+      "systemControls": [],
+      "credentialSpecs": []
+    }
+  ],
+  "family": "BackendStackApplicationTaskDefA87C150F",
+  "taskRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefTaskRoleC1695C6D-vdMrW1Odp0ao",
+  "executionRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefExecutionRole95B6B7C-ClWeSRvds7Eq",
+  "networkMode": "awsvpc",
+  "revision": 6,
+  "volumes": [],
+  "status": "ACTIVE",
+  "requiresAttributes": [
+    {
+      "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+    },
+    {
+      "name": "ecs.capability.execution-role-awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.ecr-auth"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.task-iam-role"
+    },
+    {
+      "name": "ecs.capability.execution-role-ecr-pull"
+    },
+    {
+      "name": "ecs.capability.secrets.ssm.environment-variables"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+    },
+    {
+      "name": "ecs.capability.task-eni"
+    }
+  ],
+  "placementConstraints": [],
+  "compatibilities": ["EC2", "FARGATE"],
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "4096",
+  "registeredAt": "2024-08-24T07:44:39.193Z",
+  "registeredBy": "arn:aws:sts::557690624776:assumed-role/cdk-hnb659fds-cfn-exec-role-557690624776-ap-northeast-1/AWSCloudFormation",
+  "tags": []
+}
