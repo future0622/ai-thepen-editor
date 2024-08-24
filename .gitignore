@@ -1,0 +1,13 @@
+**/__pycache__
+**/node_modules
+**/dist
+.env
+**/*.log
+!.vscode
+.idea
+.DS_Store
+**/.firebase
+api/build
+scripts
+.env.prod
+.env.dev

@@ -1,0 +1,16 @@
+html, body, #root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+div[class^="MUIDataTable-liveAnnounce-"] {
+  display: none;
+}
+div[aria-live="polite"] {
+  display: none;
+}
+div[class^="PrivatePickersFadeTransitionGroup-"] > div[aria-live="polite"] {
+  display: block;
+}

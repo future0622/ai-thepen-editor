@@ -1,0 +1,18 @@
+import type { User } from "@auth0/auth0-react";
+import { atom } from "recoil";
+import { RECOIL_ATOM_KEYS } from "./recoil-key";
+
+export const accessTokenState = atom<string>({
+  key: RECOIL_ATOM_KEYS.ACCESS_TOKEN,
+  default: "",
+});
+
+export const currentUserState = atom<User>({
+  key: RECOIL_ATOM_KEYS.CURRENT_USER,
+  default: undefined,
+});
+
+export const submittingState = atom<boolean>({
+  key: RECOIL_ATOM_KEYS.SUBMITTING,
+  default: false,
+});
