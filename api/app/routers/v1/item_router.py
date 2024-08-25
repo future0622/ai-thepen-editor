@@ -15,14 +15,13 @@ from app.types.vos.item_vo import ItemVO
 
 
 router = APIRouter(
-    redirect_slashes=False,
     prefix="/v1/items",
     tags=["items"],
     responses={404: {"description": "Not found"}},
 )
 
 
-@router.get("/")
+@router.get("")
 async def get_items(offset: int, limit: int, auth0_user_id: str = Security(auth.verify)):
     param = ItemGetParam(offset=offset, limit=limit)
     return item_service.get(auth0_user_id, param)
@@ -33,7 +32,7 @@ async def find_item(id: str, auth0_user_id: str = Security(auth.verify)):
     return item_service.find(auth0_user_id)
 
 
-@router.post("/")
+@router.post("")
 async def create_item(item: ItemVO, auth0_user_id: str = Security(auth.verify)):
     return item_service.create(auth0_user_id)
 
