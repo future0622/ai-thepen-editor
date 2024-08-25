@@ -8,7 +8,6 @@ export const ItemRequest = {
     return response.data;
   },
   async get(accessToken: string, params: ItemGetParams): Promise<ItemVO[]> {
-    console.log(import.meta.env.VITE_APP_API_BASE_URL);
     const axios = AxiosUtil.createBase(accessToken);
     const response = await axios.get<ItemVO[]>("/items", { params }).catch(() => {
       return { data: [] };

@@ -1,12 +1,11 @@
 from app.routers.v1 import item_router
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware, HTTPSRedirectMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    HTTPSRedirectMiddleware,
     allow_origins=["*"],  # 許可したいオリジンを指定
     allow_credentials=True,
     allow_methods=["*"],  # 許可するHTTPメソッド (GET, POST など)
