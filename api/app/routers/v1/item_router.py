@@ -15,6 +15,7 @@ from app.types.vos.item_vo import ItemVO
 
 
 router = APIRouter(
+    redirect_slashes=False,
     prefix="/v1/items",
     tags=["items"],
     responses={404: {"description": "Not found"}},
