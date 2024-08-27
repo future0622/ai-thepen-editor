@@ -16,3 +16,13 @@ export const submittingState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.SUBMITTING,
   default: false,
 });
+
+export const rightSideMenuState = atom<boolean>({
+  key: RECOIL_ATOM_KEYS.RIGHT_SIDE_MENU,
+  default: false,
+});
+
+export const leftSideMenuState = atom<boolean>({
+  key: RECOIL_ATOM_KEYS.LEFT_SIDE_MENU,
+  default: false,
+});

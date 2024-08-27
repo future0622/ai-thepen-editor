@@ -5,6 +5,8 @@ export const RECOIL_ATOM_KEYS = {
   ACCESS_TOKEN: `${ATOM}access-token`,
   CURRENT_USER: `${ATOM}current-user`,
   SUBMITTING: `${ATOM}submitting`,
+  RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
+  LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {
