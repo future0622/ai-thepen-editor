@@ -1,5 +1,6 @@
 import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
+import { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({
@@ -19,10 +20,20 @@ export const submittingState = atom<boolean>({
 
 export const rightSideMenuState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.RIGHT_SIDE_MENU,
-  default: false,
+  default: true,
 });
 
 export const leftSideMenuState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.LEFT_SIDE_MENU,
-  default: false,
+  default: true,
+});
+
+export const operationHistoriesState = atom<OperationHistoryVO[]>({
+  key: RECOIL_ATOM_KEYS.OPERATION_HISTORY,
+  default: [],
+});
+
+export const mainContentWidthState = atom<number>({
+  key: RECOIL_ATOM_KEYS.MAIN_CONTENT_WIDTH,
+  default: 0,
 });

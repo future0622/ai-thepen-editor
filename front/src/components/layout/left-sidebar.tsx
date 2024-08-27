@@ -10,7 +10,11 @@ import Toolbar from "@mui/material/Toolbar";
 import { useState, type FC } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
-import { DRAWER_WIDTH, EditorMenu, EditorMenuLabel } from "../../types/const";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  LEFT_SIDEBAR_WIDTH,
+} from "../../types/const";
 type Props = {
   type: EditorMenu;
 };
@@ -28,10 +32,10 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       id="left-drawer"
       key={"left"}
       sx={{
-        width: DRAWER_WIDTH,
+        width: LEFT_SIDEBAR_WIDTH,
         flexShrink: 0,
         "& .MuiDrawer-paper": {
-          width: DRAWER_WIDTH,
+          width: LEFT_SIDEBAR_WIDTH,
         },
       }}
       variant="persistent"

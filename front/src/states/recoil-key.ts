@@ -7,6 +7,8 @@ export const RECOIL_ATOM_KEYS = {
   SUBMITTING: `${ATOM}submitting`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
+  OPERATION_HISTORY: `${ATOM}operation-history`,
+  MAIN_CONTENT_WIDTH: `${ATOM}main-content-width`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {
