@@ -6,23 +6,21 @@ import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import * as React from "react";
 import { useRecoilValue } from "recoil";
+import CropToolContent from "../components/crop";
 import DefaultHeader from "../components/layout/default-header";
 import DefaultLayout from "../components/layout/default-layout";
 import LeftSidebar from "../components/layout/left-sidebar";
 import MainContent from "../components/layout/main-content";
 import RightSidebar from "../components/layout/right-sidebar";
-import { ItemRequest } from "../requests/item-request";
 import {
-  accessTokenState,
   currentUserState,
   leftSideMenuState,
   rightSideMenuState,
 } from "../states/global-state";
-import { EditorMenu, EditorMenuLabel, MAX_FETCH_LIMIT } from "../types/const";
+import { EditorMenu, EditorMenuLabel } from "../types/const";
 
 const MainPage = () => {
   const { isAuthenticated } = useAuth0();
-  const accessToken = useRecoilValue(accessTokenState);
   const currentUser = useRecoilValue(currentUserState);
   const [tab, setTab] = React.useState(EditorMenu.crop);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
@@ -32,14 +30,6 @@ const MainPage = () => {
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentUser]);
-
-  const onClickAuthTest = async (): Promise<void> => {
-    const result = await ItemRequest.get(accessToken, {
-      offset: 0,
-      limit: MAX_FETCH_LIMIT,
-    });
-    console.log(result);
-  };
 
   const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
     setTab(newValue);
@@ -91,7 +81,7 @@ const MainPage = () => {
             </Tabs>
             {EditorMenu.crop === tab ? (
               <Box p={2}>
-                <Box p={2}>CROP</Box>
+                <CropToolContent />
               </Box>
             ) : EditorMenu.tag === tab ? (
               <Box p={2}>TAG</Box>
