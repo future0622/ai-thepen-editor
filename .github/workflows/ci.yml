@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  biome:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Biome
+      uses: biomejs/setup-biome@v2
+      with:
+        version: latest
+    - name: Run biome ci
+      # TODO: Enable linter and organize-imports
+      run: |
+        biome ci --linter-enabled=false --organize-imports-enabled=false .
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: yarn install --frozen-lockfile
+      working-directory: ./front
+    - run: yarn build
+      working-directory: ./front
