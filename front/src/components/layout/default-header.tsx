@@ -10,18 +10,13 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-import {
-  leftSideMenuState,
-  rightSideMenuState,
-} from "../../states/global-state";
+import { leftSideMenuState, rightSideMenuState } from "../../states/global-state";
 const DefaultHeader = () => {
   const { logout } = useAuth0();
   const navigate = useNavigate();
-  const [isOpenLeftSideMenu, setIsOpenLeftSideMenu] =
-    useRecoilState(leftSideMenuState);
+  const [isOpenLeftSideMenu, setIsOpenLeftSideMenu] = useRecoilState(leftSideMenuState);
 
-  const [isOpenRightSideMenu, setIsOpenRightSideMenu] =
-    useRecoilState(rightSideMenuState);
+  const [isOpenRightSideMenu, setIsOpenRightSideMenu] = useRecoilState(rightSideMenuState);
 
   const handleLogout = async (): Promise<void> => {
     await logout();
@@ -43,12 +38,7 @@ const DefaultHeader = () => {
       }}
     >
       <Toolbar variant="dense">
-        <IconButton
-          color="inherit"
-          aria-label="open left drawer"
-          edge="start"
-          onClick={toggleLeftSideMenu}
-        >
+        <IconButton color="inherit" aria-label="open left drawer" edge="start" onClick={toggleLeftSideMenu}>
           {isOpenLeftSideMenu ? (
             <Stack direction={"row"}>
               <ToolParameterIcon />
@@ -78,12 +68,7 @@ const DefaultHeader = () => {
         <Button sx={{ width: 100 }} color="primary" onClick={handleLogout}>
           ログアウト
         </Button>
-        <IconButton
-          color="inherit"
-          aria-label="open drawer"
-          edge="end"
-          onClick={toggleRightSideMenu}
-        >
+        <IconButton color="inherit" aria-label="open drawer" edge="end" onClick={toggleRightSideMenu}>
           {isOpenRightSideMenu ? <ChevronLeftIcon /> : <ChevronRightIcon />}
         </IconButton>
       </Toolbar>
