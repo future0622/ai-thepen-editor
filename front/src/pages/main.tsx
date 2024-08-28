@@ -11,18 +11,11 @@ import DefaultLayout from "../components/layout/default-layout";
 import LeftSidebar from "../components/layout/left-sidebar";
 import MainContent from "../components/layout/main-content";
 import RightSidebar from "../components/layout/right-sidebar";
-import { ItemRequest } from "../requests/item-request";
-import {
-  accessTokenState,
-  currentUserState,
-  leftSideMenuState,
-  rightSideMenuState,
-} from "../states/global-state";
-import { EditorMenu, EditorMenuLabel, MAX_FETCH_LIMIT } from "../types/const";
+import { currentUserState, leftSideMenuState, rightSideMenuState } from "../states/global-state";
+import { EditorMenu, EditorMenuLabel } from "../types/const";
 
 const MainPage = () => {
   const { isAuthenticated } = useAuth0();
-  const accessToken = useRecoilValue(accessTokenState);
   const currentUser = useRecoilValue(currentUserState);
   const [tab, setTab] = React.useState(EditorMenu.crop);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
@@ -32,14 +25,6 @@ const MainPage = () => {
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentUser]);
-
-  const onClickAuthTest = async (): Promise<void> => {
-    const result = await ItemRequest.get(accessToken, {
-      offset: 0,
-      limit: MAX_FETCH_LIMIT,
-    });
-    console.log(result);
-  };
 
   const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
     setTab(newValue);
@@ -53,41 +38,16 @@ const MainPage = () => {
         {/* LEFT SIDE MENU */}
         <LeftSidebar type={tab} />
         {/* MAIN  */}
-        <MainContent
-          isOpenLeftSideMenu={isOpenLeftSideMenu}
-          isOpenRightSideMenu={isOpenRightSideMenu}
-        >
+        <MainContent isOpenLeftSideMenu={isOpenLeftSideMenu} isOpenRightSideMenu={isOpenRightSideMenu}>
           <Toolbar variant="dense" />
           <Box width="100%">
-            <Tabs
-              value={tab}
-              onChange={(_, newValue) => onChangeTab(newValue)}
-              aria-label="basic tabs example"
-            >
-              <Tab
-                value={EditorMenu.crop}
-                label={EditorMenuLabel.get(EditorMenu.crop)}
-              />
-              <Tab
-                value={EditorMenu.tag}
-                label={EditorMenuLabel.get(EditorMenu.tag)}
-              />
-              <Tab
-                value={EditorMenu.fill}
-                label={EditorMenuLabel.get(EditorMenu.fill)}
-              />
-              <Tab
-                value={EditorMenu.generate}
-                label={EditorMenuLabel.get(EditorMenu.generate)}
-              />
-              <Tab
-                value={EditorMenu.upscale}
-                label={EditorMenuLabel.get(EditorMenu.upscale)}
-              />
-              <Tab
-                value={EditorMenu.transparent}
-                label={EditorMenuLabel.get(EditorMenu.transparent)}
-              />
+            <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
+              <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+              <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+              <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+              <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+              <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+              <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
             </Tabs>
             {EditorMenu.crop === tab ? (
               <Box p={2}>
