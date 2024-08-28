@@ -14,10 +14,7 @@ export const AxiosUtil = {
       responseType: "json",
     });
   },
-  createUploadFileBase(
-    accessToken?: string,
-    workspaceId?: string
-  ): AxiosInstance {
+  createUploadFileBase(accessToken?: string, workspaceId?: string): AxiosInstance {
     return axios.create({
       baseURL: import.meta.env.VITE_APP_API_BASE_URL,
       headers: {

@@ -4,10 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import { type FC } from "react";
 import { useRecoilValue } from "recoil";
-import {
-  operationHistoriesState,
-  rightSideMenuState,
-} from "../../states/global-state";
+import { operationHistoriesState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 
 const RightSidebar: FC = () => {
@@ -51,11 +48,7 @@ const RightSidebar: FC = () => {
                 </Grid>
                 <Grid item flexGrow={1} />
                 <Grid item>
-                  <Typography
-                    component={"div"}
-                    textAlign={"right"}
-                    variant={"caption"}
-                  >
+                  <Typography component={"div"} textAlign={"right"} variant={"caption"}>
                     {history.createdAt}
                   </Typography>
                 </Grid>

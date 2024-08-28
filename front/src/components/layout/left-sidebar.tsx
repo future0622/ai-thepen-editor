@@ -10,11 +10,7 @@ import Toolbar from "@mui/material/Toolbar";
 import { useState, type FC } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
-import {
-  EditorMenu,
-  EditorMenuLabel,
-  LEFT_SIDEBAR_WIDTH,
-} from "../../types/const";
+import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 type Props = {
   type: EditorMenu;
 };

@@ -6,17 +6,8 @@ import Toolbar from "@mui/material/Toolbar";
 
 import React, { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
-import {
-  leftSideMenuState,
-  mainContentWidthState,
-  rightSideMenuState,
-} from "../../states/global-state";
-import {
-  EditorMenu,
-  EditorMenuLabel,
-  LEFT_SIDEBAR_WIDTH,
-  RIGHT_SIDEBAR_WIDTH,
-} from "../../types/const";
+import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
+import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop";
 
 const MainContentWrapper = styled("main", {
@@ -87,35 +78,13 @@ const MainContent: React.FC<{
     >
       <Toolbar variant="dense" />
       <Box width="100%">
-        <Tabs
-          value={tab}
-          onChange={(_, newValue) => onChangeTab(newValue)}
-          aria-label="basic tabs example"
-        >
-          <Tab
-            value={EditorMenu.crop}
-            label={EditorMenuLabel.get(EditorMenu.crop)}
-          />
-          <Tab
-            value={EditorMenu.tag}
-            label={EditorMenuLabel.get(EditorMenu.tag)}
-          />
-          <Tab
-            value={EditorMenu.fill}
-            label={EditorMenuLabel.get(EditorMenu.fill)}
-          />
-          <Tab
-            value={EditorMenu.generate}
-            label={EditorMenuLabel.get(EditorMenu.generate)}
-          />
-          <Tab
-            value={EditorMenu.upscale}
-            label={EditorMenuLabel.get(EditorMenu.upscale)}
-          />
-          <Tab
-            value={EditorMenu.transparent}
-            label={EditorMenuLabel.get(EditorMenu.transparent)}
-          />
+        <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
+          <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+          <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+          <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+          <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
         </Tabs>
         {EditorMenu.crop === tab ? (
           <Box p={2}>

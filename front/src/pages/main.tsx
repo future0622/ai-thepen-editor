@@ -21,7 +21,6 @@ const MainPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, currentUser]);
 
-
   return (
     <DefaultLayout>
       <Box sx={{ display: "flex" }}>

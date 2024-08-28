@@ -24,9 +24,7 @@ const CropToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
 
-  const handleOnClickUploadImageBtn = async (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileLimit = 1024 * 1024 * 2;
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
@@ -42,11 +40,7 @@ const CropToolContent = () => {
 
   const handleOperateCrop = async (cropTargetRect: number[]) => {
     if (!originalImage) return;
-    const croppedImageUrl = await CropRequest.create(
-      accessToken,
-      originalImage,
-      cropTargetRect
-    );
+    const croppedImageUrl = await CropRequest.create(accessToken, originalImage, cropTargetRect);
     if (!croppedImageUrl) return;
     setOperationHistories((prev) => [
       ...prev,
@@ -64,12 +58,7 @@ const CropToolContent = () => {
     <Fragment>
       {/* 元画像 */}
 
-      <Button
-        component="label"
-        role={undefined}
-        variant="contained"
-        tabIndex={-1}
-      >
+      <Button component="label" role={undefined} variant="contained" tabIndex={-1}>
         <input
           type="file"
           multiple={false}
@@ -80,9 +69,7 @@ const CropToolContent = () => {
           onChange={handleOnClickUploadImageBtn}
         />
       </Button>
-      {previewUrl && isImageLoaded && (
-        <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />
-      )}
+      {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
     </Fragment>
   );
 };
@@ -115,8 +102,7 @@ const ImageEditor: React.FC<{
     if (containerRef.current) {
       const height = containerRef.current.offsetHeight;
       if (cropTargetRect) {
-        const newX =
-          cropTargetRect.x + (mainContentWidthValue - stageSize.width) / 2;
+        const newX = cropTargetRect.x + (mainContentWidthValue - stageSize.width) / 2;
         const newY = cropTargetRect.y + (stageSize.height - height) / 2;
         setCropTargetRect((prev) => {
           if (!prev) return null;
@@ -200,24 +186,13 @@ const ImageEditor: React.FC<{
 
   const handleOperateCrop = () => {
     if (!cropTargetRect) return;
-    const rect = [
-      cropTargetRect.x,
-      cropTargetRect.y,
-      cropTargetRect.width,
-      cropTargetRect.height,
-    ];
+    const rect = [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height];
     operateCrop(rect);
   };
 
   return (
     <Fragment>
-      <Button
-        sx={{ mx: 1 }}
-        onClick={handleOperateCrop}
-        variant="contained"
-        color="primary"
-        tabIndex={-1}
-      >
+      <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
         クロップを実行
       </Button>
       <Box
@@ -237,13 +212,7 @@ const ImageEditor: React.FC<{
           onMouseUp={handleMouseUp}
         >
           <Layer>
-            <Image
-              image={image}
-              x={position.x}
-              y={position.y}
-              scaleX={scale.x}
-              scaleY={scale.y}
-            />
+            <Image image={image} x={position.x} y={position.y} scaleX={scale.x} scaleY={scale.y} />
             {cropTargetRect && (
               <Rect
                 x={cropTargetRect.x}
