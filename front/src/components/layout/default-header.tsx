@@ -1,55 +1,93 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { Typography } from "@mui/material";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import ToolParameterIcon from "@mui/icons-material/HandymanOutlined";
 import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
 import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router-dom";
-
+import { useRecoilState } from "recoil";
+import {
+  leftSideMenuState,
+  rightSideMenuState,
+} from "../../states/global-state";
 const DefaultHeader = () => {
-  const navigate = useNavigate();
   const { logout } = useAuth0();
+  const navigate = useNavigate();
+  const [isOpenLeftSideMenu, setIsOpenLeftSideMenu] =
+    useRecoilState(leftSideMenuState);
+
+  const [isOpenRightSideMenu, setIsOpenRightSideMenu] =
+    useRecoilState(rightSideMenuState);
 
   const handleLogout = async (): Promise<void> => {
     await logout();
   };
 
+  const toggleLeftSideMenu = (): void => {
+    setIsOpenLeftSideMenu(!isOpenLeftSideMenu);
+  };
+
+  const toggleRightSideMenu = (): void => {
+    setIsOpenRightSideMenu(!isOpenRightSideMenu);
+  };
+
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static" color="primary">
-        <Toolbar variant="dense">
-          {/* <Box
-            onClick={() => navigate("/")}
-            component="img"
-            sx={{
-              height: 28,
-              ":hover": {
-                cursor: "pointer",
-              },
-            }}
-            alt="Logo"
-            src="/logo-white.png"
-            mr={2}
-          /> */}
-          <Typography
-            onClick={() => navigate("/")}
-            sx={{
-              ":hover": {
-                cursor: "pointer",
-              },
-            }}
-            variant="h6"
-            component="div"
-          >
-            PEN Editor
-          </Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          <Button variant="text" color="inherit" onClick={() => handleLogout()}>
-            ログアウト
-          </Button>
-        </Toolbar>
-      </AppBar>
-    </Box>
+    <AppBar
+      position="fixed"
+      sx={{
+        zIndex: (theme) => theme.zIndex.drawer + 1,
+      }}
+    >
+      <Toolbar variant="dense">
+        <IconButton
+          color="inherit"
+          aria-label="open left drawer"
+          edge="start"
+          onClick={toggleLeftSideMenu}
+        >
+          {isOpenLeftSideMenu ? (
+            <Stack direction={"row"}>
+              <ToolParameterIcon />
+              <ChevronLeftIcon />
+            </Stack>
+          ) : (
+            <Stack direction={"row"}>
+              <ToolParameterIcon />
+              <ChevronRightIcon />
+            </Stack>
+          )}
+        </IconButton>
+        <Typography
+          onClick={() => navigate("/")}
+          sx={{
+            width: "100%",
+            ":hover": {
+              cursor: "pointer",
+            },
+            textAlign: "center",
+          }}
+          variant="h6"
+          component="div"
+        >
+          PEN Editor
+        </Typography>
+        <Button sx={{ width: 100 }} color="primary" onClick={handleLogout}>
+          ログアウト
+        </Button>
+        <IconButton
+          color="inherit"
+          aria-label="open drawer"
+          edge="end"
+          onClick={toggleRightSideMenu}
+        >
+          {isOpenRightSideMenu ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+        </IconButton>
+      </Toolbar>
+    </AppBar>
   );
 };
 

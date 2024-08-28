@@ -18,3 +18,14 @@ export enum EditorMenu {
   upscale = "upscale",
   transparent = "transparent",
 }
+
+export const EditorMenuLabel = new Map<EditorMenu, string>([
+  [EditorMenu.crop, "切り抜き"],
+  [EditorMenu.tag, "タグ付け"],
+  [EditorMenu.fill, "ラフ修正"],
+  [EditorMenu.generate, "ペン入れ"],
+  [EditorMenu.upscale, "拡大"],
+  [EditorMenu.transparent, "背景透明化"],
+]);
+
+export const DRAWER_WIDTH = 240;

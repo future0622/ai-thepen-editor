@@ -3,7 +3,6 @@ import { type FC, Fragment, useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { accessTokenState, currentUserState } from "../../states/global-state";
 import Loading from "../common/loading";
-import DefaultHeader from "./default-header";
 
 type Props = {
   children: JSX.Element | JSX.Element[];
@@ -31,7 +30,6 @@ const DefaultLayout: FC<Props> = ({ children }) => {
 
   return accessToken && currentUser ? (
     <Fragment>
-      <DefaultHeader />
       {children}
     </Fragment>
   ) : (
