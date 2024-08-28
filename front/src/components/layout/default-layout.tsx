@@ -28,13 +28,7 @@ const DefaultLayout: FC<Props> = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return accessToken && currentUser ? (
-    <Fragment>
-      {children}
-    </Fragment>
-  ) : (
-    <Loading />
-  );
+  return accessToken && currentUser ? <Fragment>{children}</Fragment> : <Loading />;
 };
 
 export default DefaultLayout;

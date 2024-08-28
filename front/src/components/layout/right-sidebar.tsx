@@ -13,7 +13,6 @@ import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 const RightSidebar: FC = () => {
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const operationHistories = useRecoilValue(operationHistoriesState);
-
   return (
     <Drawer
       id="right-drawer"

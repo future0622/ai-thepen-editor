@@ -45,17 +45,10 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       <Toolbar variant="dense" />
       <Toolbar variant="dense">{EditorMenuLabel.get(type)}のパラメータ</Toolbar>
       <Box px={2}>
-        <FormControlLabel
-          control={<Switch defaultChecked />}
-          label="何かのスイッチ"
-        />
+        <FormControlLabel control={<Switch defaultChecked />} label="何かのスイッチ" />
         <Stack spacing={1} direction="row" sx={{ my: 1 }} alignItems="center">
           <ZoomOutOutlinedIcon />
-          <Slider
-            aria-label="Volume"
-            value={sliderValue}
-            onChange={handleChange}
-          />
+          <Slider aria-label="Volume" value={sliderValue} onChange={handleChange} />
           <ZoomInOutlinedIcon />
         </Stack>
       </Box>
