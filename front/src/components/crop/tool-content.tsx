@@ -205,9 +205,9 @@ const ImageEditor: React.FC<{
         height={540}
         style={{
           border: "1px solid lightgray",
+          backgroundColor: CANVAS_BACKGROUND_COLOR,
         }}
         ref={containerRef}
-        backgroundColor={CANVAS_BACKGROUND_COLOR}
       >
         <Stage
           ref={stageRef}
