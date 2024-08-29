@@ -7,10 +7,11 @@ import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Toolbar from "@mui/material/Toolbar";
-import { useState, type FC } from "react";
+import { type FC, useState } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH } from "../../types/const";
+import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
+import CropParamPanel from "../crop/param-panel";
 type Props = {
   type: EditorMenu;
 };
@@ -39,14 +40,29 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       open={isOpenLeftSideMenu}
     >
       <Toolbar variant="dense" />
-      <Toolbar variant="dense">{EditorMenuLabel.get(type)}のパラメータ</Toolbar>
       <Box px={2}>
-        <FormControlLabel control={<Switch defaultChecked />} label="何かのスイッチ" />
-        <Stack spacing={1} direction="row" sx={{ my: 1 }} alignItems="center">
-          <ZoomOutOutlinedIcon />
-          <Slider aria-label="Volume" value={sliderValue} onChange={handleChange} />
-          <ZoomInOutlinedIcon />
-        </Stack>
+        {EditorMenu.crop === type ? (
+          <CropParamPanel />
+        ) : EditorMenu.tag === type ? (
+          <Box p={2}>TAG</Box>
+        ) : EditorMenu.fill === type ? (
+          <Box p={2}>FILL</Box>
+        ) : EditorMenu.generate === type ? (
+          <Box p={2}>GENERATE</Box>
+        ) : EditorMenu.upscale === type ? (
+          <Box p={2}>UPSCALE</Box>
+        ) : EditorMenu.transparent === type ? (
+          <Box p={2}>TRANSPARENT</Box>
+        ) : (
+          <>
+            <FormControlLabel control={<Switch defaultChecked />} label="何かのスイッチ" />
+            <Stack spacing={1} direction="row" sx={{ my: 1 }} alignItems="center">
+              <ZoomOutOutlinedIcon />
+              <Slider aria-label="Volume" value={sliderValue} onChange={handleChange} />
+              <ZoomInOutlinedIcon />
+            </Stack>
+          </>
+        )}
       </Box>
     </Drawer>
   );

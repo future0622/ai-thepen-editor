@@ -30,3 +30,4 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
 
 export const LEFT_SIDEBAR_WIDTH = 240;
 export const RIGHT_SIDEBAR_WIDTH = 400;
+export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";

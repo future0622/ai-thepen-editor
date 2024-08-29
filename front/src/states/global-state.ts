@@ -1,6 +1,6 @@
 import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
-import { OperationHistoryVO } from "../types/vos/operation-history-vo";
+import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({

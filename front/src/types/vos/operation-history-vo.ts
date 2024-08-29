@@ -1,4 +1,4 @@
-import { EditorMenu } from "../const";
+import type { EditorMenu } from "../const";
 
 export type OperationHistoryVO = {
   id: string;

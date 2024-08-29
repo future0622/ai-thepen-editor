@@ -2,7 +2,7 @@ import { Box, Button, Drawer, Grid, List, ListItem } from "@mui/material";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 
-import { type FC } from "react";
+import type { FC } from "react";
 import { useRecoilValue } from "recoil";
 import { operationHistoriesState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";

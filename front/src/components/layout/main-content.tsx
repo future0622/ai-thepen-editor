@@ -1,14 +1,15 @@
 import Box from "@mui/material/Box";
-import { styled } from "@mui/material/styles";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
+import { styled } from "@mui/material/styles";
 
-import React, { useEffect, useRef } from "react";
+import type React from "react";
+import { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
-import CropToolContent from "../crop";
+import CropToolContent from "../crop/tool-content";
 
 const MainContentWrapper = styled("main", {
   shouldForwardProp: (prop) => prop !== "open",

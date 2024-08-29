@@ -1,10 +1,10 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { KonvaEventObject } from "konva/lib/Node";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Image, Layer, Rect, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilValue, useSetRecoilState } from "recoil";
+import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import useImage from "use-image";
 import { CropRequest } from "../../requests/crop-request";
 import {
@@ -13,8 +13,9 @@ import {
   mainContentWidthState,
   operationHistoriesState,
   rightSideMenuState,
+  submittingState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -23,6 +24,7 @@ const CropToolContent = () => {
   const [isImageLoaded, setIsImageLoaded] = useState<boolean>(false);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
+  const [submitting, setSubmitting] = useRecoilState(submittingState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileLimit = 1024 * 1024 * 2;
@@ -40,25 +42,25 @@ const CropToolContent = () => {
 
   const handleOperateCrop = async (cropTargetRect: number[]) => {
     if (!originalImage) return;
-    const croppedImageUrl = await CropRequest.create(accessToken, originalImage, cropTargetRect);
-    if (!croppedImageUrl) return;
-    setOperationHistories((prev) => [
-      ...prev,
-      {
-        id: (prev.length + 1).toString(),
-        contentUrl: croppedImageUrl,
-        operation: EditorMenu.crop,
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-    setIsOpenRightSideMenu(true);
+    setSubmitting(true);
+    await CropRequest.create(accessToken, originalImage, cropTargetRect).then((croppedImageUrl) => {
+      setOperationHistories((prev) => [
+        ...prev,
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: croppedImageUrl,
+          operation: EditorMenu.crop,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+      setIsOpenRightSideMenu(true);
+    });
+    setSubmitting(false);
   };
 
   return (
     <Fragment>
-      {/* 元画像 */}
-
-      <Button component="label" role={undefined} variant="contained" tabIndex={-1}>
+      <Button disabled={submitting} component="label" variant="contained" tabIndex={-1}>
         <input
           type="file"
           multiple={false}
@@ -185,7 +187,10 @@ const ImageEditor: React.FC<{
   };
 
   const handleOperateCrop = () => {
-    if (!cropTargetRect) return;
+    if (!cropTargetRect) {
+      alert("切り抜く範囲を選択してください");
+      return;
+    }
     const rect = [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height];
     operateCrop(rect);
   };
@@ -193,15 +198,16 @@ const ImageEditor: React.FC<{
   return (
     <Fragment>
       <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
-        クロップを実行
+        切り抜き実行
       </Button>
       <Box
         mt={2}
-        height={500}
+        height={540}
         style={{
           border: "1px solid lightgray",
         }}
         ref={containerRef}
+        backgroundColor={CANVAS_BACKGROUND_COLOR}
       >
         <Stage
           ref={stageRef}
