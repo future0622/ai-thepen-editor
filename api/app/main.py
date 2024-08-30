@@ -1,4 +1,4 @@
-from app.routers.v1 import item_router
+from app.routers.v1 import crop_router, item_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,6 +13,7 @@ app.add_middleware(
 )
 
 app.include_router(item_router.router)
+app.include_router(crop_router.router)
 
 
 @app.get("/")

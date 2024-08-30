@@ -28,4 +28,6 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.transparent, "背景透明化"],
 ]);
 
-export const DRAWER_WIDTH = 240;
+export const LEFT_SIDEBAR_WIDTH = 240;
+export const RIGHT_SIDEBAR_WIDTH = 400;
+export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";

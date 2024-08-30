@@ -1,7 +1,17 @@
+import Box from "@mui/material/Box";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
-import { DRAWER_WIDTH } from "../../types/const";
 
-const MainContent = styled("main", {
+import type React from "react";
+import { useEffect, useRef } from "react";
+import { useRecoilValue, useSetRecoilState } from "recoil";
+import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
+import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import CropToolContent from "../crop/tool-content";
+
+const MainContentWrapper = styled("main", {
   shouldForwardProp: (prop) => prop !== "open",
 })<{
   isOpenLeftSideMenu: boolean;
@@ -14,7 +24,7 @@ const MainContent = styled("main", {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
-  marginRight: -DRAWER_WIDTH,
+  marginRight: -RIGHT_SIDEBAR_WIDTH,
   ...(isOpenRightSideMenu && {
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.easeOut,
@@ -22,7 +32,7 @@ const MainContent = styled("main", {
     }),
     marginRight: 0,
   }),
-  marginLeft: -DRAWER_WIDTH,
+  marginLeft: -LEFT_SIDEBAR_WIDTH,
   ...(isOpenLeftSideMenu && {
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.easeOut,
@@ -32,5 +42,71 @@ const MainContent = styled("main", {
   }),
   position: "relative",
 }));
+
+const MainContent: React.FC<{
+  setTab: (newValue: EditorMenu) => void;
+  tab: EditorMenu;
+}> = ({ setTab, tab }) => {
+  const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
+  const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const setMainContentWidth = useSetRecoilState(mainContentWidthState);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (containerRef.current) {
+        setMainContentWidth(containerRef.current.offsetWidth);
+      }
+    };
+    // 初期の幅を取得
+    updateWidth();
+    // ウィンドウのリサイズ時に幅を更新
+    window.addEventListener("resize", updateWidth);
+    // クリーンアップ
+    return () => {
+      window.removeEventListener("resize", updateWidth);
+    };
+  }, [isOpenLeftSideMenu, isOpenRightSideMenu]);
+
+  const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
+    setTab(newValue);
+  };
+  return (
+    <MainContentWrapper
+      isOpenLeftSideMenu={isOpenLeftSideMenu}
+      isOpenRightSideMenu={isOpenRightSideMenu}
+      ref={containerRef}
+    >
+      <Toolbar variant="dense" />
+      <Box width="100%">
+        <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
+          <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+          <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+          <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+          <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
+        </Tabs>
+        {EditorMenu.crop === tab ? (
+          <Box p={2}>
+            <CropToolContent />
+          </Box>
+        ) : EditorMenu.tag === tab ? (
+          <Box p={2}>TAG</Box>
+        ) : EditorMenu.fill === tab ? (
+          <Box p={2}>FILL</Box>
+        ) : EditorMenu.generate === tab ? (
+          <Box p={2}>GENERATE</Box>
+        ) : EditorMenu.upscale === tab ? (
+          <Box p={2}>UPSCALE</Box>
+        ) : EditorMenu.transparent === tab ? (
+          <Box p={2}>TRANSPARENT</Box>
+        ) : (
+          <></>
+        )}
+      </Box>
+    </MainContentWrapper>
+  );
+};
 
 export default MainContent;
