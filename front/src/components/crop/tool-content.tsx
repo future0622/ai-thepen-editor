@@ -16,6 +16,7 @@ import {
   submittingState,
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
+import Loading from "../common/loading";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -60,18 +61,26 @@ const CropToolContent = () => {
 
   return (
     <Fragment>
-      <Button disabled={submitting} component="label" variant="contained" tabIndex={-1}>
-        <input
-          type="file"
-          multiple={false}
-          accept=".jpg, .jpeg, .png"
-          onClick={(e: React.MouseEvent<HTMLInputElement>) => {
-            (e.target as HTMLInputElement).value = "";
-          }}
-          onChange={handleOnClickUploadImageBtn}
-        />
-      </Button>
-      {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
+      {submitting ? (
+        <Box sx={{ width: "100%", height: 300 }}>
+          <Loading />
+        </Box>
+      ) : (
+        <Fragment>
+          <Button component="label" variant="contained" tabIndex={-1}>
+            <input
+              type="file"
+              multiple={false}
+              accept=".jpg, .jpeg, .png"
+              onClick={(e: React.MouseEvent<HTMLInputElement>) => {
+                (e.target as HTMLInputElement).value = "";
+              }}
+              onChange={handleOnClickUploadImageBtn}
+            />
+          </Button>
+          {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
+        </Fragment>
+      )}
     </Fragment>
   );
 };
