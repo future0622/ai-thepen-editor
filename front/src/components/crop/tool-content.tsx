@@ -27,12 +27,12 @@ const CropToolContent = () => {
   const [submitting, setSubmitting] = useRecoilState(submittingState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 2;
+    const fileLimit = 1024 * 1024 * 5;
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
     const file = files[0];
     if (file.size > fileLimit) {
-      alert("2MB以下のファイルを選択してください");
+      alert("5MB以下のファイルを選択してください");
       return;
     }
     setOriginalImage(file);
