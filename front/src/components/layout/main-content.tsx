@@ -14,9 +14,9 @@ import CropToolContent from "../crop/tool-content";
 const MainContentWrapper = styled("main", {
   shouldForwardProp: (prop) => prop !== "open",
 })<{
-  isOpenLeftSideMenu: boolean;
-  isOpenRightSideMenu: boolean;
-}>(({ theme, isOpenLeftSideMenu, isOpenRightSideMenu }) => ({
+  openleft: "true" | "false";
+  openright: "true" | "false";
+}>(({ theme, openleft, openright }) => ({
   flexGrow: 1,
   overflowY: "auto",
   padding: theme.spacing(2),
@@ -25,7 +25,7 @@ const MainContentWrapper = styled("main", {
     duration: theme.transitions.duration.leavingScreen,
   }),
   marginRight: -RIGHT_SIDEBAR_WIDTH,
-  ...(isOpenRightSideMenu && {
+  ...(openright === "true" && {
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.easeOut,
       duration: theme.transitions.duration.enteringScreen,
@@ -33,7 +33,7 @@ const MainContentWrapper = styled("main", {
     marginRight: 0,
   }),
   marginLeft: -LEFT_SIDEBAR_WIDTH,
-  ...(isOpenLeftSideMenu && {
+  ...(openleft === "true" && {
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.easeOut,
       duration: theme.transitions.duration.enteringScreen,
@@ -73,8 +73,8 @@ const MainContent: React.FC<{
   };
   return (
     <MainContentWrapper
-      isOpenLeftSideMenu={isOpenLeftSideMenu}
-      isOpenRightSideMenu={isOpenRightSideMenu}
+      openleft={isOpenLeftSideMenu.toString() as "true" | "false"}
+      openright={isOpenRightSideMenu.toString() as "true" | "false"}
       ref={containerRef}
     >
       <Toolbar variant="dense" />
