@@ -1,3 +1,5 @@
+from typing import Union
+
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
 from fastapi import APIRouter, File, Form, Security, UploadFile
@@ -21,8 +23,8 @@ router = APIRouter(
 @router.post("/operate")
 async def operate_crop(
     upload_file: UploadFile = File(...),
-    rect: str = Form(...),
     auth0_user_id: str = Form(Security(auth.verify)),
+    rect: Union[str, None] = Form(None),
 ):
     output_filepath = await crop_service.crop(upload_file.file, upload_file.filename)
     response = FileResponse(path=output_filepath)

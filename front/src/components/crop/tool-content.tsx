@@ -40,7 +40,7 @@ const CropToolContent = () => {
     setIsImageLoaded(true);
   };
 
-  const handleOperateCrop = async (cropTargetRect: number[]) => {
+  const handleOperateCrop = async (cropTargetRect: number[] | null) => {
     if (!originalImage) return;
     setSubmitting(true);
     await CropRequest.create(accessToken, originalImage, cropTargetRect).then((croppedImageUrl) => {
@@ -80,7 +80,7 @@ export default CropToolContent;
 
 const ImageEditor: React.FC<{
   url: string;
-  operateCrop: (rect: number[]) => void;
+  operateCrop: (rect: number[] | null) => void;
 }> = ({ url, operateCrop }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const stageRef = useRef(null);
@@ -187,11 +187,9 @@ const ImageEditor: React.FC<{
   };
 
   const handleOperateCrop = () => {
-    if (!cropTargetRect) {
-      alert("切り抜く範囲を選択してください");
-      return;
-    }
-    const rect = [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height];
+    const rect = cropTargetRect
+      ? [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height]
+      : null;
     operateCrop(rect);
   };
 
