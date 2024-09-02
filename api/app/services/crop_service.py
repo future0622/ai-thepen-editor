@@ -1,26 +1,26 @@
 import os
-from typing import BinaryIO
+import shutil
 
 import peneditor
-from app.utils.s3_util import S3Util
+from app.types.const import TMP_FOLDER
 
-fake_items_db = {"plumbus": {"name": "Plumbus"}, "gun": {"name": "Portal Gun"}}
-
-s3_util = S3Util()
+penclient = peneditor.Client()
 
 
 class CropService:
-
     def __init__(self):
-        self.penclient = peneditor.Client()
         pass
 
-    async def crop_and_upload(self, file_data, file_name: str, content_type: str, rect: str, auth0_user_id: str):
+    async def crop(self, file_data, file_name: str) -> str:
+        if not os.path.exists(TMP_FOLDER):
+            os.makedirs(TMP_FOLDER)
 
-        image_filepath = os.path.join(os.path.dirname(__file__), "../temp/sample.jpg")
-        output_filepath = os.path.join(os.path.dirname(__file__), "../temp/output.jpg")
-        self.penclient.cropping(image_filepath, output_filepath)
+        input_filepath = os.path.join(TMP_FOLDER, file_name)
+        print("input_filepath:", input_filepath)
+        output_filepath = os.path.join(TMP_FOLDER, "output.jpg")
+        with open(input_filepath, "wb") as f:
+            shutil.copyfileobj(file_data, f)
 
-        print(f"rect: {rect}")
-        cropped_file_url = "https://example.com/cropped.jpg"
-        return {"file_url": cropped_file_url}
+        penclient.cropping(input_filepath, output_filepath)
+
+        return output_filepath

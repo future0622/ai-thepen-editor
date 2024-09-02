@@ -1,10 +1,8 @@
-from typing import BinaryIO
-
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
-from fastapi import APIRouter, File, Form, HTTPException, Security, UploadFile
+from fastapi import APIRouter, File, Form, Security, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPBearer
-from pydantic import BaseModel
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -22,9 +20,10 @@ router = APIRouter(
 
 @router.post("/operate")
 async def operate_crop(
-    file: UploadFile = File(...),
+    upload_file: UploadFile = File(...),
     rect: str = Form(...),
     auth0_user_id: str = Form(Security(auth.verify)),
 ):
-
-    return await crop_service.crop_and_upload(file.file, file.filename, file.content_type, rect, auth0_user_id)
+    output_filepath = await crop_service.crop(upload_file.file, upload_file.filename)
+    response = FileResponse(path=output_filepath)
+    return response
