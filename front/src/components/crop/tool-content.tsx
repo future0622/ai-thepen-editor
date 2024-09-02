@@ -31,13 +31,15 @@ const CropToolContent = () => {
     setSubmitting(true);
     await CropRequest.create(accessToken, currentImage.file, cropTargetRect).then((croppedImageUrl) => {
       setOperationHistories((prev) => [
-        ...prev,
         {
           id: (prev.length + 1).toString(),
           contentUrl: croppedImageUrl,
+          contentName: currentImage.file.name,
+          isSelecting: false,
           operation: EditorMenu.crop,
           createdAt: new Date().toISOString(),
         },
+        ...prev,
       ]);
       setIsOpenRightSideMenu(true);
     });
