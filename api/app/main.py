@@ -1,6 +1,11 @@
+import os
+import sys
+
 from app.routers.v1 import crop_router, item_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "submodules/peneditor"))
 
 app = FastAPI()
 

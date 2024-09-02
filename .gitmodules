@@ -1,0 +1,3 @@
+[submodule "api/submodules/peneditor"]
+	path = api/submodules/peneditor
+	url = git@github.com:thepen-inc/pen-editor-python-sdk.git

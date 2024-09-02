@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 python:3.9
+FROM --platform=linux/amd64 python:3.11
 
 WORKDIR /usr/src/api
 
@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 COPY . .
 
+RUN cd submodules/peneditor && pip install .
 EXPOSE 8000
 
 CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
