@@ -16,6 +16,7 @@ import {
   submittingState,
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
+import Loading from "../common/loading";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -27,12 +28,12 @@ const CropToolContent = () => {
   const [submitting, setSubmitting] = useRecoilState(submittingState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 2;
+    const fileLimit = 1024 * 1024 * 5;
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
     const file = files[0];
     if (file.size > fileLimit) {
-      alert("2MB以下のファイルを選択してください");
+      alert("5MB以下のファイルを選択してください");
       return;
     }
     setOriginalImage(file);
@@ -40,7 +41,7 @@ const CropToolContent = () => {
     setIsImageLoaded(true);
   };
 
-  const handleOperateCrop = async (cropTargetRect: number[]) => {
+  const handleOperateCrop = async (cropTargetRect: number[] | null) => {
     if (!originalImage) return;
     setSubmitting(true);
     await CropRequest.create(accessToken, originalImage, cropTargetRect).then((croppedImageUrl) => {
@@ -60,18 +61,26 @@ const CropToolContent = () => {
 
   return (
     <Fragment>
-      <Button disabled={submitting} component="label" variant="contained" tabIndex={-1}>
-        <input
-          type="file"
-          multiple={false}
-          accept=".jpg, .jpeg, .png"
-          onClick={(e: React.MouseEvent<HTMLInputElement>) => {
-            (e.target as HTMLInputElement).value = "";
-          }}
-          onChange={handleOnClickUploadImageBtn}
-        />
-      </Button>
-      {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
+      {submitting ? (
+        <Box sx={{ width: "100%", height: 300 }}>
+          <Loading />
+        </Box>
+      ) : (
+        <Fragment>
+          <Button component="label" variant="contained" tabIndex={-1}>
+            <input
+              type="file"
+              multiple={false}
+              accept=".jpg, .jpeg, .png"
+              onClick={(e: React.MouseEvent<HTMLInputElement>) => {
+                (e.target as HTMLInputElement).value = "";
+              }}
+              onChange={handleOnClickUploadImageBtn}
+            />
+          </Button>
+          {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
+        </Fragment>
+      )}
     </Fragment>
   );
 };
@@ -80,7 +89,7 @@ export default CropToolContent;
 
 const ImageEditor: React.FC<{
   url: string;
-  operateCrop: (rect: number[]) => void;
+  operateCrop: (rect: number[] | null) => void;
 }> = ({ url, operateCrop }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const stageRef = useRef(null);
@@ -187,11 +196,9 @@ const ImageEditor: React.FC<{
   };
 
   const handleOperateCrop = () => {
-    if (!cropTargetRect) {
-      alert("切り抜く範囲を選択してください");
-      return;
-    }
-    const rect = [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height];
+    const rect = cropTargetRect
+      ? [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height]
+      : null;
     operateCrop(rect);
   };
 
