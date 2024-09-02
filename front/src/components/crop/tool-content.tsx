@@ -9,6 +9,7 @@ import useImage from "use-image";
 import { CropRequest } from "../../requests/crop-request";
 import {
   accessTokenState,
+  currentImageState,
   leftSideMenuState,
   mainContentWidthState,
   operationHistoriesState,
@@ -20,31 +21,15 @@ import Loading from "../common/loading";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [originalImage, setOriginalImage] = useState<File | null>(null);
-  const [isImageLoaded, setIsImageLoaded] = useState<boolean>(false);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-
-  const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 5;
-    const files = e.currentTarget.files;
-    if (!files || files?.length === 0) return;
-    const file = files[0];
-    if (file.size > fileLimit) {
-      alert("5MB以下のファイルを選択してください");
-      return;
-    }
-    setOriginalImage(file);
-    setPreviewUrl(URL.createObjectURL(file));
-    setIsImageLoaded(true);
-  };
+  const currentImage = useRecoilValue(currentImageState);
 
   const handleOperateCrop = async (cropTargetRect: number[] | null) => {
-    if (!originalImage) return;
+    if (!currentImage?.file) return;
     setSubmitting(true);
-    await CropRequest.create(accessToken, originalImage, cropTargetRect).then((croppedImageUrl) => {
+    await CropRequest.create(accessToken, currentImage.file, cropTargetRect).then((croppedImageUrl) => {
       setOperationHistories((prev) => [
         ...prev,
         {
@@ -67,18 +52,7 @@ const CropToolContent = () => {
         </Box>
       ) : (
         <Fragment>
-          <Button component="label" variant="contained" tabIndex={-1}>
-            <input
-              type="file"
-              multiple={false}
-              accept=".jpg, .jpeg, .png"
-              onClick={(e: React.MouseEvent<HTMLInputElement>) => {
-                (e.target as HTMLInputElement).value = "";
-              }}
-              onChange={handleOnClickUploadImageBtn}
-            />
-          </Button>
-          {previewUrl && isImageLoaded && <ImageEditor url={previewUrl} operateCrop={handleOperateCrop} />}
+          {currentImage?.url && <ImageEditor url={currentImage.url} operateCrop={handleOperateCrop} />}
         </Fragment>
       )}
     </Fragment>
