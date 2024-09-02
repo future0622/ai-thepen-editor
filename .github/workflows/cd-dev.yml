@@ -16,6 +16,20 @@ jobs:
         with:
           aws-region: "ap-northeast-1"
           role-to-assume: "arn:aws:iam::557690624776:role/DeployRole"
+      - uses: actions/checkout@v4
+      - name: SSH Setting
+        env:
+          SSH_TOKEN: ${{ secrets.PEN_SDK_PRIVATE}}
+        run: |
+          mkdir -p /home/runner/.ssh/
+          echo -e "$SSH_TOKEN" > /home/runner/.ssh/id_rsa
+          chmod 600 /home/runner/.ssh/id_rsa
+          
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --force --recursive
       - uses: aws-actions/amazon-ecr-login@v2
         id: login-ecr
       - name: build and push docker image to ecr
