@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
-import { CropRequest } from "../../requests/crop-request";
+import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
   currentImageState,
@@ -23,7 +23,7 @@ const CropToolContent = () => {
   const handleOperateCrop = async (cropTargetRect: number[] | null) => {
     if (!currentImage?.file) return;
     setSubmitting(true);
-    await CropRequest.create(accessToken, currentImage.file, cropTargetRect).then((croppedImageUrl) => {
+    await AIProcessRequest.crop(accessToken, currentImage.file, cropTargetRect).then((croppedImageUrl) => {
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),

@@ -13,7 +13,8 @@ const ImageCanvas: React.FC<{
   url: string;
   editorMenu: EditorMenu;
   operateCrop?: (rect: number[] | null) => void;
-}> = ({ url, editorMenu, operateCrop }) => {
+  operateUpscale?: () => void;
+}> = ({ url, editorMenu, operateCrop, operateUpscale }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const stageRef = useRef(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -130,12 +131,20 @@ const ImageCanvas: React.FC<{
       : null;
     operateCrop(rect);
   };
+  const handleOperateUpscale = () => {
+    if (!operateUpscale) return;
+    operateUpscale();
+  };
 
   return (
     <Fragment>
       {editorMenu === EditorMenu.crop ? (
         <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
           切り抜き実行
+        </Button>
+      ) : editorMenu === EditorMenu.upscale ? (
+        <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
+          拡大処理を実行
         </Button>
       ) : null}
       <Box

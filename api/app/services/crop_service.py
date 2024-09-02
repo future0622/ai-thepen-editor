@@ -17,7 +17,8 @@ class CropService:
 
         input_filepath = os.path.join(TMP_FOLDER, file_name)
         print("input_filepath:", input_filepath)
-        output_filepath = os.path.join(TMP_FOLDER, "output.jpg")
+        name, ext = os.path.splitext(file_name)
+        output_filepath = os.path.join(TMP_FOLDER, f"{name}_cropped{ext}")
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
 
