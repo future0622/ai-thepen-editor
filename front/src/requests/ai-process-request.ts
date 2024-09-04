@@ -22,4 +22,14 @@ export const AIProcessRequest = {
     const imageUrl = URL.createObjectURL(response.data);
     return imageUrl;
   },
+  async transparent(accessToken: string, imageFile: File): Promise<string> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    const response = await axios.post<Blob>("/operate/transparent", formData).catch(() => {
+      throw new Error("Failed to transparent");
+    });
+    const imageUrl = URL.createObjectURL(response.data);
+    return imageUrl;
+  },
 };

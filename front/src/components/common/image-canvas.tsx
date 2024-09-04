@@ -14,7 +14,8 @@ const ImageCanvas: React.FC<{
   editorMenu: EditorMenu;
   operateCrop?: (rect: number[] | null) => void;
   operateUpscale?: () => void;
-}> = ({ url, editorMenu, operateCrop, operateUpscale }) => {
+  operateTransparent?: () => void;
+}> = ({ url, editorMenu, operateCrop, operateUpscale, operateTransparent }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const stageRef = useRef(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -135,6 +136,10 @@ const ImageCanvas: React.FC<{
     if (!operateUpscale) return;
     operateUpscale();
   };
+  const handleOperateTransparent = () => {
+    if (!operateTransparent) return;
+    operateTransparent();
+  };
 
   return (
     <Fragment>
@@ -145,6 +150,10 @@ const ImageCanvas: React.FC<{
       ) : editorMenu === EditorMenu.upscale ? (
         <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
           拡大処理を実行
+        </Button>
+      ) : editorMenu === EditorMenu.transparent ? (
+        <Button sx={{ mx: 1 }} onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
+          背景透明化処理を実行
         </Button>
       ) : null}
       <Box

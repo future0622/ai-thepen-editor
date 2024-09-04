@@ -12,6 +12,7 @@ import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CropParamPanel from "../crop/param-panel";
+import TransparentParamPanel from "../transparent/param-panel";
 import UpscaleParamPanel from "../upscale/param-panel";
 type Props = {
   type: EditorMenu;
@@ -53,7 +54,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
         ) : EditorMenu.upscale === type ? (
           <UpscaleParamPanel />
         ) : EditorMenu.transparent === type ? (
-          <Box p={2}>TRANSPARENT</Box>
+          <TransparentParamPanel />
         ) : (
           <>
             <FormControlLabel control={<Switch defaultChecked />} label="何かのスイッチ" />

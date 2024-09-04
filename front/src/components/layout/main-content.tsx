@@ -10,6 +10,7 @@ import { useRecoilValue, useSetRecoilState } from "recoil";
 import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop/tool-content";
+import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
 
 const MainContentWrapper = styled("main", {
@@ -103,7 +104,9 @@ const MainContent: React.FC<{
             <UpscaleToolContent />
           </Box>
         ) : EditorMenu.transparent === tab ? (
-          <Box p={2}>TRANSPARENT</Box>
+          <Box p={2}>
+            <TransparentToolContent />
+          </Box>
         ) : (
           <></>
         )}
