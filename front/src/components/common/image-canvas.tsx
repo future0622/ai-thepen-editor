@@ -149,7 +149,7 @@ const ImageCanvas: React.FC<{
       ) : null}
       <Box
         mt={2}
-        height={540}
+        height={"70vh"}
         style={{
           border: "1px solid lightgray",
           backgroundColor: CANVAS_BACKGROUND_COLOR,
