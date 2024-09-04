@@ -9,6 +9,7 @@ export const RECOIL_ATOM_KEYS = {
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
   OPERATION_HISTORY: `${ATOM}operation-history`,
   MAIN_CONTENT_WIDTH: `${ATOM}main-content-width`,
+  CURRENT_IMAGE: `${ATOM}current-image`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

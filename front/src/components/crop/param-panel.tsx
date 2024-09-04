@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 
 import { Fragment } from "react/jsx-runtime";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
+import ImageUploadButton from "../common/image-upload-button";
 
 const CropParamPanel = () => {
   return (
@@ -12,7 +13,9 @@ const CropParamPanel = () => {
       </Typography>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
-        パラメータ
+        <Grid item width={"100%"}>
+          <ImageUploadButton />
+        </Grid>
       </Grid>
     </Fragment>
   );
