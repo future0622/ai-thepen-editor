@@ -19,9 +19,7 @@ const RightSidebar: FC = () => {
         history.id === selectedHistory.id ? { ...history, isSelecting: true } : { ...history, isSelecting: false },
       ),
     );
-    const blob = await fetch(selectedHistory.contentUrl).then((r) => r.blob());
-    const file = new File([blob], selectedHistory.contentName, { type: blob.type });
-    setCurrentImage({ file, url: selectedHistory.contentUrl });
+    setCurrentImage({ file: selectedHistory.file, url: selectedHistory.contentUrl });
   };
 
   return (
@@ -53,7 +51,7 @@ const RightSidebar: FC = () => {
           >
             <Box px={2} py={1} width={"100%"}>
               <Typography>
-                {history.contentName}　（{EditorMenuLabel.get(history.operation)}）
+                {history.file.name}　（{EditorMenuLabel.get(history.operation)}）
               </Typography>
               {/* サイズを調整したイメージ表示 */}
               <img

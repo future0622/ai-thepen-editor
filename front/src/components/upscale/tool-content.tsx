@@ -18,23 +18,26 @@ const UpscaleToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const currentImage = useRecoilValue(currentImageState);
+  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
 
   const handleOperateUpscale = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
     await AIProcessRequest.upscale(accessToken, currentImage.file).then((upscaleImage) => {
+      const imageUrl = URL.createObjectURL(upscaleImage);
+      const file = new File([upscaleImage], currentImage.file.name, { type: upscaleImage.type });
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
-          contentUrl: upscaleImage,
-          contentName: currentImage.file.name,
-          isSelecting: false,
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: true,
           operation: EditorMenu.upscale,
           createdAt: new Date().toISOString(),
         },
-        ...prev,
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
       ]);
+      setCurrentImage({ file, url: imageUrl });
       setIsOpenRightSideMenu(true);
     });
     setSubmitting(false);

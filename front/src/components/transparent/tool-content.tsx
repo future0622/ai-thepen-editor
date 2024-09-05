@@ -18,23 +18,26 @@ const TransparentToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const currentImage = useRecoilValue(currentImageState);
+  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
 
   const handleOperateTransparent = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
     await AIProcessRequest.transparent(accessToken, currentImage.file).then((transparentImage) => {
+      const imageUrl = URL.createObjectURL(transparentImage);
+      const file = new File([transparentImage], currentImage.file.name, { type: transparentImage.type });
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
-          contentUrl: transparentImage,
-          contentName: currentImage.file.name,
-          isSelecting: false,
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: true,
           operation: EditorMenu.transparent,
           createdAt: new Date().toISOString(),
         },
-        ...prev,
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
       ]);
+      setCurrentImage({ file, url: imageUrl });
       setIsOpenRightSideMenu(true);
     });
     setSubmitting(false);

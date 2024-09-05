@@ -9,7 +9,7 @@ const UpscaleParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.upscale)}ツールセット
+        {EditorMenuLabel.get(EditorMenu.upscale)}ツール
       </Typography>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>

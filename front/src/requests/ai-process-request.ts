@@ -1,7 +1,7 @@
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
-  async crop(accessToken: string, imageFile: File, rect: number[] | null): Promise<string> {
+  async crop(accessToken: string, imageFile: File, rect: number[] | null): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
@@ -9,27 +9,24 @@ export const AIProcessRequest = {
     const response = await axios.post<Blob>("/operate/crop", formData).catch(() => {
       throw new Error("Failed to crop");
     });
-    const imageUrl = URL.createObjectURL(response.data);
-    return imageUrl;
+    return response.data;
   },
-  async upscale(accessToken: string, imageFile: File): Promise<string> {
+  async upscale(accessToken: string, imageFile: File): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     const response = await axios.post<Blob>("/operate/upscale", formData).catch(() => {
       throw new Error("Failed to upscale");
     });
-    const imageUrl = URL.createObjectURL(response.data);
-    return imageUrl;
+    return response.data;
   },
-  async transparent(accessToken: string, imageFile: File): Promise<string> {
+  async transparent(accessToken: string, imageFile: File): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     const response = await axios.post<Blob>("/operate/transparent", formData).catch(() => {
       throw new Error("Failed to transparent");
     });
-    const imageUrl = URL.createObjectURL(response.data);
-    return imageUrl;
+    return response.data;
   },
 };

@@ -9,7 +9,7 @@ const TransparentParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.transparent)}ツールセット
+        {EditorMenuLabel.get(EditorMenu.transparent)}ツール
       </Typography>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
