@@ -3,7 +3,6 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
-
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
@@ -83,11 +82,11 @@ const MainContent: React.FC<{
       <Box width="100%">
         <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
           <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
           <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
           <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
           <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
-          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
-          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
         </Tabs>
         {EditorMenu.crop === tab ? (
           <Box p={2}>

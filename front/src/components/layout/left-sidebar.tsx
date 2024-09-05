@@ -1,7 +1,7 @@
 import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
 import ZoomOutOutlinedIcon from "@mui/icons-material/ZoomOutOutlined";
-import { Drawer } from "@mui/material";
 import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
@@ -42,7 +42,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       open={isOpenLeftSideMenu}
     >
       <Toolbar variant="dense" />
-      <Box px={2}>
+      <Box px={3}>
         {EditorMenu.crop === type ? (
           <CropParamPanel />
         ) : EditorMenu.tag === type ? (
