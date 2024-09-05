@@ -31,7 +31,6 @@ const RightSidebar: FC = () => {
     link.download = `${DateUtil.toDateTime(new Date().toISOString())}-${history.operation}-${history.file.name}`;
     document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(history.contentUrl);
     document.body.removeChild(link);
   };
 
