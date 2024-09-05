@@ -23,23 +23,28 @@ const UpscaleToolContent = () => {
   const handleOperateUpscale = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
-    await AIProcessRequest.upscale(accessToken, currentImage.file).then((upscaleImage) => {
-      const imageUrl = URL.createObjectURL(upscaleImage);
-      const file = new File([upscaleImage], currentImage.file.name, { type: upscaleImage.type });
-      setOperationHistories((prev) => [
-        {
-          id: (prev.length + 1).toString(),
-          contentUrl: imageUrl,
-          file: file,
-          isSelecting: true,
-          operation: EditorMenu.upscale,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev.map((history) => ({ ...history, isSelecting: false })),
-      ]);
-      setCurrentImage({ file, url: imageUrl });
-      setIsOpenRightSideMenu(true);
-    });
+    try {
+      await AIProcessRequest.upscale(accessToken, currentImage.file).then((upscaleImage) => {
+        const imageUrl = URL.createObjectURL(upscaleImage);
+        const file = new File([upscaleImage], currentImage.file.name, { type: upscaleImage.type });
+        setOperationHistories((prev) => [
+          {
+            id: (prev.length + 1).toString(),
+            contentUrl: imageUrl,
+            file: file,
+            isSelecting: true,
+            operation: EditorMenu.upscale,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev.map((history) => ({ ...history, isSelecting: false })),
+        ]);
+        setCurrentImage({ file, url: imageUrl });
+        setIsOpenRightSideMenu(true);
+      });
+    } catch (error) {
+      console.error(error);
+      alert("拡大処理に失敗しました。");
+    }
     setSubmitting(false);
   };
 
