@@ -22,6 +22,11 @@ const TransparentToolContent = () => {
 
   const handleOperateTransparent = async () => {
     if (!currentImage?.file) return;
+    // if ext is not png,alert and return
+    if (currentImage.file.name.split(".").pop() !== "png") {
+      alert("透過処理はPNG形式の画像のみ対応しています。");
+      return;
+    }
     setSubmitting(true);
     try {
       await AIProcessRequest.transparent(accessToken, currentImage.file).then((transparentImage) => {
