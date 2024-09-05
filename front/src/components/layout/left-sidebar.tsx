@@ -1,7 +1,7 @@
 import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
 import ZoomOutOutlinedIcon from "@mui/icons-material/ZoomOutOutlined";
-import { Drawer } from "@mui/material";
 import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
@@ -12,6 +12,7 @@ import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CropParamPanel from "../crop/param-panel";
+import TransparentParamPanel from "../transparent/param-panel";
 import UpscaleParamPanel from "../upscale/param-panel";
 type Props = {
   type: EditorMenu;
@@ -41,7 +42,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       open={isOpenLeftSideMenu}
     >
       <Toolbar variant="dense" />
-      <Box px={2}>
+      <Box px={3}>
         {EditorMenu.crop === type ? (
           <CropParamPanel />
         ) : EditorMenu.tag === type ? (
@@ -53,7 +54,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
         ) : EditorMenu.upscale === type ? (
           <UpscaleParamPanel />
         ) : EditorMenu.transparent === type ? (
-          <Box p={2}>TRANSPARENT</Box>
+          <TransparentParamPanel />
         ) : (
           <>
             <FormControlLabel control={<Switch defaultChecked />} label="何かのスイッチ" />

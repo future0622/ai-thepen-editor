@@ -5,6 +5,6 @@ export type OperationHistoryVO = {
   operation: EditorMenu;
   isSelecting: boolean;
   contentUrl: string;
-  contentName: string;
+  file: File;
   createdAt: string;
 };

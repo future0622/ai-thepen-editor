@@ -7,6 +7,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { currentImageState, operationHistoriesState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
+import { DateUtil } from "../../utils/date-util";
 
 const RightSidebar: FC = () => {
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
@@ -19,9 +20,18 @@ const RightSidebar: FC = () => {
         history.id === selectedHistory.id ? { ...history, isSelecting: true } : { ...history, isSelecting: false },
       ),
     );
-    const blob = await fetch(selectedHistory.contentUrl).then((r) => r.blob());
-    const file = new File([blob], selectedHistory.contentName, { type: blob.type });
-    setCurrentImage({ file, url: selectedHistory.contentUrl });
+    setCurrentImage({ file: selectedHistory.file, url: selectedHistory.contentUrl });
+  };
+
+  const handleDownloadHistory = (id: string) => {
+    const history = operationHistories.find((history) => history.id === id);
+    if (!history) return;
+    const link = document.createElement("a");
+    link.href = history.contentUrl;
+    link.download = `${DateUtil.toDateTime(new Date().toISOString())}-${history.operation}-${history.file.name}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -53,7 +63,7 @@ const RightSidebar: FC = () => {
           >
             <Box px={2} py={1} width={"100%"}>
               <Typography>
-                {history.contentName}　（{EditorMenuLabel.get(history.operation)}）
+                {history.file.name}　（{EditorMenuLabel.get(history.operation)}）
               </Typography>
               {/* サイズを調整したイメージ表示 */}
               <img
@@ -65,14 +75,14 @@ const RightSidebar: FC = () => {
               {/* ダウンロードボタン追加 */}
               <Grid container>
                 <Grid item>
-                  <Button color="primary" variant="text">
+                  <Button color="primary" variant="text" onClick={() => handleDownloadHistory(history.id)}>
                     ダウンロード
                   </Button>
                 </Grid>
                 <Grid item flexGrow={1} />
                 <Grid item>
                   <Typography component={"div"} textAlign={"right"} variant={"caption"}>
-                    {history.createdAt}
+                    {DateUtil.toDateTime(history.createdAt)}
                   </Typography>
                 </Grid>
               </Grid>

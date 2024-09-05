@@ -9,7 +9,7 @@ const CropParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.crop)}ツールセット
+        {EditorMenuLabel.get(EditorMenu.crop)}ツール
       </Typography>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>

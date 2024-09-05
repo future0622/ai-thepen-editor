@@ -3,13 +3,13 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
-
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop/tool-content";
+import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
 
 const MainContentWrapper = styled("main", {
@@ -82,11 +82,11 @@ const MainContent: React.FC<{
       <Box width="100%">
         <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
           <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
           <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
           <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
           <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
-          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
-          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
         </Tabs>
         {EditorMenu.crop === tab ? (
           <Box p={2}>
@@ -103,7 +103,9 @@ const MainContent: React.FC<{
             <UpscaleToolContent />
           </Box>
         ) : EditorMenu.transparent === tab ? (
-          <Box p={2}>TRANSPARENT</Box>
+          <Box p={2}>
+            <TransparentToolContent />
+          </Box>
         ) : (
           <></>
         )}

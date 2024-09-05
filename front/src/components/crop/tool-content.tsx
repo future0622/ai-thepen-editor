@@ -18,25 +18,33 @@ const CropToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const currentImage = useRecoilValue(currentImageState);
+  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
 
   const handleOperateCrop = async (cropTargetRect: number[] | null) => {
     if (!currentImage?.file) return;
     setSubmitting(true);
-    await AIProcessRequest.crop(accessToken, currentImage.file, cropTargetRect).then((croppedImageUrl) => {
-      setOperationHistories((prev) => [
-        {
-          id: (prev.length + 1).toString(),
-          contentUrl: croppedImageUrl,
-          contentName: currentImage.file.name,
-          isSelecting: false,
-          operation: EditorMenu.crop,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
-      setIsOpenRightSideMenu(true);
-    });
+    try {
+      await AIProcessRequest.crop(accessToken, currentImage.file, cropTargetRect).then((croppedImage) => {
+        const imageUrl = URL.createObjectURL(croppedImage);
+        const file = new File([croppedImage], currentImage.file.name, { type: croppedImage.type });
+        setOperationHistories((prev) => [
+          {
+            id: (prev.length + 1).toString(),
+            contentUrl: imageUrl,
+            file: file,
+            isSelecting: true,
+            operation: EditorMenu.crop,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev.map((history) => ({ ...history, isSelecting: false })),
+        ]);
+        setCurrentImage({ file, url: imageUrl });
+        setIsOpenRightSideMenu(true);
+      });
+    } catch (error) {
+      console.error(error);
+      alert("切り抜き処理に失敗しました。");
+    }
     setSubmitting(false);
   };
 
