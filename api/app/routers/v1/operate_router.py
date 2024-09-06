@@ -1,11 +1,13 @@
+import os
 import shutil
+import uuid
 from typing import Union
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
-from app.types.const import TMP_FOLDER
+from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBearer
@@ -26,8 +28,16 @@ router = APIRouter(
 )
 
 
-async def rm_tmp_folder():
-    shutil.rmtree(TMP_FOLDER, ignore_errors=True)
+async def create_tmp_folder() -> str:
+    tmp_folder_id = str(uuid.uuid4())
+    tmp_folder_path = f"{TMP_FOLDER_PREFIX}_{tmp_folder_id}"
+    # create tmp folder
+    os.makedirs(tmp_folder_path)
+    return tmp_folder_path
+
+
+async def rm_tmp_folder(folder: str):
+    shutil.rmtree(folder, ignore_errors=True)
 
 
 @router.post("/crop")
@@ -37,9 +47,10 @@ async def operate_crop(
     upload_file: UploadFile = File(...),
     rect: Union[str, None] = Form(None),
 ):
-    output_filepath = await crop_service.crop(upload_file.file, upload_file.filename)
+    tmp_folder_path = await create_tmp_folder()
+    output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
     response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response
 
 
@@ -49,9 +60,10 @@ async def operate_upscale(
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
 ):
-    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename)
+    tmp_folder_path = await create_tmp_folder()
+    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path)
     response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response
 
 
@@ -61,7 +73,8 @@ async def operate_upscale(
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
 ):
-    output_filepath = await transparent_service.transparentize(upload_file.file, upload_file.filename)
+    tmp_folder_path = await create_tmp_folder()
+    output_filepath = await transparent_service.transparentize(upload_file.file, upload_file.filename, tmp_folder_path)
     response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response
