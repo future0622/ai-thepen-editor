@@ -12,6 +12,7 @@ import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CropParamPanel from "../crop/param-panel";
+import TaggingParamPanel from "../tagging/param-panel";
 import TransparentParamPanel from "../transparent/param-panel";
 import UpscaleParamPanel from "../upscale/param-panel";
 type Props = {
@@ -46,7 +47,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
         {EditorMenu.crop === type ? (
           <CropParamPanel />
         ) : EditorMenu.tag === type ? (
-          <Box p={2}>TAG</Box>
+          <TaggingParamPanel />
         ) : EditorMenu.fill === type ? (
           <Box p={2}>FILL</Box>
         ) : EditorMenu.generate === type ? (

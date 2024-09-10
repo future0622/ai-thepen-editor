@@ -29,4 +29,13 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
+  async tagging(accessToken: string, imageFile: File): Promise<string[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    const response = await axios.post<string[]>("/operate/tagging", formData).catch(() => {
+      throw new Error("Failed to tagging");
+    });
+    return response.data;
+  },
 };

@@ -5,6 +5,7 @@ from typing import Union
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
+from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
@@ -16,6 +17,7 @@ auth = VerifyToken()
 crop_service = CropService()
 upscale_service = UpscaleService()
 transparent_service = TransparentService()
+tagging_service = TaggingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -78,3 +80,15 @@ async def operate_upscale(
     response = FileResponse(path=output_filepath)
     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response
+
+
+@router.post("/tagging")
+async def operate_upscale(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+    return tags
