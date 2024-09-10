@@ -1,3 +1,4 @@
+import type { UpscaleRequestParams } from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -11,10 +12,11 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
-  async upscale(accessToken: string, imageFile: File): Promise<Blob> {
+  async upscale(accessToken: string, imageFile: File, requestParams: UpscaleRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("scale", requestParams.scale.toString());
     const response = await axios.post<Blob>("/operate/upscale", formData).catch(() => {
       throw new Error("Failed to upscale");
     });

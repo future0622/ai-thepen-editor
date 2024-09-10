@@ -61,9 +61,10 @@ async def operate_upscale(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
+    scale: int = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path)
+    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
     response = FileResponse(path=output_filepath)
     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response

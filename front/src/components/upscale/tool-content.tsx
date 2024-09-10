@@ -8,6 +8,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
   submittingState,
+  upscaleParamsState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/image-canvas";
@@ -20,11 +21,13 @@ const UpscaleToolContent = () => {
   const [submitting, setSubmitting] = useRecoilState(submittingState);
   const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
 
+  const upscaleParams = useRecoilValue(upscaleParamsState);
+
   const handleOperateUpscale = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
     try {
-      await AIProcessRequest.upscale(accessToken, currentImage.file).then((upscaleImage) => {
+      await AIProcessRequest.upscale(accessToken, currentImage.file, upscaleParams).then((upscaleImage) => {
         const imageUrl = URL.createObjectURL(upscaleImage);
         const file = new File([upscaleImage], currentImage.file.name, { type: upscaleImage.type });
         setOperationHistories((prev) => [
