@@ -46,7 +46,6 @@ const GeneratingParamPanel = () => {
               // 現状はanytestのみなのでdisabled
               disabled
               name="controlNetModel"
-              onChange={handleInputChange}
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
               variant="outlined"
