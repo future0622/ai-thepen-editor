@@ -1,6 +1,5 @@
-import Grid from "@mui/material/Grid";
+import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-
 import { Fragment } from "react/jsx-runtime";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
@@ -12,11 +11,9 @@ const CropParamPanel = () => {
         {EditorMenuLabel.get(EditorMenu.crop)}ツール
       </Typography>
 
-      <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
-        <Grid item width={"100%"}>
-          <ImageUploadButton />
-        </Grid>
-      </Grid>
+      <Box mt={3}>
+        <ImageUploadButton />
+      </Box>
     </Fragment>
   );
 };

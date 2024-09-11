@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormLabel from "@mui/material/FormLabel";
@@ -24,11 +25,11 @@ const UpscaleParamPanel = () => {
       <Typography mt={4} width={"100%"} textAlign={"center"}>
         {EditorMenuLabel.get(EditorMenu.upscale)}ツール
       </Typography>
+      <Box mt={3}>
+        <ImageUploadButton />
+      </Box>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
-        <Grid item width={"100%"}>
-          <ImageUploadButton />
-        </Grid>
         <Grid item width={"100%"} mt={2}>
           <FormControl>
             <FormLabel id="scale-radio-buttons-group-label">倍率選択</FormLabel>

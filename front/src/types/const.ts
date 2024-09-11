@@ -32,3 +32,9 @@ export const LEFT_SIDEBAR_WIDTH = 240;
 export const RIGHT_SIDEBAR_WIDTH = 400;
 export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";
 export type UpscaleScaleOptions = 1 | 2 | 4 | 8;
+
+export enum TaggingModelOptions {
+  tagging = "tagging",
+}
+
+export const TaggingModelOptionsLabel = new Map<string, string>([[TaggingModelOptions.tagging, "Tagging"]]);
