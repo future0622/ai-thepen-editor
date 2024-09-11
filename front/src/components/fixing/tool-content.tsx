@@ -22,13 +22,13 @@ const FixingToolContent = () => {
   const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
   const fixingRequestParams = useRecoilValue(fixingParamsState);
 
-  // TODO
   const handleOperateFixing = async (fillCoordinate: number[][]) => {
     if (!currentImage?.file) return;
     setSubmitting(true);
     // 取り急ぎは一つのみ対象にする
     const targetCoordinate = fillCoordinate[0];
     try {
+      // TODO
       await AIProcessRequest.fixing(accessToken, currentImage.file, targetCoordinate, fixingRequestParams).then(
         (fixedImages) => {
           const fixedImage = fixedImages[0];

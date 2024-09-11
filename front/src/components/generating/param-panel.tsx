@@ -3,18 +3,31 @@ import FormControl from "@mui/material/FormControl";
 import Grid from "@mui/material/Grid";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilValue } from "recoil";
+import { useRecoilState } from "recoil";
 import { generatingParamsState } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, controlNetModelOptionsLabel, loRaModelOptionsLabel } from "../../types/const";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  type LoRaModelOptions,
+  controlNetModelOptionsLabel,
+  loRaModelOptionsLabel,
+} from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
-  const generatingParamsValue = useRecoilValue(generatingParamsState);
+  const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
+
+  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
+    const target = event.target as HTMLInputElement;
+    const value = target.value;
+    const name = target.name;
+    setGeneratingParams((prev) => ({ ...prev, [name]: value }));
+  };
 
   return (
     <Fragment>
@@ -29,9 +42,11 @@ const GeneratingParamPanel = () => {
           <FormControl fullWidth>
             <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
             <Select
-              value={generatingParamsValue.controlNetModel}
+              value={generatingParams.controlNetModel}
               // 現状はanytestのみなのでdisabled
               disabled
+              name="controlNetModel"
+              onChange={handleInputChange}
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
               variant="outlined"
@@ -49,7 +64,9 @@ const GeneratingParamPanel = () => {
           <FormControl fullWidth>
             <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
             <Select
-              value={generatingParamsValue.loraModel}
+              onChange={handleInputChange}
+              name="loraModel"
+              value={generatingParams.loraModel}
               label="LoRAモデル"
               labelId="lora-model-select-label"
               variant="outlined"
@@ -63,25 +80,29 @@ const GeneratingParamPanel = () => {
           </FormControl>
         </Grid>
         <Grid item xs={12}>
-          <StrengthSlider />
+          <StrengthSlider name="strength" onStrengthChange={handleInputChange} />
         </Grid>
         <Grid item xs={12}>
           <TextField
             fullWidth
+            onChange={handleInputChange}
             multiline
             rows={6}
+            name="prompt"
             label="プロンプト"
-            value={generatingParamsValue.prompt}
+            value={generatingParams.prompt}
             variant="outlined"
           />
         </Grid>
         <Grid item xs={12}>
           <TextField
             fullWidth
+            onChange={handleInputChange}
             multiline
             rows={6}
+            name="negativePrompt"
             label="ネガティブプロンプト"
-            value={generatingParamsValue.negativePrompt}
+            value={generatingParams.negativePrompt}
             variant="outlined"
           />
         </Grid>

@@ -56,9 +56,9 @@ export const AIProcessRequest = {
     formData.append("prompt", requestParams.prompt);
     formData.append("negativePrompt", requestParams.negativePrompt);
 
-    // const response = await axios.post<Blob[]>("/operate/fixing", formData).catch(() => {
-    throw new Error("Failed to fixing");
-    // });
-    // return response.data;
+    const response = await axios.post<Blob[]>("/operate/fixing", formData).catch(() => {
+      throw new Error("Failed to fixing");
+    });
+    return response.data;
   },
 };
