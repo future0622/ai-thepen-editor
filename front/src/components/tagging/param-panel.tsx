@@ -9,7 +9,7 @@ import Box from "@mui/material/Box";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilValue } from "recoil";
 import { taggingParamsState } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, TaggingModelOptionsLabel } from "../../types/const";
+import { EditorMenu, EditorMenuLabel, taggingModelOptionsLabel } from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
 
 const TaggingParamPanel = () => {
@@ -36,9 +36,9 @@ const TaggingParamPanel = () => {
               labelId="tagging-model-select-label"
               variant="outlined"
             >
-              {Array.from(TaggingModelOptionsLabel.entries()).map(([key, value]) => (
+              {Object.entries(taggingModelOptionsLabel).map(([key, label]) => (
                 <MenuItem key={key} value={key}>
-                  {value}
+                  {label}
                 </MenuItem>
               ))}
             </Select>

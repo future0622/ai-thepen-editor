@@ -1,7 +1,12 @@
 import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
-import { TaggingModelOptions } from "../types/const";
-import type { TaggingRequestParams, UpscaleRequestParams } from "../types/requestParams";
+import { ControlNetModelOptions, LoRaModelOptions, TaggingModelOptions } from "../types/const";
+import type {
+  FixingRequestParams,
+  GeneratingRequestParams,
+  TaggingRequestParams,
+  UpscaleRequestParams,
+} from "../types/requestParams";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
@@ -51,6 +56,28 @@ export const upscaleParamsState = atom<UpscaleRequestParams>({
 });
 
 export const taggingParamsState = atom<TaggingRequestParams>({
-  key: RECOIL_ATOM_KEYS.UPSCALE_PARAMS,
-  default: { model: TaggingModelOptions.tagging },
+  key: RECOIL_ATOM_KEYS.TAGGING_PARAMS,
+  default: { model: TaggingModelOptions.tagger },
+});
+
+export const fixingParamsState = atom<FixingRequestParams>({
+  key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
+  default: {
+    controlNetModel: ControlNetModelOptions.anytest,
+    loraModel: LoRaModelOptions.madoka,
+    strength: 0,
+    prompt: "",
+    negativePrompt: "",
+  },
+});
+
+export const generatingParamsState = atom<GeneratingRequestParams>({
+  key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
+  default: {
+    controlNetModel: ControlNetModelOptions.anytest,
+    loraModel: LoRaModelOptions.madoka,
+    strength: 0,
+    prompt: "",
+    negativePrompt: "",
+  },
 });

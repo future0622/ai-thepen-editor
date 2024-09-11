@@ -1,4 +1,4 @@
-import type { UpscaleRequestParams } from "../types/requestParams";
+import type { FixingRequestParams, UpscaleRequestParams } from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -39,5 +39,26 @@ export const AIProcessRequest = {
       throw new Error("Failed to tagging");
     });
     return response.data;
+  },
+  async fixing(
+    accessToken: string,
+    imageFile: File,
+    targetCoordinate: number[],
+    requestParams: FixingRequestParams,
+  ): Promise<Blob[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("target_coordinate", JSON.stringify(targetCoordinate));
+    formData.append("controlNetModel", requestParams.controlNetModel);
+    formData.append("loraModel", requestParams.loraModel);
+    formData.append("strength", requestParams.strength.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negativePrompt", requestParams.negativePrompt);
+
+    // const response = await axios.post<Blob[]>("/operate/fixing", formData).catch(() => {
+    throw new Error("Failed to fixing");
+    // });
+    // return response.data;
   },
 };

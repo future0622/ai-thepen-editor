@@ -1,4 +1,4 @@
-import type { TaggingModelOptions, UpscaleScaleOptions } from "./const";
+import type { ControlNetModelOptions, LoRaModelOptions, TaggingModelOptions, UpscaleScaleOptions } from "./const";
 
 export type UpscaleRequestParams = {
   scale: UpscaleScaleOptions;
@@ -6,4 +6,20 @@ export type UpscaleRequestParams = {
 
 export type TaggingRequestParams = {
   model: TaggingModelOptions;
+};
+
+export type FixingRequestParams = {
+  controlNetModel: ControlNetModelOptions;
+  loraModel: LoRaModelOptions;
+  strength: number; // 0-1
+  prompt: string;
+  negativePrompt: string;
+};
+
+export type GeneratingRequestParams = {
+  controlNetModel: ControlNetModelOptions;
+  loraModel: LoRaModelOptions;
+  strength: number; // 0-1
+  prompt: string;
+  negativePrompt: string;
 };

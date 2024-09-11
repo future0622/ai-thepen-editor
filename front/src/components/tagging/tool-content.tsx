@@ -82,12 +82,7 @@ const TaggingToolContent = () => {
                   </Grid>
                   <Grid item>
                     <Tooltip title="クリップボードにコピー">
-                      <Button
-                        disabled={tags.length === 0}
-                        variant="contained"
-                        startIcon={<ContentCopyIcon />}
-                        onClick={handleCopyToClipboard}
-                      >
+                      <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={handleCopyToClipboard}>
                         コピー
                       </Button>
                     </Tooltip>

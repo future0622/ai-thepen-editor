@@ -12,6 +12,8 @@ export const RECOIL_ATOM_KEYS = {
   CURRENT_IMAGE: `${ATOM}current-image`,
   UPSCALE_PARAMS: `${ATOM}upscale-params`,
   TAGGING_PARAMS: `${ATOM}tagging-params`,
+  FIXING_PARAMS: `${ATOM}fixing-params`,
+  GENERATING_PARAMS: `${ATOM}generating-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {
