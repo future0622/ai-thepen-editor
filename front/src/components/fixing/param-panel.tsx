@@ -53,6 +53,22 @@ const FixingParamPanel = () => {
     setFixingParams((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleConfirmPromptSet = () => {
+    // 最後の一文字がカンマの場合は、カンマをつけない
+    if (fixingParams.prompt.slice(-1) === ",") {
+      setFixingParams((prev) => ({
+        ...prev,
+        prompt: `${prev.prompt} ${selectedOftenUsePrompts.join(", ")}`,
+      }));
+    } else {
+      setFixingParams((prev) => ({
+        ...prev,
+        prompt: `${prev.prompt}, ${selectedOftenUsePrompts.join(", ")}`,
+      }));
+    }
+    handleClosePromptSet();
+  };
+
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
@@ -146,13 +162,7 @@ const FixingParamPanel = () => {
                   </Box>
                 ))}
                 <Box textAlign={"right"} mt={2}>
-                  <Button
-                    color="primary"
-                    onClick={() => {
-                      setFixingParams((prev) => ({ ...prev, prompt: selectedOftenUsePrompts.join(", ") }));
-                      handleClosePromptSet();
-                    }}
-                  >
+                  <Button color="primary" onClick={handleConfirmPromptSet}>
                     確定
                   </Button>
                 </Box>
