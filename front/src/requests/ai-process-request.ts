@@ -1,4 +1,4 @@
-import type { FixingRequestParams, UpscaleRequestParams } from "../types/requestParams";
+import type { FixingRequestParams, GeneratingRequestParams, UpscaleRequestParams } from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -57,6 +57,20 @@ export const AIProcessRequest = {
     formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
+    });
+    return response.data;
+  },
+  async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("lora_model", requestParams.loraModel);
+    formData.append("strength", requestParams.strength.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
+      throw new Error("Failed to generating");
     });
     return response.data;
   },

@@ -16,7 +16,8 @@ const ImageCanvas: React.FC<{
   operateUpscale?: () => void;
   operateTransparent?: () => void;
   operateFixing?: (fillCoordinate: number[][]) => void;
-}> = ({ url, editorMenu, operateCrop, operateUpscale, operateTransparent, operateFixing }) => {
+  operateGenerating?: () => void;
+}> = ({ url, editorMenu, operateCrop, operateUpscale, operateTransparent, operateFixing, operateGenerating }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const RED_RGBA = [255, 0, 0, 1];
   const stageRef = useRef(null);
@@ -224,6 +225,11 @@ const ImageCanvas: React.FC<{
     operateFixing(confirmedFillTargetLines);
   };
 
+  const handleOperateGenerating = () => {
+    if (!operateGenerating) return;
+    operateGenerating();
+  };
+
   return (
     <Fragment>
       {editorMenu === EditorMenu.crop ? (
@@ -241,6 +247,10 @@ const ImageCanvas: React.FC<{
       ) : editorMenu === EditorMenu.fill ? (
         <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
           塗りつぶし処理を実行
+        </Button>
+      ) : editorMenu === EditorMenu.generate ? (
+        <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
+          ペン入れ処理を実行
         </Button>
       ) : null}
       <Box
