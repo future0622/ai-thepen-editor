@@ -1,10 +1,14 @@
+import json
 import os
 import shutil
 import uuid
-from typing import Union
+from typing import Optional, Union
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
+from app.services.fixing_service import FixingService
+from app.services.generating_service import GeneratingService
+from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
@@ -16,6 +20,9 @@ auth = VerifyToken()
 crop_service = CropService()
 upscale_service = UpscaleService()
 transparent_service = TransparentService()
+tagging_service = TaggingService()
+fixing_service = FixingService()
+generating_service = GeneratingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -59,9 +66,10 @@ async def operate_upscale(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
+    scale: int = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path)
+    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
     response = FileResponse(path=output_filepath)
     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response
@@ -76,5 +84,72 @@ async def operate_upscale(
     tmp_folder_path = await create_tmp_folder()
     output_filepath = await transparent_service.transparentize(upload_file.file, upload_file.filename, tmp_folder_path)
     response = FileResponse(path=output_filepath)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+    return response
+
+
+@router.post("/tagging")
+async def operate_upscale(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path)
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+    return tags
+
+
+@router.post("/fixing")
+async def operate_fixing(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    control_net_model: str = Form(...),
+    lora_model: str = Form(...),
+    strength: float = Form(...),
+    fixed_points_str: str = Form(...),
+    prompt: Optional[str] = Form(None),
+    negative_prompt: Optional[str] = Form(None),
+):
+    print("control_net_model:", control_net_model)
+    print("lora_model:", lora_model)
+    print("strength:", strength)
+    print("prompt:", prompt)
+    print("negative_prompt:", negative_prompt)
+    fixed_points: list[int] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    tmp_folder_path = await create_tmp_folder()
+    output_filepath = await fixing_service.fixing(upload_file.file, upload_file.filename, tmp_folder_path, fixed_points)
+    response = FileResponse(path=output_filepath)
+
+    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+    return response
+
+
+@router.post("/generating")
+async def operate_generating(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    control_net_model: str = Form(...),
+    lora_model: str = Form(...),
+    strength: float = Form(...),
+    prompt: Optional[str] = Form(None),
+    negative_prompt: Optional[str] = Form(None),
+):
+    print("control_net_model:", control_net_model)
+    print("lora_model:", lora_model)
+    print("strength:", strength)
+    print("prompt:", prompt)
+    print("negative_prompt:", negative_prompt)
+    prompt_list = prompt.split(",") if prompt is not None else []
+    tmp_folder_path = await create_tmp_folder()
+
+    NUM = 1
+    output_filepath = await generating_service.generating(
+        upload_file.file, upload_file.filename, tmp_folder_path, prompt_list, NUM
+    )
+    response = FileResponse(path=output_filepath)
+
     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return response

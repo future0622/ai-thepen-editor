@@ -28,6 +28,52 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.transparent, "背景透明化"],
 ]);
 
-export const LEFT_SIDEBAR_WIDTH = 240;
+export const LEFT_SIDEBAR_WIDTH = 320;
 export const RIGHT_SIDEBAR_WIDTH = 400;
 export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";
+export const DEFAULT_PEN_THICKNESS = 10;
+export type UpscaleScaleOptions = 1 | 2 | 4 | 8;
+
+export enum TaggingModelOptions {
+  tagger = "tagger",
+}
+
+export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
+  [TaggingModelOptions.tagger]: "Tagger",
+};
+
+export enum ControlNetModelOptions {
+  anytest = "anytest",
+}
+
+export const controlNetModelOptionsLabel: Record<ControlNetModelOptions, string> = {
+  [ControlNetModelOptions.anytest]: "Anytest",
+};
+
+export enum LoRaModelOptions {
+  madoka = "modoka",
+  zaizen = "zaizen",
+  mitagahu = "mitagahu",
+}
+
+export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
+  [LoRaModelOptions.madoka]: "円LoRA",
+  [LoRaModelOptions.zaizen]: "財前LoRA",
+  [LoRaModelOptions.mitagahu]: "三田画風LoRA",
+};
+
+export const OFTEN_USE_PROMPT_SET = [
+  "front angle",
+  "back angle",
+  "right angle",
+  "left angle",
+  "upper right diagonal",
+  "lower right diagonal",
+  "upper left diagonal",
+  "lower left diagonal",
+  "center",
+  "upper right",
+  "lower right",
+  "upper left",
+  "lower left",
+];

@@ -63,7 +63,7 @@ const RightSidebar: FC = () => {
           >
             <Box px={2} py={1} width={"100%"}>
               <Typography>
-                {history.file.name}　（{EditorMenuLabel.get(history.operation)}）
+                {history.file.name} （{EditorMenuLabel.get(history.operation)}）
               </Typography>
               {/* サイズを調整したイメージ表示 */}
               <img

@@ -1,3 +1,4 @@
+import type { FixingRequestParams, GeneratingRequestParams, UpscaleRequestParams } from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -11,10 +12,11 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
-  async upscale(accessToken: string, imageFile: File): Promise<Blob> {
+  async upscale(accessToken: string, imageFile: File, requestParams: UpscaleRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("scale", requestParams.scale.toString());
     const response = await axios.post<Blob>("/operate/upscale", formData).catch(() => {
       throw new Error("Failed to upscale");
     });
@@ -26,6 +28,49 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     const response = await axios.post<Blob>("/operate/transparent", formData).catch(() => {
       throw new Error("Failed to transparent");
+    });
+    return response.data;
+  },
+  async tagging(accessToken: string, imageFile: File): Promise<string[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    const response = await axios.post<string[]>("/operate/tagging", formData).catch(() => {
+      throw new Error("Failed to tagging");
+    });
+    return response.data;
+  },
+  async fixing(
+    accessToken: string,
+    imageFile: File,
+    targetCoordinate: number[],
+    requestParams: FixingRequestParams,
+  ): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("lora_model", requestParams.loraModel);
+    formData.append("strength", requestParams.strength.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
+    const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
+      throw new Error("Failed to fixing");
+    });
+    return response.data;
+  },
+  async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("lora_model", requestParams.loraModel);
+    formData.append("strength", requestParams.strength.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
+      throw new Error("Failed to generating");
     });
     return response.data;
   },

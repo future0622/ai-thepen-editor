@@ -9,6 +9,9 @@ import { useRecoilValue, useSetRecoilState } from "recoil";
 import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop/tool-content";
+import FixingToolContent from "../fixing/tool-content";
+import GeneratingToolContent from "../generating/tool-content";
+import TaggingToolContent from "../tagging/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
 
@@ -93,11 +96,11 @@ const MainContent: React.FC<{
             <CropToolContent />
           </Box>
         ) : EditorMenu.tag === tab ? (
-          <Box p={2}>TAG</Box>
+          <TaggingToolContent />
         ) : EditorMenu.fill === tab ? (
-          <Box p={2}>FILL</Box>
+          <FixingToolContent />
         ) : EditorMenu.generate === tab ? (
-          <Box p={2}>GENERATE</Box>
+          <GeneratingToolContent />
         ) : EditorMenu.upscale === tab ? (
           <Box p={2}>
             <UpscaleToolContent />

@@ -11,4 +11,4 @@ api/build
 scripts
 .env.prod
 .env.dev
-tmp
+tmp*

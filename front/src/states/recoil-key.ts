@@ -10,6 +10,10 @@ export const RECOIL_ATOM_KEYS = {
   OPERATION_HISTORY: `${ATOM}operation-history`,
   MAIN_CONTENT_WIDTH: `${ATOM}main-content-width`,
   CURRENT_IMAGE: `${ATOM}current-image`,
+  UPSCALE_PARAMS: `${ATOM}upscale-params`,
+  TAGGING_PARAMS: `${ATOM}tagging-params`,
+  FIXING_PARAMS: `${ATOM}fixing-params`,
+  GENERATING_PARAMS: `${ATOM}generating-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {
