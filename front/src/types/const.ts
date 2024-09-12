@@ -61,3 +61,19 @@ export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.zaizen]: "財前LoRA",
   [LoRaModelOptions.mitagahu]: "三田画風LoRA",
 };
+
+export const OFTEN_USE_PROMPT_SET = [
+  "front angle",
+  "back angle",
+  "right angle",
+  "left angle",
+  "upper right diagonal",
+  "lower right diagonal",
+  "upper left diagonal",
+  "lower left diagonal",
+  "center",
+  "upper right",
+  "lower right",
+  "upper left",
+  "lower left",
+];
