@@ -45,18 +45,17 @@ export const AIProcessRequest = {
     imageFile: File,
     targetCoordinate: number[],
     requestParams: FixingRequestParams,
-  ): Promise<Blob[]> {
+  ): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    formData.append("target_coordinate", JSON.stringify(targetCoordinate));
-    formData.append("controlNetModel", requestParams.controlNetModel);
-    formData.append("loraModel", requestParams.loraModel);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("lora_model", requestParams.loraModel);
     formData.append("strength", requestParams.strength.toString());
     formData.append("prompt", requestParams.prompt);
-    formData.append("negativePrompt", requestParams.negativePrompt);
-
-    const response = await axios.post<Blob[]>("/operate/fixing", formData).catch(() => {
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
+    const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });
     return response.data;

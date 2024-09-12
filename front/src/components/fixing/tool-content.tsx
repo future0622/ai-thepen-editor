@@ -24,14 +24,16 @@ const FixingToolContent = () => {
 
   const handleOperateFixing = async (fillCoordinate: number[][]) => {
     if (!currentImage?.file) return;
+    if (fillCoordinate.length === 0) {
+      alert("塗りつぶし対象が選択されていません。");
+      return;
+    }
     setSubmitting(true);
-    // 取り急ぎは一つのみ対象にする
+    // 現在は一つのみ対象にする
     const targetCoordinate = fillCoordinate[0];
     try {
-      // TODO
       await AIProcessRequest.fixing(accessToken, currentImage.file, targetCoordinate, fixingRequestParams).then(
-        (fixedImages) => {
-          const fixedImage = fixedImages[0];
+        (fixedImage) => {
           const imageUrl = URL.createObjectURL(fixedImage);
           const file = new File([fixedImage], currentImage.file.name, { type: fixedImage.type });
           setOperationHistories((prev) => [
