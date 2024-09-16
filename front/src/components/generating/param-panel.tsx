@@ -19,7 +19,7 @@ import {
   EditorMenuLabel,
   type LoRaModelOptions,
   OFTEN_USE_PROMPT_SET,
-  controlNetModelOptionsLabel,
+  generatingControlNetModelOptionsLabel,
   loRaModelOptionsLabel,
 } from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
@@ -90,7 +90,7 @@ const GeneratingParamPanel = () => {
               labelId="control-net-model-select-label"
               variant="outlined"
             >
-              {Object.entries(controlNetModelOptionsLabel).map(([key, label]) => (
+              {Object.entries(generatingControlNetModelOptionsLabel).map(([key, label]) => (
                 <MenuItem key={key} value={key}>
                   {label}
                 </MenuItem>

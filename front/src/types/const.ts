@@ -42,12 +42,20 @@ export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
   [TaggingModelOptions.tagger]: "Tagger",
 };
 
-export enum ControlNetModelOptions {
+export enum FixingControlNetModelOptions {
   anytest = "anytest",
 }
 
-export const controlNetModelOptionsLabel: Record<ControlNetModelOptions, string> = {
-  [ControlNetModelOptions.anytest]: "Anytest",
+export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOptions, string> = {
+  [FixingControlNetModelOptions.anytest]: "Anytest",
+};
+
+export enum GeneratingControlNetModelOptions {
+  canny = "canny",
+}
+
+export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
+  [GeneratingControlNetModelOptions.canny]: "Canny",
 };
 
 export enum LoRaModelOptions {
