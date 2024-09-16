@@ -17,9 +17,5 @@ class UpscaleService:
         output_filepath = os.path.join(tmp_folder_path, f"{name}_upscale{ext}")
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        print("scale:", scale)
-        # penclient.upscaling(input_filepath, output_filepath)
-        # return output_filepath
-
-        # directly return input_filepath to avoid error caused by currently doing nothing in upscaling
-        return input_filepath
+        output_filepath = penclient.upscaling(input_filepath, output_filepath, scale)
+        return output_filepath
