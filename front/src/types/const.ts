@@ -51,15 +51,15 @@ export const controlNetModelOptionsLabel: Record<ControlNetModelOptions, string>
 };
 
 export enum LoRaModelOptions {
-  madoka = "modoka",
+  madoka = "madoka",
   zaizen = "zaizen",
-  mitagahu = "mitagahu",
+  mita = "mita",
 }
 
 export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.madoka]: "円LoRA",
   [LoRaModelOptions.zaizen]: "財前LoRA",
-  [LoRaModelOptions.mitagahu]: "三田画風LoRA",
+  [LoRaModelOptions.mita]: "三田画風LoRA",
 };
 
 export const OFTEN_USE_PROMPT_SET = [
@@ -76,4 +76,35 @@ export const OFTEN_USE_PROMPT_SET = [
   "lower right",
   "upper left",
   "lower left",
+];
+
+export const DEFAULT_NEGATIVE_PROMPT = [
+  "Worst Quality",
+  "Low Quality",
+  "lowres",
+  "bad anatomy",
+  "bad hands",
+  "text",
+  "error",
+  "missing fingers",
+  "extra digit",
+  "fewer digits",
+  "cropped",
+  "normal quality",
+  "jpeg artifacts",
+  "signature",
+  "watermark",
+  "username",
+  "blurry",
+  "multiple legs",
+  "multiple hands",
+  "incorrect limb and crotch",
+  "less than surrealism",
+  "fused fusion",
+  "long body",
+  "mutated breasts",
+  "bad perspective",
+  "text",
+  "logo",
+  "pointy ears",
 ];

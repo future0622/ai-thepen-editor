@@ -10,12 +10,13 @@ const strength = [...Array(11)].map((_, i) => ({
 
 const StrengthSlider: React.FC<{
   onStrengthChange: (event: Event) => void;
+  title: string;
   name: string;
   sx?: SxProps;
-}> = ({ onStrengthChange, name, sx }) => {
+}> = ({ onStrengthChange, name, title, sx }) => {
   return (
     <Box sx={sx && sx}>
-      <Typography gutterBottom>強度</Typography>
+      <Typography>{title}</Typography>
       <Slider name={name} onChange={onStrengthChange} step={0.1} min={0} max={1} defaultValue={0} marks={strength} />
     </Box>
   );

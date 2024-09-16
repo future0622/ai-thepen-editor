@@ -1,6 +1,6 @@
 import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
-import { ControlNetModelOptions, LoRaModelOptions, TaggingModelOptions } from "../types/const";
+import { ControlNetModelOptions, DEFAULT_NEGATIVE_PROMPT, LoRaModelOptions, TaggingModelOptions } from "../types/const";
 import type {
   FixingRequestParams,
   GeneratingRequestParams,
@@ -64,10 +64,10 @@ export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
     controlNetModel: ControlNetModelOptions.anytest,
+    controlNetStrength: 0,
     loraModel: LoRaModelOptions.madoka,
-    strength: 0,
     prompt: "",
-    negativePrompt: "",
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
   },
 });
 
@@ -78,6 +78,6 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     loraModel: LoRaModelOptions.madoka,
     strength: 0,
     prompt: "",
-    negativePrompt: "",
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
   },
 });

@@ -119,7 +119,7 @@ const GeneratingParamPanel = () => {
           </FormControl>
         </Grid>
         <Grid item xs={12}>
-          <StrengthSlider name="strength" onStrengthChange={handleInputChange} />
+          <StrengthSlider title="強度" name="strength" onStrengthChange={handleInputChange} />
         </Grid>
         <Grid item xs={12}>
           <TextField

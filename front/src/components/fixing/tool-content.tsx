@@ -1,4 +1,12 @@
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -20,6 +28,9 @@ const FixingToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
   const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
+  const [outputImages, setOutputImages] = useState<Blob[]>([]);
+
   const fixingRequestParams = useRecoilValue(fixingParamsState);
 
   const handleOperateFixing = async (fillCoordinate: number[][]) => {
@@ -29,26 +40,16 @@ const FixingToolContent = () => {
       return;
     }
     setSubmitting(true);
-    // 現在は一つのみ対象にする
-    const targetCoordinate = fillCoordinate[0];
     try {
+      const targetCoordinate = fillCoordinate.flat();
       await AIProcessRequest.fixing(accessToken, currentImage.file, targetCoordinate, fixingRequestParams).then(
-        (fixedImage) => {
-          const imageUrl = URL.createObjectURL(fixedImage);
-          const file = new File([fixedImage], currentImage.file.name, { type: fixedImage.type });
-          setOperationHistories((prev) => [
-            {
-              id: (prev.length + 1).toString(),
-              contentUrl: imageUrl,
-              file: file,
-              isSelecting: true,
-              operation: EditorMenu.fill,
-              createdAt: new Date().toISOString(),
-            },
-            ...prev.map((history) => ({ ...history, isSelecting: false })),
-          ]);
-          setCurrentImage({ file, url: imageUrl });
-          setIsOpenRightSideMenu(true);
+        (fixedImages) => {
+          if (fixedImages.length === 0) {
+            alert("塗りつぶし処理に失敗しました。");
+            return;
+          }
+          setOutputImages(fixedImages);
+          setIsOpenConfirmOutputImageDialog(true);
         },
       );
     } catch (error) {
@@ -56,6 +57,26 @@ const FixingToolContent = () => {
       alert("塗りつぶし処理に失敗しました。");
     }
     setSubmitting(false);
+  };
+
+  const handleConfirmOutputImage = (confirmedImage: Blob) => {
+    if (!currentImage?.file) return;
+    const imageUrl = URL.createObjectURL(confirmedImage);
+    const file = new File([confirmedImage], currentImage.file.name, { type: confirmedImage.type });
+    setOperationHistories((prev) => [
+      {
+        id: (prev.length + 1).toString(),
+        contentUrl: imageUrl,
+        file: file,
+        isSelecting: true,
+        operation: EditorMenu.fill,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev.map((history) => ({ ...history, isSelecting: false })),
+    ]);
+    setCurrentImage({ file, url: imageUrl });
+    setIsOpenRightSideMenu(true);
+    setIsOpenConfirmOutputImageDialog(false);
   };
 
   return (
@@ -71,6 +92,37 @@ const FixingToolContent = () => {
           )}
         </Fragment>
       )}
+      {/* CONFIRM DIALOG */}
+      <Dialog
+        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
+        fullWidth
+        maxWidth="md"
+        open={isOpenConfirmOutputImageDialog}
+      >
+        <DialogTitle>画像選択</DialogTitle>
+        <DialogContent>
+          <Typography fontSize={14} variant="caption">
+            画像をダブルクリックして選択してください。
+          </Typography>
+          <Grid container spacing={2}>
+            {outputImages.map((image, idx) => (
+              <Grid item key={idx} xs={6}>
+                <img
+                  onDoubleClick={() => handleConfirmOutputImage(image)}
+                  src={URL.createObjectURL(image)}
+                  alt="Preview"
+                  style={{ maxWidth: "100%", border: "1px solid lightgray" }}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        </DialogContent>
+        <DialogActions>
+          <Button autoFocus color="inherit" onClick={() => setIsOpenConfirmOutputImageDialog(false)}>
+            キャンセル
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Fragment>
   );
 };

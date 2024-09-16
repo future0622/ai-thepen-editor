@@ -10,12 +10,30 @@ class FixingService:
     def __init__(self):
         pass
 
-    async def fixing(self, file_data, file_name: str, tmp_folder_path: str, fixed_points: list[int]) -> str:
+    async def fixing(
+        self,
+        file_data,
+        file_name: str,
+        tmp_folder_path: str,
+        fixed_points: list[int],
+        control_net_model: str,
+        control_net_strength: int,
+        lora_model: str,
+        prompt_tags: list[str],
+        negative_prompt_tags: list[str],
+    ) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
-        print("input_filepath:", input_filepath)
-
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        output_filepath = penclient.fixing(input_filepath, fixed_points, tmp_folder_path)
-        print("output_filepath:", output_filepath)
-        return input_filepath
+        fixed_int_points = [int(abs(i)) for i in fixed_points]
+        output_filepaths = penclient.fixing(
+            input_filepath,
+            fixed_int_points,
+            tmp_folder_path,
+            control_net_model,
+            lora_model,
+            control_net_strength,
+            prompt_tags,
+            negative_prompt_tags,
+        )
+        return output_filepaths

@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import type {
   FixingRequestParams,
   GeneratingRequestParams,
@@ -51,20 +52,29 @@ export const AIProcessRequest = {
     imageFile: File,
     targetCoordinate: number[],
     requestParams: FixingRequestParams,
-  ): Promise<Blob> {
+  ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
-    formData.append("strength", requestParams.strength.toString());
     formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });
-    return response.data;
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
   },
   async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");

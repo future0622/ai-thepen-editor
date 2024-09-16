@@ -98,7 +98,13 @@ const FixingParamPanel = () => {
             </Select>
           </FormControl>
         </Grid>
-
+        <Grid item xs={12}>
+          <StrengthSlider
+            title="コントロールネットモデル強度"
+            name="controlNetStrength"
+            onStrengthChange={handleInputChange}
+          />
+        </Grid>
         <Grid item xs={12}>
           <FormControl fullWidth>
             <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
@@ -117,9 +123,6 @@ const FixingParamPanel = () => {
               ))}
             </Select>
           </FormControl>
-        </Grid>
-        <Grid item xs={12}>
-          <StrengthSlider name="strength" onStrengthChange={handleInputChange} />
         </Grid>
         <Grid item xs={12}>
           <TextField
