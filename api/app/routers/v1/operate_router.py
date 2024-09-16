@@ -93,9 +93,10 @@ async def operate_upscale(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
+    model: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path)
+    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path, model)
     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
     return tags
 

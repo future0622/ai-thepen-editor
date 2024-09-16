@@ -8,7 +8,13 @@ import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
-import { accessTokenState, currentImageState, rightSideMenuState, submittingState } from "../../states/global-state";
+import {
+  accessTokenState,
+  currentImageState,
+  rightSideMenuState,
+  submittingState,
+  taggingParamsState,
+} from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
 import Loading from "../common/loading";
 
@@ -18,12 +24,13 @@ const TaggingToolContent = () => {
   const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentImage = useRecoilValue(currentImageState);
   const [tags, setTags] = useState<string>("");
+  const taggingRequestParams = useRecoilValue(taggingParamsState);
 
   const handleOperateTagging = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
     try {
-      await AIProcessRequest.tagging(accessToken, currentImage.file).then((tags) => {
+      await AIProcessRequest.tagging(accessToken, currentImage.file, taggingRequestParams).then((tags) => {
         setTags(tags.join(", "));
         setIsOpenRightSideMenu(true);
       });

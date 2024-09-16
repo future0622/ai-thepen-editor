@@ -1,4 +1,9 @@
-import type { FixingRequestParams, GeneratingRequestParams, UpscaleRequestParams } from "../types/requestParams";
+import type {
+  FixingRequestParams,
+  GeneratingRequestParams,
+  TaggingRequestParams,
+  UpscaleRequestParams,
+} from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -31,10 +36,11 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
-  async tagging(accessToken: string, imageFile: File): Promise<string[]> {
+  async tagging(accessToken: string, imageFile: File, requestParams: TaggingRequestParams): Promise<string[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("model", requestParams.model);
     const response = await axios.post<string[]>("/operate/tagging", formData).catch(() => {
       throw new Error("Failed to tagging");
     });
