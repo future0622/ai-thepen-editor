@@ -234,9 +234,6 @@ const ImageCanvas: React.FC<{
       });
       imageScaleFillTargetPoints.push(points);
     }
-
-    console.log(imageScaleFillTargetPoints);
-
     operateFixing(imageScaleFillTargetPoints);
   };
 

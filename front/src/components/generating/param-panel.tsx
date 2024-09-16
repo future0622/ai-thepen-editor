@@ -98,6 +98,13 @@ const GeneratingParamPanel = () => {
             </Select>
           </FormControl>
         </Grid>
+        <Grid item xs={12}>
+          <StrengthSlider
+            title="コントロールネットモデル強度"
+            name="controlNetStrength"
+            onStrengthChange={handleInputChange}
+          />
+        </Grid>
 
         <Grid item xs={12}>
           <FormControl fullWidth>
@@ -119,7 +126,7 @@ const GeneratingParamPanel = () => {
           </FormControl>
         </Grid>
         <Grid item xs={12}>
-          <StrengthSlider title="強度" name="strength" onStrengthChange={handleInputChange} />
+          <StrengthSlider title="LoRA強度" name="loraStrength" onStrengthChange={handleInputChange} />
         </Grid>
         <Grid item xs={12}>
           <TextField

@@ -18,8 +18,9 @@ export type FixingRequestParams = {
 
 export type GeneratingRequestParams = {
   controlNetModel: ControlNetModelOptions;
+  controlNetStrength: number; // 0-1
   loraModel: LoRaModelOptions;
-  strength: number; // 0-1
+  loraStrength: number; // 0-1
   prompt: string;
   negativePrompt: string;
 };

@@ -67,10 +67,14 @@ async def operate_crop(
     rect: Union[str, None] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/upscale")
@@ -81,10 +85,14 @@ async def operate_upscale(
     scale: int = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/transparent")
@@ -94,10 +102,16 @@ async def operate_upscale(
     upload_file: UploadFile = File(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await transparent_service.transparentize(upload_file.file, upload_file.filename, tmp_folder_path)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await transparent_service.transparentize(
+            upload_file.file, upload_file.filename, tmp_folder_path
+        )
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/tagging")
@@ -108,9 +122,13 @@ async def operate_upscale(
     model: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path, model)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return tags
+    try:
+        tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path, model)
+        return tags
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/fixing")
@@ -126,7 +144,7 @@ async def operate_fixing(
     negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fixed_points: list[int] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    fixed_points: list[float] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
@@ -160,24 +178,37 @@ async def operate_generating(
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
+    control_net_strength: float = Form(...),
     lora_model: str = Form(...),
-    strength: float = Form(...),
+    lora_strength: float = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
-    print("control_net_model:", control_net_model)
-    print("lora_model:", lora_model)
-    print("strength:", strength)
-    print("prompt:", prompt)
-    print("negative_prompt:", negative_prompt)
-    prompt_list = prompt.split(",") if prompt is not None else []
     tmp_folder_path = await create_tmp_folder()
-
-    NUM = 1
-    output_filepath = await generating_service.generating(
-        upload_file.file, upload_file.filename, tmp_folder_path, prompt_list, NUM
-    )
-    response = FileResponse(path=output_filepath)
-
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        prompt_tags = prompt.split(",") if prompt is not None else []
+        negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        NUM = 1
+        output_filepaths = await generating_service.generating(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            NUM,
+            control_net_model,
+            control_net_strength,
+            lora_model,
+            lora_strength,
+            prompt_tags,
+            negative_prompt_tags,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
