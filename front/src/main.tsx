@@ -4,7 +4,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { RecoilRoot } from "recoil";
 import MuiTheme from "./config/mui-theme.tsx";
-import "./index.css";
 import App from "./pages/_app.tsx";
 
 // biome-ignore lint/style/noNonNullAssertion: <explanation>

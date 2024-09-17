@@ -75,20 +75,6 @@ const DefaultPromptSelector: React.FC<Props> = ({ confirmPromptSet }) => {
               />
             </Box>
           ))}
-          {/* {OFTEN_USE_PROMPT_SET.map((prompt, index) => (
-            <Box key={`${prompt}-${index}`} mb={1}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={selectedOftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
-                    value={prompt}
-                  />
-                }
-                label={prompt}
-              />
-            </Box>
-          ))} */}
           <Box textAlign={"right"} mt={2}>
             <Button color="primary" onClick={handleConfirmPromptSet}>
               確定
