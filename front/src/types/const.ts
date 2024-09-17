@@ -42,38 +42,68 @@ export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
   [TaggingModelOptions.tagger]: "Tagger",
 };
 
-export enum ControlNetModelOptions {
+export enum FixingControlNetModelOptions {
   anytest = "anytest",
 }
 
-export const controlNetModelOptionsLabel: Record<ControlNetModelOptions, string> = {
-  [ControlNetModelOptions.anytest]: "Anytest",
+export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOptions, string> = {
+  [FixingControlNetModelOptions.anytest]: "Anytest",
+};
+
+export enum GeneratingControlNetModelOptions {
+  canny = "canny",
+}
+
+export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
+  [GeneratingControlNetModelOptions.canny]: "Canny",
 };
 
 export enum LoRaModelOptions {
-  madoka = "modoka",
+  madoka = "madoka",
   zaizen = "zaizen",
-  mitagahu = "mitagahu",
+  mita = "mita",
 }
 
 export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.madoka]: "円LoRA",
   [LoRaModelOptions.zaizen]: "財前LoRA",
-  [LoRaModelOptions.mitagahu]: "三田画風LoRA",
+  [LoRaModelOptions.mita]: "三田画風LoRA",
 };
 
-export const OFTEN_USE_PROMPT_SET = [
-  "front angle",
-  "back angle",
-  "right angle",
-  "left angle",
-  "upper right diagonal",
-  "lower right diagonal",
-  "upper left diagonal",
-  "lower left diagonal",
-  "center",
-  "upper right",
-  "lower right",
-  "upper left",
-  "lower left",
+export const OFTEN_USE_PROMPT_SET = {
+  angle: ["from front", "diagonally in front", "diagonally behind", "from side"],
+  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
+  composition: ["close-up", "face", "upper body", "full body"],
+};
+export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
+
+export const DEFAULT_NEGATIVE_PROMPT = [
+  "Worst Quality",
+  "Low Quality",
+  "lowres",
+  "bad anatomy",
+  "bad hands",
+  "text",
+  "error",
+  "missing fingers",
+  "extra digit",
+  "fewer digits",
+  "cropped",
+  "normal quality",
+  "jpeg artifacts",
+  "signature",
+  "watermark",
+  "username",
+  "blurry",
+  "multiple legs",
+  "multiple hands",
+  "incorrect limb and crotch",
+  "less than surrealism",
+  "fused fusion",
+  "long body",
+  "mutated breasts",
+  "bad perspective",
+  "text",
+  "logo",
+  "pointy ears",
 ];

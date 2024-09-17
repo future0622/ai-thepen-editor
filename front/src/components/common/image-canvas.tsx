@@ -25,7 +25,7 @@ const ImageCanvas: React.FC<{
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const mainContentWidthValue = useRecoilValue(mainContentWidthState);
-  const [scale, setScale] = useState({ x: 1, y: 1 });
+  const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [image] = useImage(url);
@@ -63,15 +63,15 @@ const ImageCanvas: React.FC<{
           const imgHeight = img.height;
 
           // 画像がStage内に収まるようにスケールを計算
-          const scaleX = (stageWidth / imgWidth) * 0.9;
-          const scaleY = (stageHeight / imgHeight) * 0.9;
-          const scale = Math.min(scaleX, scaleY);
+          const imageScaleX = (stageWidth / imgWidth) * 0.9;
+          const imageScaleY = (stageHeight / imgHeight) * 0.9;
+          const imageScale = Math.min(imageScaleX, imageScaleY);
 
-          setScale({ x: scale, y: scale });
+          setImageScale({ x: imageScale, y: imageScale });
 
           // 画像をCanvasの真ん中に配置
-          const x = (stageWidth - imgWidth * scale) / 2;
-          const y = (stageHeight - imgHeight * scale) / 2;
+          const x = (stageWidth - imgWidth * imageScale) / 2;
+          const y = (stageHeight - imgHeight * imageScale) / 2;
           setPosition({ x, y });
         }
       };
@@ -140,11 +140,12 @@ const ImageCanvas: React.FC<{
       const [x1, y1] = originalPoints[i];
       const [x2, y2] = originalPoints[i + 1];
       const linePoints = getLinePoints(x1, y1, x2, y2);
-
       for (const [x, y] of linePoints) {
         for (let dx = -halfThickness; dx <= halfThickness; dx++) {
           for (let dy = -halfThickness; dy <= halfThickness; dy++) {
-            points.push([x + dx, y + dy]);
+            if (Math.sqrt(dx * dx + dy * dy) <= halfThickness) {
+              points.push([x + dx, y + dy]);
+            }
           }
         }
       }
@@ -222,7 +223,18 @@ const ImageCanvas: React.FC<{
   };
   const handleOperateFixing = () => {
     if (!operateFixing) return;
-    operateFixing(confirmedFillTargetLines);
+    // キャンバスの座標を画像の座標に変換
+    const imageScaleFillTargetPoints = [];
+    for (const line of confirmedFillTargetLines) {
+      const points = line.map((point, index) => {
+        if (index % 2 === 0) {
+          return (point - position.x) / imageScale.x;
+        }
+        return (point - position.y) / imageScale.y;
+      });
+      imageScaleFillTargetPoints.push(points);
+    }
+    operateFixing(imageScaleFillTargetPoints);
   };
 
   const handleOperateGenerating = () => {
@@ -271,7 +283,7 @@ const ImageCanvas: React.FC<{
           onMouseUp={handleMouseUp}
         >
           <Layer>
-            <Image image={image} x={position.x} y={position.y} scaleX={scale.x} scaleY={scale.y} />
+            <Image image={image} x={position.x} y={position.y} scaleX={imageScale.x} scaleY={imageScale.y} />
             {cropTargetRect && (
               <Rect
                 x={cropTargetRect.x}

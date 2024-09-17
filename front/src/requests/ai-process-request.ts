@@ -1,4 +1,10 @@
-import type { FixingRequestParams, GeneratingRequestParams, UpscaleRequestParams } from "../types/requestParams";
+import JSZip from "jszip";
+import type {
+  FixingRequestParams,
+  GeneratingRequestParams,
+  TaggingRequestParams,
+  UpscaleRequestParams,
+} from "../types/requestParams";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
@@ -31,10 +37,11 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
-  async tagging(accessToken: string, imageFile: File): Promise<string[]> {
+  async tagging(accessToken: string, imageFile: File, requestParams: TaggingRequestParams): Promise<string[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("model", requestParams.model);
     const response = await axios.post<string[]>("/operate/tagging", formData).catch(() => {
       throw new Error("Failed to tagging");
     });
@@ -45,33 +52,52 @@ export const AIProcessRequest = {
     imageFile: File,
     targetCoordinate: number[],
     requestParams: FixingRequestParams,
-  ): Promise<Blob> {
+  ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
-    formData.append("strength", requestParams.strength.toString());
     formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });
-    return response.data;
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
   },
-  async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob> {
+  async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
-    formData.append("strength", requestParams.strength.toString());
+    formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
     });
-    return response.data;
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
   },
 };

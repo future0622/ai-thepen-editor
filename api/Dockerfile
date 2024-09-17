@@ -1,6 +1,8 @@
 FROM --platform=linux/amd64 python:3.11
 
 WORKDIR /usr/src/api
+RUN apt -y update && apt -y upgrade
+RUN apt -y install libopencv-dev
 
 COPY requirements.txt ./
 

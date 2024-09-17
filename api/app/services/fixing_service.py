@@ -1,21 +1,48 @@
 import os
 import shutil
+import time
 
 import peneditor
+from app.shared.logger import Logger
+from app.shared.utils.time_util import get_elapsed_time
 
 penclient = peneditor.Client()
 
 
 class FixingService:
     def __init__(self):
+        self._logger = Logger()
         pass
 
-    async def fixing(self, file_data, file_name: str, tmp_folder_path: str, fixed_points: list[int]) -> str:
+    async def fixing(
+        self,
+        file_data,
+        file_name: str,
+        tmp_folder_path: str,
+        fixed_points: list[float],
+        control_net_model: str,
+        control_net_strength: float,
+        lora_model: str,
+        prompt_tags: list[str],
+        negative_prompt_tags: list[str],
+    ) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
-        print("input_filepath:", input_filepath)
-
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        output_filepath = penclient.fixing(input_filepath, fixed_points, tmp_folder_path)
-        print("output_filepath:", output_filepath)
-        return input_filepath
+        fixed_int_points = [int(abs(i)) for i in fixed_points]
+        self._logger.info(f"start fixing with input: {input_filepath}")
+        start = time.time()
+        output_filepaths = penclient.fixing(
+            input_filepath,
+            fixed_int_points,
+            tmp_folder_path,
+            control_net_model,
+            lora_model,
+            control_net_strength,
+            prompt_tags,
+            negative_prompt_tags,
+        )
+
+        elapsed_time = get_elapsed_time(start)
+        self._logger.info(f"finished fixing, it took about {elapsed_time}")
+        return output_filepaths

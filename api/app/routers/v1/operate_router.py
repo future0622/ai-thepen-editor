@@ -2,6 +2,8 @@ import json
 import os
 import shutil
 import uuid
+import zipfile
+from io import BytesIO
 from typing import Optional, Union
 
 from app.middlewares.authentication import VerifyToken
@@ -13,7 +15,7 @@ from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
 auth = VerifyToken()
@@ -47,6 +49,16 @@ async def rm_tmp_folder(folder: str):
     shutil.rmtree(folder, ignore_errors=True)
 
 
+async def write_zip(filepaths: list[str]) -> BytesIO:
+    zip_buffer = BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for output_filepath in filepaths:
+            zip_file.write(output_filepath)
+
+    zip_buffer.seek(0)
+    return zip_buffer
+
+
 @router.post("/crop")
 async def operate_crop(
     background_tasks: BackgroundTasks,
@@ -55,10 +67,14 @@ async def operate_crop(
     rect: Union[str, None] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/upscale")
@@ -69,10 +85,14 @@ async def operate_upscale(
     scale: int = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await upscale_service.upscale(upload_file.file, upload_file.filename, tmp_folder_path, scale)
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/transparent")
@@ -82,10 +102,16 @@ async def operate_upscale(
     upload_file: UploadFile = File(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await transparent_service.transparentize(upload_file.file, upload_file.filename, tmp_folder_path)
-    response = FileResponse(path=output_filepath)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        output_filepath = await transparent_service.transparentize(
+            upload_file.file, upload_file.filename, tmp_folder_path
+        )
+        response = FileResponse(path=output_filepath)
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/tagging")
@@ -93,11 +119,16 @@ async def operate_upscale(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
+    model: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path)
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return tags
+    try:
+        tags = await tagging_service.tagging(upload_file.file, upload_file.filename, tmp_folder_path, model)
+        return tags
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/fixing")
@@ -106,24 +137,39 @@ async def operate_fixing(
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
+    control_net_strength: float = Form(...),
     lora_model: str = Form(...),
-    strength: float = Form(...),
     fixed_points_str: str = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
-    print("control_net_model:", control_net_model)
-    print("lora_model:", lora_model)
-    print("strength:", strength)
-    print("prompt:", prompt)
-    print("negative_prompt:", negative_prompt)
-    fixed_points: list[int] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
     tmp_folder_path = await create_tmp_folder()
-    output_filepath = await fixing_service.fixing(upload_file.file, upload_file.filename, tmp_folder_path, fixed_points)
-    response = FileResponse(path=output_filepath)
-
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    fixed_points: list[float] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    prompt_tags = prompt.split(",") if prompt is not None else []
+    negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+    try:
+        output_filepaths = await fixing_service.fixing(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            fixed_points,
+            control_net_model,
+            control_net_strength,
+            lora_model,
+            prompt_tags,
+            negative_prompt_tags,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/generating")
@@ -132,24 +178,37 @@ async def operate_generating(
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
+    control_net_strength: float = Form(...),
     lora_model: str = Form(...),
-    strength: float = Form(...),
+    lora_strength: float = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
-    print("control_net_model:", control_net_model)
-    print("lora_model:", lora_model)
-    print("strength:", strength)
-    print("prompt:", prompt)
-    print("negative_prompt:", negative_prompt)
-    prompt_list = prompt.split(",") if prompt is not None else []
     tmp_folder_path = await create_tmp_folder()
-
-    NUM = 1
-    output_filepath = await generating_service.generating(
-        upload_file.file, upload_file.filename, tmp_folder_path, prompt_list, NUM
-    )
-    response = FileResponse(path=output_filepath)
-
-    background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-    return response
+    try:
+        prompt_tags = prompt.split(",") if prompt is not None else []
+        negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        NUM = 4
+        output_filepaths = await generating_service.generating(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            NUM,
+            control_net_model,
+            control_net_strength,
+            lora_model,
+            lora_strength,
+            prompt_tags,
+            negative_prompt_tags,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
