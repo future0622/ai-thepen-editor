@@ -75,6 +75,8 @@ export const OFTEN_USE_PROMPT_SET = {
   perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
   composition: ["close-up", "face", "upper body", "full body"],
 };
+export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
+
 export const DEFAULT_NEGATIVE_PROMPT = [
   "Worst Quality",
   "Low Quality",

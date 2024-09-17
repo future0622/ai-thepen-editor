@@ -6,7 +6,7 @@ import Menu from "@mui/material/Menu";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import { useState } from "react";
-import { OFTEN_USE_PROMPT_SET } from "../../../types/const";
+import { OFTEN_USE_PROMPT_SET, type OftenUsePromptSetKeyType } from "../../../types/const";
 
 type Props = {
   confirmPromptSet: (selectedOftenUsePrompts: string[]) => void;
@@ -14,9 +14,11 @@ type Props = {
 const DefaultPromptSelector: React.FC<Props> = ({ confirmPromptSet }) => {
   const [promptSetAnchorEl, setPromptSetAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedOftenUsePrompts, setSelectedOftenUsePrompts] = useState<string[]>([]);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState<OftenUsePromptSetKeyType>(
+    Object.keys(OFTEN_USE_PROMPT_SET)[0] as OftenUsePromptSetKeyType,
+  );
 
-  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_: React.SyntheticEvent, newValue: OftenUsePromptSetKeyType) => {
     setTab(newValue);
   };
   const handleClickShowPromptSet = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -31,7 +33,9 @@ const DefaultPromptSelector: React.FC<Props> = ({ confirmPromptSet }) => {
     if (selectedOftenUsePrompts.includes(value)) {
       setSelectedOftenUsePrompts((prev) => prev.filter((prompt) => prompt !== value));
     } else {
-      setSelectedOftenUsePrompts((prev) => [...prev, value]);
+      const promptsInKey = OFTEN_USE_PROMPT_SET[tab];
+      const newSelectedPrompts = selectedOftenUsePrompts.filter((prompt) => !promptsInKey.includes(prompt));
+      setSelectedOftenUsePrompts([...newSelectedPrompts, value]);
     }
   };
 
@@ -55,26 +59,28 @@ const DefaultPromptSelector: React.FC<Props> = ({ confirmPromptSet }) => {
         onClose={handleClosePromptSet}
         sx={{ width: 500 }}
       >
-        <Box width={"30vw"} p={2}>
+        <Box minWidth={"320px"} p={2}>
           <Tabs value={tab} onChange={handleTabChange}>
             {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => (
-              <Tab key={key} label={key} />
+              <Tab key={key} label={key} value={key} />
             ))}
           </Tabs>
-          {Object.values(OFTEN_USE_PROMPT_SET)[tab].map((prompt) => (
-            <Box key={`${prompt}`} mb={1}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={selectedOftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
-                    value={prompt}
-                  />
-                }
-                label={prompt}
-              />
-            </Box>
-          ))}
+          <Box minHeight={"320px"} p={2}>
+            {OFTEN_USE_PROMPT_SET[tab].map((prompt) => (
+              <Box key={`${prompt}`} mb={1}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={selectedOftenUsePrompts.includes(prompt)}
+                      onChange={handlePromptSetChange}
+                      value={prompt}
+                    />
+                  }
+                  label={prompt}
+                />
+              </Box>
+            ))}
+          </Box>
           <Box textAlign={"right"} mt={2}>
             <Button color="primary" onClick={handleConfirmPromptSet}>
               確定
