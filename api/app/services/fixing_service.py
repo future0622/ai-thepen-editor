@@ -30,7 +30,7 @@ class FixingService:
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
         fixed_int_points = [int(abs(i)) for i in fixed_points]
-        self._logger.info(f"start fixifxng with input: {input_filepath}")
+        self._logger.info(f"start fixing with input: {input_filepath}")
         start = time.time()
         output_filepaths = penclient.fixing(
             input_filepath,
