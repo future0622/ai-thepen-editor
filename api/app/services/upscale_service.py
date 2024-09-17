@@ -23,7 +23,11 @@ class UpscaleService:
 
         self._logger.info(f"start upscaling with input: {input_filepath}")
         start = time.time()
-        output_filepath = penclient.upscaling(input_filepath, output_filepath, scale)
+        # if scale is 1, it means no upscaling
+        if scale == 1:
+            output_filepath = penclient.upscaling(input_filepath, output_filepath)
+        else:
+            output_filepath = penclient.upscaling(input_filepath, output_filepath, scale)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"finished upscaling, it took about {elapsed_time}")
