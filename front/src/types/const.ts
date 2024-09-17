@@ -70,22 +70,11 @@ export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.mita]: "三田画風LoRA",
 };
 
-export const OFTEN_USE_PROMPT_SET = [
-  "front angle",
-  "back angle",
-  "right angle",
-  "left angle",
-  "upper right diagonal",
-  "lower right diagonal",
-  "upper left diagonal",
-  "lower left diagonal",
-  "center",
-  "upper right",
-  "lower right",
-  "upper left",
-  "lower left",
-];
-
+export const OFTEN_USE_PROMPT_SET = {
+  angle: ["from front", "diagonally in front", "diagonally behind", "from side"],
+  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
+  composition: ["close-up", "face", "upper body", "full body"],
+};
 export const DEFAULT_NEGATIVE_PROMPT = [
   "Worst Quality",
   "Low Quality",
