@@ -68,6 +68,48 @@ export class Application extends Construct {
       stringValue: auth0ClientSecretValue,
     });
 
+    const replicateApiTokenValue = process.env.REPLICATE_API_TOKEN;
+    if (!replicateApiTokenValue) {
+      throw new Error("REPLICATE_API_TOKEN is not set");
+    }
+
+    const replicateApiToken = new ssm.StringParameter(this, "ReplicateApiToken", {
+      parameterName: "REPLICATE_API_TOKEN",
+      stringValue: replicateApiTokenValue,
+    });
+
+    const awsAccessKeyIdValue = process.env.AWS_ACCESS_KEY_ID;
+    if (!awsAccessKeyIdValue) {
+      throw new Error("AWS_ACCESS_KEY_ID is not set");
+    }
+
+    const awsAccessKeyId = new ssm.StringParameter(this, "AccessKeyId", {
+      parameterName: "ACCESS_KEY_ID",
+      stringValue: awsAccessKeyIdValue,
+    });
+
+    const awsSecretAccessKeyValue = process.env.AWS_SECRET_ACCESS_KEY;
+    if (!awsSecretAccessKeyValue) {
+      throw new Error("AWS_SECRET_ACCESS_KEY is not set");
+    }
+
+    const awsSecretAccessKey = new ssm.StringParameter(this, "SecretAccessKeyValue", {
+      parameterName: "SECRET_ACCESS_KEY",
+      stringValue: awsSecretAccessKeyValue,
+    });
+
+    const awsRegionNameValue = "ap-northeast-1";
+    const awsRegionName = new ssm.StringParameter(this, "RegionNameValue", {
+      parameterName: "REGION_NAME",
+      stringValue: awsRegionNameValue,
+    });
+
+    const awsS3BucketNameValue = "pen-editor-public-images";
+    const awsS3BucketName = new ssm.StringParameter(this, "S3BucketName", {
+      parameterName: "S3_BUCKET_NAME",
+      stringValue: awsS3BucketNameValue,
+    });
+
     // Currently we need simple architecture, so we use single AppRunner service.
     // In the future, we can split the service into multiple services.
     // For example, split the service into API service and scraping service.
@@ -86,6 +128,11 @@ export class Application extends Construct {
             AUTH0_DOMAIN: apprunner.Secret.fromSsmParameter(auth0Domain),
             AUTH0_CLIENT_ID: apprunner.Secret.fromSsmParameter(auth0ClientId),
             AUTH0_CLIENT_SECRET: apprunner.Secret.fromSsmParameter(auth0ClientSecret),
+            REPLICATE_API_TOKEN: apprunner.Secret.fromSsmParameter(replicateApiToken),
+            AWS_ACCESS_KEY_ID: apprunner.Secret.fromSsmParameter(awsAccessKeyId),
+            AWS_SECRET_ACCESS_KEY: apprunner.Secret.fromSsmParameter(awsSecretAccessKey),
+            AWS_REGION_NAME: apprunner.Secret.fromSsmParameter(awsRegionName),
+            AWS_S3_BUCKET_NAME: apprunner.Secret.fromSsmParameter(awsS3BucketName),
           },
         },
       }),
