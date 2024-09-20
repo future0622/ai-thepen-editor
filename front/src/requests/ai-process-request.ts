@@ -58,7 +58,6 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
-    formData.append("lora_model", requestParams.loraModel);
     formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("fixed_points_str", JSON.stringify(targetCoordinate));

@@ -57,8 +57,6 @@ const GeneratingParamPanel = () => {
             <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
             <Select
               value={generatingParams.controlNetModel}
-              // 現状はanytestのみなのでdisabled
-              disabled
               name="controlNetModel"
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
