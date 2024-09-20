@@ -14,7 +14,6 @@ import {
   EditorMenuLabel,
   type LoRaModelOptions,
   fixingControlNetModelOptionsLabel,
-  loRaModelOptionsLabel,
 } from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
 import DefaultPromptSelector from "../common/inputs/default-prompt-seleter";
@@ -58,8 +57,6 @@ const FixingParamPanel = () => {
             <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
             <Select
               value={fixingParams.controlNetModel}
-              // 現状はanytestのみなのでdisabled
-              disabled
               name="controlNetModel"
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
@@ -79,25 +76,6 @@ const FixingParamPanel = () => {
             name="controlNetStrength"
             onStrengthChange={handleInputChange}
           />
-        </Grid>
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
-            <Select
-              onChange={handleInputChange}
-              name="loraModel"
-              value={fixingParams.loraModel}
-              label="LoRAモデル"
-              labelId="lora-model-select-label"
-              variant="outlined"
-            >
-              {Object.entries(loRaModelOptionsLabel).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
         </Grid>
         <Grid item xs={12}>
           <TextField

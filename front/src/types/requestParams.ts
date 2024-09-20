@@ -17,7 +17,6 @@ export type TaggingRequestParams = {
 export type FixingRequestParams = {
   controlNetModel: FixingControlNetModelOptions;
   controlNetStrength: number; // 0-1
-  loraModel: LoRaModelOptions;
   prompt: string;
   negativePrompt: string;
 };

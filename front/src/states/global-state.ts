@@ -71,7 +71,6 @@ export const fixingParamsState = atom<FixingRequestParams>({
   default: {
     controlNetModel: FixingControlNetModelOptions.anytest,
     controlNetStrength: 0,
-    loraModel: LoRaModelOptions.madoka,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
   },

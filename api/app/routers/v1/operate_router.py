@@ -138,7 +138,6 @@ async def operate_fixing(
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
-    lora_model: str = Form(...),
     fixed_points_str: str = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
@@ -155,7 +154,6 @@ async def operate_fixing(
             fixed_points,
             control_net_model,
             control_net_strength,
-            lora_model,
             prompt_tags,
             negative_prompt_tags,
         )

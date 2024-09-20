@@ -22,7 +22,6 @@ class FixingService:
         fixed_points: list[float],
         control_net_model: str,
         control_net_strength: float,
-        lora_model: str,
         prompt_tags: list[str],
         negative_prompt_tags: list[str],
     ) -> str:
@@ -35,12 +34,11 @@ class FixingService:
         output_filepaths = penclient.fixing(
             input_filepath,
             fixed_int_points,
-            tmp_folder_path,
-            control_net_model,
-            lora_model,
-            control_net_strength,
-            prompt_tags,
-            negative_prompt_tags,
+            output_folder=tmp_folder_path,
+            control_net_model_name=control_net_model,
+            strength=control_net_strength,
+            prompt_tags=prompt_tags,
+            negative_prompt_tags=negative_prompt_tags,
         )
 
         elapsed_time = get_elapsed_time(start)
