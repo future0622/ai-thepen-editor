@@ -1,8 +1,11 @@
 import * as cdk from "aws-cdk-lib";
 import {
+  aws_certificatemanager as certManager,
   aws_cloudfront as cloudfront,
   aws_cloudfront_origins as cloudfront_origins,
   aws_iam as iam,
+  aws_route53 as route53,
+  aws_route53_targets as route53Targets,
   aws_s3 as s3,
 } from "aws-cdk-lib";
 import type { Construct } from "constructs";
@@ -16,6 +19,15 @@ type FrontendStackProps = {
 export class FrontendStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: FrontendStackProps) {
     super(scope, id, props);
+
+    const deployDomain = props.env === "dev" ? "dev.pen-editor.com" : "pen-editor.com";
+    const zoneId = props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "TBD";
+    const certificateArn =
+      props.env === "dev"
+        ? "arn:aws:acm:us-east-1:557690624776:certificate/9ab933be-af2e-4037-8b2d-143835a485ca"
+        : "TBD";
+    const zone = this.findRoute53HostedZone(zoneId);
+    const certificate = certManager.Certificate.fromCertificateArn(this, "Certificate", certificateArn);
 
     const bucketName = "pen-editor-frontend-bucket";
 
@@ -52,6 +64,8 @@ export class FrontendStack extends cdk.Stack {
     const origin = new cloudfront_origins.S3Origin(bucket);
     const distribution = new cloudfront.Distribution(this, "DistributionId", {
       defaultRootObject: "index.html",
+      domainNames: [deployDomain],
+      certificate: certificate,
       defaultBehavior: {
         origin: origin,
         functionAssociations: [
@@ -63,7 +77,7 @@ export class FrontendStack extends cdk.Stack {
       },
     });
 
-    // this.addRoute53Records(zone, distribution, deployDomain);
+    this.addRoute53Records(zone, distribution, deployDomain);
 
     const bucketPolicyStatement = new iam.PolicyStatement({
       actions: ["s3:GetObject"],
@@ -84,5 +98,23 @@ export class FrontendStack extends cdk.Stack {
     cfnDistribution.addPropertyOverride("DistributionConfig.Origins.0.DomainName", bucket.bucketRegionalDomainName);
     cfnDistribution.addOverride("Properties.DistributionConfig.Origins.0.S3OriginConfig.OriginAccessIdentity", "");
     cfnDistribution.addPropertyDeletionOverride("DistributionConfig.Origins.0.CustomOriginConfig");
+  }
+
+  private findRoute53HostedZone(zoneId: string) {
+    return route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
+      hostedZoneId: zoneId,
+      zoneName: "pen-editor.com",
+    });
+  }
+
+  private addRoute53Records(zone: route53.IHostedZone, cf: cloudfront.Distribution, deployDomain: string) {
+    const propsForRoute53Records = {
+      zone,
+      recordName: deployDomain,
+      target: route53.RecordTarget.fromAlias(new route53Targets.CloudFrontTarget(cf)),
+    };
+
+    new route53.ARecord(this, "ARecord", propsForRoute53Records);
+    new route53.AaaaRecord(this, "AaaaRecord", propsForRoute53Records);
   }
 }
