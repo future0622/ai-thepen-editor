@@ -81,6 +81,25 @@ const FixingParamPanel = () => {
           <TextField
             fullWidth
             onChange={handleInputChange}
+            name="num"
+            label="生成枚数"
+            type="number"
+            InputProps={{ inputProps: { min: 1, max: 4 } }}
+            onBlur={() => {
+              if (fixingParams.num < 1) {
+                setFixingParams((prev) => ({ ...prev, num: 1 }));
+              } else if (fixingParams.num > 4) {
+                setFixingParams((prev) => ({ ...prev, num: 4 }));
+              }
+            }}
+            value={fixingParams.num}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
             multiline
             rows={6}
             name="prompt"

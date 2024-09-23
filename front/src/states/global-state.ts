@@ -71,6 +71,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
   default: {
     controlNetModel: FixingControlNetModelOptions.anytest,
     controlNetStrength: 0,
+    num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
   },

@@ -15,6 +15,7 @@ export type TaggingRequestParams = {
 };
 
 export type FixingRequestParams = {
+  num: number;
   controlNetModel: FixingControlNetModelOptions;
   controlNetStrength: number; // 0-1
   prompt: string;
