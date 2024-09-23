@@ -20,6 +20,7 @@ export type FixingRequestParams = {
   controlNetStrength: number; // 0-1
   prompt: string;
   negativePrompt: string;
+  oftenUsePrompts: string[];
 };
 
 export type GeneratingRequestParams = {
@@ -29,4 +30,5 @@ export type GeneratingRequestParams = {
   loraStrength: number; // 0-1
   prompt: string;
   negativePrompt: string;
+  oftenUsePrompts: string[];
 };

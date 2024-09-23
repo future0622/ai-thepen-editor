@@ -54,12 +54,15 @@ export const AIProcessRequest = {
     requestParams: FixingRequestParams,
   ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const oftenUsePrompts =
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
+    const prompts = oftenUsePrompts + requestParams.prompt;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
-    formData.append("prompt", requestParams.prompt);
+    formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
@@ -78,13 +81,16 @@ export const AIProcessRequest = {
   },
   async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const oftenUsePrompts =
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
+    const prompts = oftenUsePrompts + requestParams.prompt;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
     formData.append("lora_strength", requestParams.loraStrength.toString());
-    formData.append("prompt", requestParams.prompt);
+    formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");

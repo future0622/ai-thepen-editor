@@ -74,6 +74,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    oftenUsePrompts: [],
   },
 });
 
@@ -86,5 +87,6 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     loraStrength: 0,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    oftenUsePrompts: [],
   },
 });

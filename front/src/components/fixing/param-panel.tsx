@@ -1,5 +1,11 @@
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
@@ -13,15 +19,15 @@ import {
   EditorMenu,
   EditorMenuLabel,
   type LoRaModelOptions,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
   fixingControlNetModelOptionsLabel,
 } from "../../types/const";
 import ImageUploadButton from "../common/image-upload-button";
-import DefaultPromptSelector from "../common/inputs/default-prompt-seleter";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const FixingParamPanel = () => {
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
-
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -29,16 +35,20 @@ const FixingParamPanel = () => {
     setFixingParams((prev) => ({ ...prev, [name]: value }));
   };
 
-  const confirmPromptSet = (selectedOftenUsePrompts: string[]) => {
-    if (fixingParams.prompt.slice(-1) === "," || fixingParams.prompt === "") {
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>, key: OftenUsePromptSetKeyType) => {
+    const target = event.target;
+    const value = target.value;
+    if (fixingParams.oftenUsePrompts.includes(value)) {
       setFixingParams((prev) => ({
         ...prev,
-        prompt: `${prev.prompt} ${selectedOftenUsePrompts.join(", ")}`,
+        oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
       }));
     } else {
+      const promptsInKey = OFTEN_USE_PROMPT_SET[key];
+      const newSelectedPrompts = fixingParams.oftenUsePrompts.filter((prompt) => !promptsInKey.includes(prompt));
       setFixingParams((prev) => ({
         ...prev,
-        prompt: `${prev.prompt}, ${selectedOftenUsePrompts.join(", ")}`,
+        oftenUsePrompts: [...newSelectedPrompts, value],
       }));
     }
   };
@@ -107,7 +117,6 @@ const FixingParamPanel = () => {
             value={fixingParams.prompt}
             variant="outlined"
           />
-          <DefaultPromptSelector confirmPromptSet={confirmPromptSet} />
         </Grid>
         <Grid item xs={12}>
           <TextField
@@ -120,6 +129,34 @@ const FixingParamPanel = () => {
             value={fixingParams.negativePrompt}
             variant="outlined"
           />
+        </Grid>
+        <Grid item xs={12}>
+          {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
+            const typedKey = key as OftenUsePromptSetKeyType;
+            return (
+              <Accordion key={typedKey} sx={{ my: 1 }}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
+                  <Typography>{typedKey}</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                  {OFTEN_USE_PROMPT_SET[typedKey].map((prompt) => (
+                    <Box key={`${prompt}`} mb={1}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={fixingParams.oftenUsePrompts.includes(prompt)}
+                            onChange={(e) => handlePromptSetChange(e, typedKey)}
+                            value={prompt}
+                          />
+                        }
+                        label={prompt}
+                      />
+                    </Box>
+                  ))}
+                </AccordionDetails>
+              </Accordion>
+            );
+          })}
         </Grid>
       </Grid>
     </Fragment>
