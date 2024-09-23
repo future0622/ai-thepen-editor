@@ -11,6 +11,7 @@ export enum APISecurity {
 }
 
 export enum EditorMenu {
+  upload = "upload",
   crop = "crop",
   tag = "tag",
   fill = "fill",
@@ -20,6 +21,7 @@ export enum EditorMenu {
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
+  [EditorMenu.upload, "アップロード"],
   [EditorMenu.crop, "切り抜き"],
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.fill, "ラフ修正"],
