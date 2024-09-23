@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Image, Layer, Line, Rect, Stage } from "react-konva";
@@ -91,6 +93,25 @@ const ImageCanvas: React.FC<{
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
   const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
+
+  const renderDescription = () => {
+    switch (editorMenu) {
+      case EditorMenu.crop:
+        return "切り抜き処理を行います";
+      case EditorMenu.upscale:
+        return "拡大処理を行います";
+      case EditorMenu.tag:
+        return "タグ付け処理を行います";
+      case EditorMenu.transparent:
+        return "背景透明化処理を行います";
+      case EditorMenu.fill:
+        return "塗りつぶし処理を行います";
+      case EditorMenu.generate:
+        return "ペン入れを行います";
+      default:
+        return "";
+    }
+  };
 
   const getLinePoints = (x1: number, y1: number, x2: number, y2: number): number[][] => {
     const points: number[][] = [];
@@ -244,27 +265,35 @@ const ImageCanvas: React.FC<{
 
   return (
     <Fragment>
-      {editorMenu === EditorMenu.crop ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
-          切り抜き実行
-        </Button>
-      ) : editorMenu === EditorMenu.upscale ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
-          拡大処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.transparent ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
-          背景透明化処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.fill ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-          塗りつぶし処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.generate ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
-          ペン入れ処理を実行
-        </Button>
-      ) : null}
+      <Grid container>
+        <Grid item>
+          <Typography width={"100%"}>{renderDescription()}</Typography>
+        </Grid>
+        <Grid item flex={1} />
+        <Grid item>
+          {editorMenu === EditorMenu.crop ? (
+            <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
+              切り抜き実行
+            </Button>
+          ) : editorMenu === EditorMenu.upscale ? (
+            <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
+              拡大処理を実行
+            </Button>
+          ) : editorMenu === EditorMenu.transparent ? (
+            <Button sx={{ mx: 1 }} onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
+              背景透明化処理を実行
+            </Button>
+          ) : editorMenu === EditorMenu.fill ? (
+            <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
+              塗りつぶし処理を実行
+            </Button>
+          ) : editorMenu === EditorMenu.generate ? (
+            <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
+              ペン入れ処理を実行
+            </Button>
+          ) : null}
+        </Grid>
+      </Grid>
       <Box
         mt={2}
         height={"70vh"}

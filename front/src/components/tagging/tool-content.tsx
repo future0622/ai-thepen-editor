@@ -4,6 +4,7 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
@@ -55,8 +56,9 @@ const TaggingToolContent = () => {
         </Box>
       ) : (
         <Fragment>
+          <Typography width={"100%"}>タグ付け処理を行います</Typography>
           {currentImage?.url && (
-            <Grid container spacing={2} mt={2}>
+            <Grid container spacing={2} mt={0}>
               <Grid item xs={6}>
                 <Box
                   textAlign={"center"}
