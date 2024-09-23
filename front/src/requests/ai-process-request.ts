@@ -90,6 +90,7 @@ export const AIProcessRequest = {
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
     formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {

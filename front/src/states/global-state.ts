@@ -85,6 +85,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     controlNetStrength: 0,
     loraModel: LoRaModelOptions.madoka,
     loraStrength: 0,
+    num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],

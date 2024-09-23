@@ -181,6 +181,7 @@ async def operate_generating(
     control_net_strength: float = Form(...),
     lora_model: str = Form(...),
     lora_strength: float = Form(...),
+    num: int = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
@@ -188,12 +189,11 @@ async def operate_generating(
     try:
         prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
-        NUM = 4
         output_filepaths = await generating_service.generating(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
-            NUM,
+            num,
             control_net_model,
             control_net_strength,
             lora_model,

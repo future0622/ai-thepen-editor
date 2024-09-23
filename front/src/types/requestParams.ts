@@ -28,6 +28,7 @@ export type GeneratingRequestParams = {
   controlNetStrength: number; // 0-1
   loraModel: LoRaModelOptions;
   loraStrength: number; // 0-1
+  num: number;
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];
