@@ -2,6 +2,7 @@ import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
 import {
   DEFAULT_NEGATIVE_PROMPT,
+  DEFAULT_PEN_THICKNESS,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -72,6 +73,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     controlNetModel: FixingControlNetModelOptions.anytest,
     controlNetStrength: 0,
     num: 1,
+    lineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],

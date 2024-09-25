@@ -59,6 +59,7 @@ export const AIProcessRequest = {
     const prompts = oftenUsePrompts + requestParams.prompt;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("line_width", requestParams.lineWidth.toString());
     formData.append("num", requestParams.num.toString());
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());

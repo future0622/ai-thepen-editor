@@ -18,6 +18,7 @@ export type FixingRequestParams = {
   num: number;
   controlNetModel: FixingControlNetModelOptions;
   controlNetStrength: number; // 0-1
+  lineWidth: number; // 10-80
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];

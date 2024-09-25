@@ -10,6 +10,7 @@ import Grid from "@mui/material/Grid";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
+import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
@@ -53,6 +54,11 @@ const FixingParamPanel = () => {
     }
   };
 
+  const lineWidthOption = [...Array(71)].map((_, i) => ({
+    value: i + 10,
+    label: i === 0 ? "10px" : i === 70 ? "80px" : "",
+  }));
+
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
@@ -62,6 +68,18 @@ const FixingParamPanel = () => {
         <ImageUploadButton />
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+        <Grid item xs={12} px={1} margin={"0 auto"}>
+          <Typography>ペンの太さ {fixingParams.lineWidth}px</Typography>
+          <Slider
+            name={"lineWidth"}
+            onChange={handleInputChange}
+            step={1}
+            min={10}
+            max={80}
+            value={fixingParams.lineWidth}
+            marks={lineWidthOption}
+          />
+        </Grid>
         <Grid item xs={12}>
           <FormControl fullWidth>
             <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>

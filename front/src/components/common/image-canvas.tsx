@@ -8,8 +8,13 @@ import { Image, Layer, Line, Rect, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilValue } from "recoil";
 import useImage from "use-image";
-import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, DEFAULT_PEN_THICKNESS, EditorMenu } from "../../types/const";
+import {
+  fixingParamsState,
+  leftSideMenuState,
+  mainContentWidthState,
+  rightSideMenuState,
+} from "../../states/global-state";
+import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
 
 const ImageCanvas: React.FC<{
   url: string;
@@ -27,6 +32,7 @@ const ImageCanvas: React.FC<{
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const mainContentWidthValue = useRecoilValue(mainContentWidthState);
+  const lineWidth = useRecoilValue(fixingParamsState).lineWidth;
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -154,27 +160,6 @@ const ImageCanvas: React.FC<{
     return points;
   };
 
-  const addThicknessToPoint = (originalPoints: number[][], thickness: number): number[][] => {
-    const points: number[][] = [];
-    const halfThickness = Math.floor(thickness / 2);
-    for (let i = 0; i < originalPoints.length - 1; i++) {
-      const [x1, y1] = originalPoints[i];
-      const [x2, y2] = originalPoints[i + 1];
-      const linePoints = getLinePoints(x1, y1, x2, y2);
-      for (const [x, y] of linePoints) {
-        for (let dx = -halfThickness; dx <= halfThickness; dx++) {
-          for (let dy = -halfThickness; dy <= halfThickness; dy++) {
-            if (Math.sqrt(dx * dx + dy * dy) <= halfThickness) {
-              points.push([x + dx, y + dy]);
-            }
-          }
-        }
-      }
-    }
-
-    return points;
-  };
-
   const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
@@ -216,8 +201,7 @@ const ImageCanvas: React.FC<{
   const handleMouseUp = () => {
     setIsDrawing(false);
     if (editorMenu === EditorMenu.fill) {
-      const filledPoints = addThicknessToPoint(currentFillTargetLines, DEFAULT_PEN_THICKNESS);
-      const points = filledPoints.flat();
+      const points = currentFillTargetLines.flat();
       setConfirmedFillTargetLines([...confirmedFillTargetLines, points]);
       setCurrentFillTargetLines([]);
     }
@@ -329,12 +313,12 @@ const ImageCanvas: React.FC<{
               <Line
                 points={currentFillTargetLines.flat()}
                 stroke={getOpacifiedColor(RED_RGBA, 0.3)}
-                strokeWidth={DEFAULT_PEN_THICKNESS}
+                strokeWidth={lineWidth}
               />
             )}
 
             {confirmedFillTargetLines.map((points, index) => (
-              <Line key={index} points={points} stroke={getOpacifiedColor(RED_RGBA, 0.5)} strokeWidth={1} />
+              <Line key={index} points={points} stroke={getOpacifiedColor(RED_RGBA, 0.5)} strokeWidth={lineWidth} />
             ))}
           </Layer>
         </Stage>
