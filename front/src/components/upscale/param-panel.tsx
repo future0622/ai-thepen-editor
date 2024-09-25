@@ -16,7 +16,7 @@ const UpscaleParamPanel = () => {
   const [upscaleParams, setUpscaleParams] = useRecoilState(upscaleParamsState);
 
   const handleScaleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const scale = Number.parseInt(event.target.value as "1" | "2" | "4" | "8") as UpscaleScaleOptions;
+    const scale = Number.parseInt(event.target.value as "2" | "4" | "8") as UpscaleScaleOptions;
     setUpscaleParams({ ...upscaleParams, scale: scale });
   };
 
@@ -40,7 +40,6 @@ const UpscaleParamPanel = () => {
               name="radio-buttons-group"
               onChange={handleScaleChange}
             >
-              <FormControlLabel value="1" control={<Radio />} label="1x" />
               <FormControlLabel value="2" control={<Radio />} label="2x" />
               <FormControlLabel value="4" control={<Radio />} label="4x" />
               <FormControlLabel value="8" control={<Radio />} label="8x" />

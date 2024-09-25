@@ -1,23 +1,49 @@
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Image, Layer, Line, Rect, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilValue } from "recoil";
+import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import useImage from "use-image";
-import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, DEFAULT_PEN_THICKNESS, EditorMenu } from "../../types/const";
+import {
+  cropParamsState,
+  fixingParamsState,
+  leftSideMenuState,
+  mainContentWidthState,
+  rightSideMenuState,
+} from "../../states/global-state";
+import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
 
 const ImageCanvas: React.FC<{
   url: string;
   editorMenu: EditorMenu;
-  operateCrop?: (rect: number[] | null) => void;
-  operateUpscale?: () => void;
-  operateTransparent?: () => void;
-  operateFixing?: (fillCoordinate: number[][]) => void;
-  operateGenerating?: () => void;
-}> = ({ url, editorMenu, operateCrop, operateUpscale, operateTransparent, operateFixing, operateGenerating }) => {
+  cropTargetRect?: {
+    x: number; // first x coordinate
+    y: number; // first y coordinate
+    width: number;
+    height: number;
+  };
+  setCropTargetRect?: React.Dispatch<
+    React.SetStateAction<
+      | {
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+        }
+      | undefined
+    >
+  >;
+  confirmedFillTargetLines?: number[][];
+  setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
+}> = ({
+  url,
+  editorMenu,
+  cropTargetRect,
+  setCropTargetRect,
+  confirmedFillTargetLines,
+  setConfirmedFillTargetLines,
+}) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const RED_RGBA = [255, 0, 0, 1];
   const stageRef = useRef(null);
@@ -25,18 +51,25 @@ const ImageCanvas: React.FC<{
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const mainContentWidthValue = useRecoilValue(mainContentWidthState);
+  const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
+  const setCropParams = useSetRecoilState(cropParamsState);
+  const lineWidth = fixingParams.lineWidth;
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [image] = useImage(url);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
+
   const updateStageSize = () => {
     if (containerRef.current) {
       const height = containerRef.current.offsetHeight;
       if (cropTargetRect) {
+        if (!setCropTargetRect) return;
         const newX = cropTargetRect.x + (mainContentWidthValue - stageSize.width) / 2;
         const newY = cropTargetRect.y + (stageSize.height - height) / 2;
         setCropTargetRect((prev) => {
-          if (!prev) return null;
+          if (!prev) return undefined;
           return {
             ...prev,
             x: newX,
@@ -82,82 +115,11 @@ const ImageCanvas: React.FC<{
     }
   }, [stageRef.current, stageSize, url]);
 
-  const [cropTargetRect, setCropTargetRect] = useState<{
-    x: number; // first x coordinate
-    y: number; // first y coordinate
-    width: number;
-    height: number;
-  } | null>(null);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
-  const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
-
-  const getLinePoints = (x1: number, y1: number, x2: number, y2: number): number[][] => {
-    const points: number[][] = [];
-
-    const startX1 = x1;
-    const startY1 = y1;
-    const goalX2 = x2;
-    const goalY2 = y2;
-    if (startX1 === goalX2 && startY1 === goalY2) {
-      return [[startX1, startY1]];
-    }
-    // 初期座標
-    let currentX = startX1;
-    let currentY = startY1;
-    points.push([currentX, currentY]); // 最初の点を追加
-
-    // x, yの増分方向を決定
-    const deltaX = Math.abs(goalX2 - startX1);
-    const deltaY = Math.abs(goalY2 - startY1);
-    const stepX = x1 < x2 ? 1 : -1;
-    const stepY = y1 < y2 ? 1 : -1;
-
-    let error = deltaX - deltaY;
-    // currentXがgoalX2の+-0.1以内になるまでループ(無限ループ防止のため曖昧にしている)
-    while (!(Math.abs(currentX - goalX2) < 0.01 && Math.abs(currentY - goalY2) < 0.01)) {
-      const error2 = error * 2;
-
-      if (error2 > -deltaY) {
-        error -= deltaY;
-        currentX += stepX;
-      }
-
-      if (error2 < deltaX) {
-        error += deltaX;
-        currentY += stepY;
-      }
-      points.push([currentX, currentY]);
-    }
-
-    return points;
-  };
-
-  const addThicknessToPoint = (originalPoints: number[][], thickness: number): number[][] => {
-    const points: number[][] = [];
-    const halfThickness = Math.floor(thickness / 2);
-    for (let i = 0; i < originalPoints.length - 1; i++) {
-      const [x1, y1] = originalPoints[i];
-      const [x2, y2] = originalPoints[i + 1];
-      const linePoints = getLinePoints(x1, y1, x2, y2);
-      for (const [x, y] of linePoints) {
-        for (let dx = -halfThickness; dx <= halfThickness; dx++) {
-          for (let dy = -halfThickness; dy <= halfThickness; dy++) {
-            if (Math.sqrt(dx * dx + dy * dy) <= halfThickness) {
-              points.push([x + dx, y + dy]);
-            }
-          }
-        }
-      }
-    }
-
-    return points;
-  };
-
   const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     if (editorMenu === EditorMenu.crop) {
+      if (!setCropTargetRect) return;
       const pos = stage.getPointerPosition();
       if (!pos) return;
       setIsDrawing(true);
@@ -175,6 +137,7 @@ const ImageCanvas: React.FC<{
     const stage = e.target.getStage();
     if (!stage) return;
     if (editorMenu === EditorMenu.crop) {
+      if (!setCropTargetRect) return;
       if (!cropTargetRect) return;
       const pos = stage.getPointerPosition();
       if (!pos) return;
@@ -194,77 +157,58 @@ const ImageCanvas: React.FC<{
 
   const handleMouseUp = () => {
     setIsDrawing(false);
-    if (editorMenu === EditorMenu.fill) {
-      const filledPoints = addThicknessToPoint(currentFillTargetLines, DEFAULT_PEN_THICKNESS);
-      const points = filledPoints.flat();
-      setConfirmedFillTargetLines([...confirmedFillTargetLines, points]);
+    if (editorMenu === EditorMenu.crop) {
+      if (!setCropTargetRect) return;
+      if (!!cropTargetRect && (cropTargetRect?.width === 0 || cropTargetRect?.height === 0)) {
+        setCropTargetRect(undefined);
+        return;
+      }
+      const rect = cropTargetRect
+        ? [
+            (cropTargetRect.x - position.x) / imageScale.x,
+            (cropTargetRect.y - position.y) / imageScale.y,
+            cropTargetRect.width / imageScale.x,
+            cropTargetRect.height / imageScale.y,
+          ]
+        : null;
+      const startX = rect ? rect[0] : 0;
+      const startY = rect ? rect[1] : 0;
+      const width = rect ? rect[2] : 0;
+      const height = rect ? rect[3] : 0;
+      const left = Math.min(startX, startX + width);
+      const upper = Math.min(startY, startY + height);
+      const right = Math.max(startX, startX + width);
+      const lower = Math.max(startY, startY + height);
+      const formatRect = rect ? [left, upper, right, lower] : null;
+      setCropParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
+    } else if (editorMenu === EditorMenu.fill) {
+      if (!setConfirmedFillTargetLines) return;
+      if (confirmedFillTargetLines === undefined) return;
+      const points = currentFillTargetLines.flat();
+      const newFillTargetLines = [...confirmedFillTargetLines, points];
+      setConfirmedFillTargetLines(newFillTargetLines);
       setCurrentFillTargetLines([]);
+      // キャンバスの座標を画像の座標に変換
+      const imageScaleFillTargetPoints = [];
+      for (const line of newFillTargetLines) {
+        const points = line.map((point, index) => {
+          if (index % 2 === 0) {
+            return (point - position.x) / imageScale.x;
+          }
+          return (point - position.y) / imageScale.y;
+        });
+        imageScaleFillTargetPoints.push(points);
+      }
+      const targetCoordinate = imageScaleFillTargetPoints.flat();
+      setFixingParams((prev) => ({ ...prev, fixPoints: targetCoordinate }));
     }
   };
 
   const getOpacifiedColor = (rgba: number[], opacity: number) => {
     return `rgba(${rgba[0]}, ${rgba[1]}, ${rgba[2]}, ${opacity})`;
   };
-
-  const handleOperateCrop = () => {
-    if (!operateCrop) return;
-    const rect = cropTargetRect
-      ? [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height]
-      : null;
-    operateCrop(rect);
-  };
-  const handleOperateUpscale = () => {
-    if (!operateUpscale) return;
-    operateUpscale();
-  };
-  const handleOperateTransparent = () => {
-    if (!operateTransparent) return;
-    operateTransparent();
-  };
-  const handleOperateFixing = () => {
-    if (!operateFixing) return;
-    // キャンバスの座標を画像の座標に変換
-    const imageScaleFillTargetPoints = [];
-    for (const line of confirmedFillTargetLines) {
-      const points = line.map((point, index) => {
-        if (index % 2 === 0) {
-          return (point - position.x) / imageScale.x;
-        }
-        return (point - position.y) / imageScale.y;
-      });
-      imageScaleFillTargetPoints.push(points);
-    }
-    operateFixing(imageScaleFillTargetPoints);
-  };
-
-  const handleOperateGenerating = () => {
-    if (!operateGenerating) return;
-    operateGenerating();
-  };
-
   return (
     <Fragment>
-      {editorMenu === EditorMenu.crop ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
-          切り抜き実行
-        </Button>
-      ) : editorMenu === EditorMenu.upscale ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
-          拡大処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.transparent ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
-          背景透明化処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.fill ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-          塗りつぶし処理を実行
-        </Button>
-      ) : editorMenu === EditorMenu.generate ? (
-        <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
-          ペン入れ処理を実行
-        </Button>
-      ) : null}
       <Box
         mt={2}
         height={"70vh"}
@@ -300,13 +244,14 @@ const ImageCanvas: React.FC<{
               <Line
                 points={currentFillTargetLines.flat()}
                 stroke={getOpacifiedColor(RED_RGBA, 0.3)}
-                strokeWidth={DEFAULT_PEN_THICKNESS}
+                strokeWidth={lineWidth}
               />
             )}
 
-            {confirmedFillTargetLines.map((points, index) => (
-              <Line key={index} points={points} stroke={getOpacifiedColor(RED_RGBA, 0.5)} strokeWidth={1} />
-            ))}
+            {!!confirmedFillTargetLines &&
+              confirmedFillTargetLines.map((points, index) => (
+                <Line key={index} points={points} stroke={getOpacifiedColor(RED_RGBA, 0.5)} strokeWidth={lineWidth} />
+              ))}
           </Layer>
         </Stage>
       </Box>

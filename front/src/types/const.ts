@@ -11,6 +11,7 @@ export enum APISecurity {
 }
 
 export enum EditorMenu {
+  upload = "upload",
   crop = "crop",
   tag = "tag",
   fill = "fill",
@@ -20,6 +21,7 @@ export enum EditorMenu {
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
+  [EditorMenu.upload, "アップロード"],
   [EditorMenu.crop, "切り抜き"],
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.fill, "ラフ修正"],
@@ -32,7 +34,7 @@ export const LEFT_SIDEBAR_WIDTH = 320;
 export const RIGHT_SIDEBAR_WIDTH = 400;
 export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";
 export const DEFAULT_PEN_THICKNESS = 10;
-export type UpscaleScaleOptions = 1 | 2 | 4 | 8;
+export type UpscaleScaleOptions = 2 | 4 | 8;
 
 export enum TaggingModelOptions {
   tagger = "tagger",

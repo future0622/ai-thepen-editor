@@ -1,4 +1,6 @@
-import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -6,13 +8,14 @@ import {
   accessTokenState,
   currentImageState,
   operationHistoriesState,
+  progressState,
   rightSideMenuState,
   submittingState,
   upscaleParamsState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/image-canvas";
-import Loading from "../common/loading";
+import LinearWithValueLabel from "../common/liner-progress-bar";
 
 const UpscaleToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -20,12 +23,14 @@ const UpscaleToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
   const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
+  const setProgress = useSetRecoilState(progressState);
 
   const upscaleParams = useRecoilValue(upscaleParamsState);
 
   const handleOperateUpscale = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
+    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
       await AIProcessRequest.upscale(accessToken, currentImage.file, upscaleParams).then((upscaleImage) => {
         const imageUrl = URL.createObjectURL(upscaleImage);
@@ -53,17 +58,22 @@ const UpscaleToolContent = () => {
 
   return (
     <Fragment>
-      {submitting ? (
-        <Box sx={{ width: "100%", height: 300 }}>
-          <Loading />
-        </Box>
-      ) : (
-        <Fragment>
-          {currentImage?.url && (
-            <ImageCanvas editorMenu={EditorMenu.upscale} url={currentImage.url} operateUpscale={handleOperateUpscale} />
+      <Grid container>
+        <Grid item>
+          <Typography width={"100%"}>拡大処理を行います</Typography>
+        </Grid>
+        <Grid item flex={1} />
+        <Grid item>
+          {submitting ? (
+            <LinearWithValueLabel />
+          ) : (
+            <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
+              拡大処理を実行
+            </Button>
           )}
-        </Fragment>
-      )}
+        </Grid>
+      </Grid>
+      {currentImage?.url && <ImageCanvas editorMenu={EditorMenu.upscale} url={currentImage.url} />}
     </Fragment>
   );
 };

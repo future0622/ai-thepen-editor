@@ -1,4 +1,3 @@
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -15,12 +14,13 @@ import {
   currentImageState,
   fixingParamsState,
   operationHistoriesState,
+  progressState,
   rightSideMenuState,
   submittingState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/image-canvas";
-import Loading from "../common/loading";
+import LinearWithValueLabel from "../common/liner-progress-bar";
 
 const FixingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -30,32 +30,32 @@ const FixingToolContent = () => {
   const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-
   const fixingRequestParams = useRecoilValue(fixingParamsState);
+  const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
+  const setProgress = useSetRecoilState(progressState);
 
-  const handleOperateFixing = async (fillCoordinate: number[][]) => {
+  const handleOperateFixing = async () => {
     if (!currentImage?.file) return;
-    if (fillCoordinate.length === 0) {
+    if (fixingRequestParams.fixPoints.length === 0) {
       alert("塗りつぶし対象が選択されていません。");
       return;
     }
     setSubmitting(true);
+    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
-      const targetCoordinate = fillCoordinate.flat();
-      await AIProcessRequest.fixing(accessToken, currentImage.file, targetCoordinate, fixingRequestParams).then(
-        (fixedImages) => {
-          if (fixedImages.length === 0) {
-            alert("塗りつぶし処理に失敗しました。");
-            return;
-          }
-          setOutputImages(fixedImages);
-          setIsOpenConfirmOutputImageDialog(true);
-        },
-      );
+      await AIProcessRequest.fixing(accessToken, currentImage.file, fixingRequestParams).then((fixedImages) => {
+        if (fixedImages.length === 0) {
+          alert("塗りつぶし処理に失敗しました。");
+          return;
+        }
+        setOutputImages(fixedImages);
+        setIsOpenConfirmOutputImageDialog(true);
+      });
     } catch (error) {
       console.error(error);
       alert("塗りつぶし処理に失敗しました。");
     }
+    setConfirmedFillTargetLines([]);
     setSubmitting(false);
   };
 
@@ -81,17 +81,30 @@ const FixingToolContent = () => {
 
   return (
     <Fragment>
-      {submitting ? (
-        <Box sx={{ width: "100%", height: 300 }}>
-          <Loading />
-        </Box>
-      ) : (
-        <Fragment>
-          {currentImage?.url && (
-            <ImageCanvas editorMenu={EditorMenu.fill} url={currentImage.url} operateFixing={handleOperateFixing} />
+      <Grid container>
+        <Grid item>
+          <Typography width={"100%"}>塗りつぶし処理を行います</Typography>
+        </Grid>
+        <Grid item flex={1} />
+        <Grid item>
+          {submitting ? (
+            <LinearWithValueLabel />
+          ) : (
+            <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
+              塗りつぶし処理実行
+            </Button>
           )}
-        </Fragment>
+        </Grid>
+      </Grid>
+      {currentImage?.url && (
+        <ImageCanvas
+          editorMenu={EditorMenu.fill}
+          url={currentImage.url}
+          confirmedFillTargetLines={confirmedFillTargetLines}
+          setConfirmedFillTargetLines={setConfirmedFillTargetLines}
+        />
       )}
+
       {/* CONFIRM DIALOG */}
       <Dialog
         onClose={() => setIsOpenConfirmOutputImageDialog(false)}

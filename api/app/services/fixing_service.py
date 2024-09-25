@@ -19,7 +19,9 @@ class FixingService:
         file_data,
         file_name: str,
         tmp_folder_path: str,
-        fixed_points: list[float],
+        line_width: int,
+        num: int,
+        fixed_points: list[int],
         control_net_model: str,
         control_net_strength: float,
         prompt_tags: list[str],
@@ -28,13 +30,14 @@ class FixingService:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        fixed_int_points = [int(abs(i)) for i in fixed_points]
         self._logger.info(f"start fixing with input: {input_filepath}")
         start = time.time()
         output_filepaths = penclient.fixing(
             input_filepath,
-            fixed_int_points,
+            fixed_points,
             output_folder=tmp_folder_path,
+            line_width=line_width,
+            num=num,
             control_net_model_name=control_net_model,
             strength=control_net_strength,
             prompt_tags=prompt_tags,

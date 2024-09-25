@@ -2,7 +2,8 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { Box, styled } from "@mui/material";
 import Button from "@mui/material/Button";
 import { useSetRecoilState } from "recoil";
-import { currentImageState } from "../../states/global-state";
+import { currentImageState, operationHistoriesState } from "../../states/global-state";
+import { EditorMenu } from "../../types/const";
 
 const HiddenFileInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -17,6 +18,7 @@ const HiddenFileInput = styled("input")({
 });
 const ImageUploadButton = () => {
   const setCurrentImage = useSetRecoilState(currentImageState);
+  const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileLimit = 1024 * 1024 * 5;
@@ -29,6 +31,17 @@ const ImageUploadButton = () => {
     }
     const previewUrl = URL.createObjectURL(file);
     setCurrentImage({ file, url: previewUrl });
+    setOperationHistories((prev) => [
+      {
+        id: (prev.length + 1).toString(),
+        contentUrl: previewUrl,
+        file: file,
+        isSelecting: true,
+        operation: EditorMenu.upload,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev.map((history) => ({ ...history, isSelecting: false })),
+    ]);
   };
 
   return (

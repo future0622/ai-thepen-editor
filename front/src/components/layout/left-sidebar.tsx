@@ -45,7 +45,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       open={isOpenLeftSideMenu}
     >
       <Toolbar variant="dense" />
-      <Box px={3}>
+      <Box px={3} pb={4}>
         {EditorMenu.crop === type ? (
           <CropParamPanel />
         ) : EditorMenu.tag === type ? (

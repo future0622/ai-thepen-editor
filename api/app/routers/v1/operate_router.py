@@ -64,11 +64,14 @@ async def operate_crop(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
-    rect: Union[str, None] = Form(None),
+    crop_area: str | None = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
-        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
+        if crop_area is not None:
+            crop_area: list[float] = json.loads(crop_area)  # JSON文字列をリストに変換
+            crop_area = tuple(int(abs(i)) for i in crop_area)
+        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
         response = FileResponse(path=output_filepath)
         return response
     except Exception as e:
@@ -136,14 +139,17 @@ async def operate_fixing(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
+    line_width: int = Form(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
-    fixed_points_str: str = Form(...),
+    num: int = Form(...),
+    fix_points_json: str = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fixed_points: list[float] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
+    fixed_int_points = [int(abs(i)) for i in fixed_points]
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
@@ -151,7 +157,9 @@ async def operate_fixing(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
-            fixed_points,
+            line_width,
+            num,
+            fixed_int_points,
             control_net_model,
             control_net_strength,
             prompt_tags,
@@ -179,6 +187,7 @@ async def operate_generating(
     control_net_strength: float = Form(...),
     lora_model: str = Form(...),
     lora_strength: float = Form(...),
+    num: int = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
@@ -186,12 +195,11 @@ async def operate_generating(
     try:
         prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
-        NUM = 4
         output_filepaths = await generating_service.generating(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
-            NUM,
+            num,
             control_net_model,
             control_net_strength,
             lora_model,

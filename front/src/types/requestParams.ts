@@ -6,6 +6,10 @@ import type {
   UpscaleScaleOptions,
 } from "./const";
 
+export type CropRequestParams = {
+  cropTargetRect: number[] | null;
+};
+
 export type UpscaleRequestParams = {
   scale: UpscaleScaleOptions;
 };
@@ -15,10 +19,14 @@ export type TaggingRequestParams = {
 };
 
 export type FixingRequestParams = {
+  num: number;
   controlNetModel: FixingControlNetModelOptions;
   controlNetStrength: number; // 0-1
+  lineWidth: number; // 10-80
   prompt: string;
+  fixPoints: number[];
   negativePrompt: string;
+  oftenUsePrompts: string[];
 };
 
 export type GeneratingRequestParams = {
@@ -26,6 +34,8 @@ export type GeneratingRequestParams = {
   controlNetStrength: number; // 0-1
   loraModel: LoRaModelOptions;
   loraStrength: number; // 0-1
+  num: number;
   prompt: string;
   negativePrompt: string;
+  oftenUsePrompts: string[];
 };
