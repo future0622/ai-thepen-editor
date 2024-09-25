@@ -64,11 +64,14 @@ async def operate_crop(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
-    rect: Union[str, None] = Form(None),
+    crop_area: str | None = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
-        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path)
+        if crop_area is not None:
+            crop_area: list[float] = json.loads(crop_area)  # JSON文字列をリストに変換
+            crop_area = tuple(int(abs(i)) for i in crop_area)
+        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
         response = FileResponse(path=output_filepath)
         return response
     except Exception as e:
@@ -146,6 +149,7 @@ async def operate_fixing(
 ):
     tmp_folder_path = await create_tmp_folder()
     fixed_points: list[float] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    fixed_int_points = [int(abs(i)) for i in fixed_points]
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
@@ -155,7 +159,7 @@ async def operate_fixing(
             tmp_folder_path,
             line_width,
             num,
-            fixed_points,
+            fixed_int_points,
             control_net_model,
             control_net_strength,
             prompt_tags,

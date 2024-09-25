@@ -119,47 +119,6 @@ const ImageCanvas: React.FC<{
     }
   };
 
-  const getLinePoints = (x1: number, y1: number, x2: number, y2: number): number[][] => {
-    const points: number[][] = [];
-
-    const startX1 = x1;
-    const startY1 = y1;
-    const goalX2 = x2;
-    const goalY2 = y2;
-    if (startX1 === goalX2 && startY1 === goalY2) {
-      return [[startX1, startY1]];
-    }
-    // 初期座標
-    let currentX = startX1;
-    let currentY = startY1;
-    points.push([currentX, currentY]); // 最初の点を追加
-
-    // x, yの増分方向を決定
-    const deltaX = Math.abs(goalX2 - startX1);
-    const deltaY = Math.abs(goalY2 - startY1);
-    const stepX = x1 < x2 ? 1 : -1;
-    const stepY = y1 < y2 ? 1 : -1;
-
-    let error = deltaX - deltaY;
-    // currentXがgoalX2の+-0.1以内になるまでループ(無限ループ防止のため曖昧にしている)
-    while (!(Math.abs(currentX - goalX2) < 0.01 && Math.abs(currentY - goalY2) < 0.01)) {
-      const error2 = error * 2;
-
-      if (error2 > -deltaY) {
-        error -= deltaY;
-        currentX += stepX;
-      }
-
-      if (error2 < deltaX) {
-        error += deltaX;
-        currentY += stepY;
-      }
-      points.push([currentX, currentY]);
-    }
-
-    return points;
-  };
-
   const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
@@ -200,7 +159,12 @@ const ImageCanvas: React.FC<{
 
   const handleMouseUp = () => {
     setIsDrawing(false);
-    if (editorMenu === EditorMenu.fill) {
+    if (editorMenu === EditorMenu.crop) {
+      if (!!cropTargetRect && (cropTargetRect?.width === 0 || cropTargetRect?.height === 0)) {
+        setCropTargetRect(null);
+        return;
+      }
+    } else if (editorMenu === EditorMenu.fill) {
       const points = currentFillTargetLines.flat();
       setConfirmedFillTargetLines([...confirmedFillTargetLines, points]);
       setCurrentFillTargetLines([]);
@@ -213,10 +177,26 @@ const ImageCanvas: React.FC<{
 
   const handleOperateCrop = () => {
     if (!operateCrop) return;
+    // キャンバスの座標を画像の座標に変換
     const rect = cropTargetRect
-      ? [cropTargetRect.x, cropTargetRect.y, cropTargetRect.width, cropTargetRect.height]
+      ? [
+          (cropTargetRect.x - position.x) / imageScale.x,
+          (cropTargetRect.y - position.y) / imageScale.y,
+          cropTargetRect.width / imageScale.x,
+          cropTargetRect.height / imageScale.y,
+        ]
       : null;
-    operateCrop(rect);
+    const startX = rect ? rect[0] : 0;
+    const startY = rect ? rect[1] : 0;
+    const width = rect ? rect[2] : 0;
+    const height = rect ? rect[3] : 0;
+    const left = Math.min(startX, startX + width);
+    const upper = Math.min(startY, startY + height);
+    const right = Math.max(startX, startX + width);
+    const lower = Math.max(startY, startY + height);
+
+    const formatRect = rect ? [left, upper, right, lower] : null;
+    operateCrop(formatRect);
   };
   const handleOperateUpscale = () => {
     if (!operateUpscale) return;

@@ -8,11 +8,11 @@ import type {
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
-  async crop(accessToken: string, imageFile: File, rect: number[] | null): Promise<Blob> {
+  async crop(accessToken: string, imageFile: File, cropArea: number[] | null): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    if (rect) formData.append("rect", JSON.stringify(rect));
+    if (cropArea) formData.append("crop_area", JSON.stringify(cropArea));
     const response = await axios.post<Blob>("/operate/crop", formData).catch(() => {
       throw new Error("Failed to crop");
     });
