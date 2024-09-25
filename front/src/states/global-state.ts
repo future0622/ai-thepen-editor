@@ -9,6 +9,7 @@ import {
   TaggingModelOptions,
 } from "../types/const";
 import type {
+  CropRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
   TaggingRequestParams,
@@ -30,6 +31,15 @@ export const currentUserState = atom<User>({
 export const submittingState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.SUBMITTING,
   default: false,
+});
+
+export const progressState = atom<{
+  completeMilSec: number;
+  maxProgress: number;
+  currentProgress: number;
+}>({
+  key: RECOIL_ATOM_KEYS.PROGRESS,
+  default: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
 });
 
 export const rightSideMenuState = atom<boolean>({
@@ -57,9 +67,16 @@ export const currentImageState = atom<{ file: File; url: string } | undefined>({
   default: undefined,
 });
 
+export const cropParamsState = atom<CropRequestParams>({
+  key: RECOIL_ATOM_KEYS.CROP_PARAMS,
+  default: {
+    cropTargetRect: null,
+  },
+});
+
 export const upscaleParamsState = atom<UpscaleRequestParams>({
   key: RECOIL_ATOM_KEYS.UPSCALE_PARAMS,
-  default: { scale: 1 },
+  default: { scale: 2 },
 });
 
 export const taggingParamsState = atom<TaggingRequestParams>({
@@ -75,6 +92,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     num: 1,
     lineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
+    fixPoints: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
   },

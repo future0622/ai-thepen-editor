@@ -1,4 +1,3 @@
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -15,12 +14,13 @@ import {
   currentImageState,
   generatingParamsState,
   operationHistoriesState,
+  progressState,
   rightSideMenuState,
   submittingState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/image-canvas";
-import Loading from "../common/loading";
+import LinearWithValueLabel from "../common/liner-progress-bar";
 
 const GeneratingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -31,10 +31,12 @@ const GeneratingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
+  const setProgress = useSetRecoilState(progressState);
 
   const handleOperateGenerating = async () => {
     if (!currentImage?.file) return;
     setSubmitting(true);
+    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
       await AIProcessRequest.generating(accessToken, currentImage.file, generatingRequestParams).then(
         (generatedImages) => {
@@ -75,21 +77,22 @@ const GeneratingToolContent = () => {
 
   return (
     <Fragment>
-      {submitting ? (
-        <Box sx={{ width: "100%", height: 300 }}>
-          <Loading />
-        </Box>
-      ) : (
-        <Fragment>
-          {currentImage?.url && (
-            <ImageCanvas
-              editorMenu={EditorMenu.generate}
-              url={currentImage.url}
-              operateGenerating={handleOperateGenerating}
-            />
+      <Grid container>
+        <Grid item>
+          <Typography width={"100%"}>ペン入れ処理</Typography>
+        </Grid>
+        <Grid item flex={1} />
+        <Grid item>
+          {submitting ? (
+            <LinearWithValueLabel />
+          ) : (
+            <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
+              ペン入れ実行
+            </Button>
           )}
-        </Fragment>
-      )}
+        </Grid>
+      </Grid>
+      {currentImage?.url && <ImageCanvas editorMenu={EditorMenu.generate} url={currentImage.url} />}
       {/* CONFIRM DIALOG */}
       <Dialog
         onClose={() => setIsOpenConfirmOutputImageDialog(false)}

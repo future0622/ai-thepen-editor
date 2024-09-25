@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import type {
+  CropRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
   TaggingRequestParams,
@@ -8,11 +9,11 @@ import type {
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
-  async crop(accessToken: string, imageFile: File, cropArea: number[] | null): Promise<Blob> {
+  async crop(accessToken: string, imageFile: File, requestParams: CropRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    if (cropArea) formData.append("crop_area", JSON.stringify(cropArea));
+    if (requestParams.cropTargetRect) formData.append("crop_area", JSON.stringify(requestParams.cropTargetRect));
     const response = await axios.post<Blob>("/operate/crop", formData).catch(() => {
       throw new Error("Failed to crop");
     });
@@ -47,12 +48,7 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
-  async fixing(
-    accessToken: string,
-    imageFile: File,
-    targetCoordinate: number[],
-    requestParams: FixingRequestParams,
-  ): Promise<Blob[]> {
+  async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
@@ -65,7 +61,7 @@ export const AIProcessRequest = {
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
-    formData.append("fixed_points_str", JSON.stringify(targetCoordinate));
+    formData.append("fix_points_json", JSON.stringify(requestParams.fixPoints));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });

@@ -34,7 +34,7 @@ export const LEFT_SIDEBAR_WIDTH = 320;
 export const RIGHT_SIDEBAR_WIDTH = 400;
 export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";
 export const DEFAULT_PEN_THICKNESS = 10;
-export type UpscaleScaleOptions = 1 | 2 | 4 | 8;
+export type UpscaleScaleOptions = 2 | 4 | 8;
 
 export enum TaggingModelOptions {
   tagger = "tagger",

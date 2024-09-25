@@ -6,6 +6,10 @@ import type {
   UpscaleScaleOptions,
 } from "./const";
 
+export type CropRequestParams = {
+  cropTargetRect: number[] | null;
+};
+
 export type UpscaleRequestParams = {
   scale: UpscaleScaleOptions;
 };
@@ -20,6 +24,7 @@ export type FixingRequestParams = {
   controlNetStrength: number; // 0-1
   lineWidth: number; // 10-80
   prompt: string;
+  fixPoints: number[];
   negativePrompt: string;
   oftenUsePrompts: string[];
 };

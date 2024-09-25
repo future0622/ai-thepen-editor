@@ -143,12 +143,12 @@ async def operate_fixing(
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
     num: int = Form(...),
-    fixed_points_str: str = Form(...),
+    fix_points_json: str = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fixed_points: list[float] = json.loads(fixed_points_str)  # JSON文字列をリストに変換
+    fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
     fixed_int_points = [int(abs(i)) for i in fixed_points]
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []

@@ -96,11 +96,17 @@ const MainContent: React.FC<{
             <CropToolContent />
           </Box>
         ) : EditorMenu.tag === tab ? (
-          <TaggingToolContent />
+          <Box p={2}>
+            <TaggingToolContent />
+          </Box>
         ) : EditorMenu.fill === tab ? (
-          <FixingToolContent />
+          <Box p={2}>
+            <FixingToolContent />
+          </Box>
         ) : EditorMenu.generate === tab ? (
-          <GeneratingToolContent />
+          <Box p={2}>
+            <GeneratingToolContent />
+          </Box>
         ) : EditorMenu.upscale === tab ? (
           <Box p={2}>
             <UpscaleToolContent />
