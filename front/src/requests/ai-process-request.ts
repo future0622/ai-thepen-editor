@@ -80,7 +80,7 @@ export const AIProcessRequest = {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
-    const prompts = oftenUsePrompts + requestParams.prompt;
+    const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
