@@ -10,6 +10,7 @@ from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
+from app.services.placing_service import PlacingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -25,6 +26,7 @@ transparent_service = TransparentService()
 tagging_service = TaggingService()
 fixing_service = FixingService()
 generating_service = GeneratingService()
+placing_service = PlacingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -144,8 +146,8 @@ async def operate_fixing(
     control_net_strength: float = Form(...),
     num: int = Form(...),
     fix_points_json: str = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
+    prompt: str = Form(...),
+    negative_prompt: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
     fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
@@ -188,13 +190,21 @@ async def operate_generating(
     lora_model: str = Form(...),
     lora_strength: float = Form(...),
     num: int = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
+    prompt: str = Form(...),
+    negative_prompt: str = Form(...),
+    place_in_panel: bool = Form(...),
+    boldness: int = Form(...),
+    cropped_area_json: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
         prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        if cropped_area_json is not None:
+            cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+            cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        else:
+            cropped_int_area = None
         output_filepaths = await generating_service.generating(
             upload_file.file,
             upload_file.filename,
@@ -206,6 +216,9 @@ async def operate_generating(
             lora_strength,
             prompt_tags,
             negative_prompt_tags,
+            place_in_panel,
+            boldness,
+            cropped_int_area,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -213,6 +226,28 @@ async def operate_generating(
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/placing")
+async def operate_placing(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    cropped_area_json: str = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+        cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        output_filepath = await placing_service.place(
+            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area
+        )
+        response = FileResponse(path=output_filepath)
         return response
     except Exception as e:
         raise e

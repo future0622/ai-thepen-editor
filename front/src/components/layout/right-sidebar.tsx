@@ -4,7 +4,12 @@ import Typography from "@mui/material/Typography";
 
 import type { FC } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
-import { currentImageState, operationHistoriesState, rightSideMenuState } from "../../states/global-state";
+import {
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  rightSideMenuState,
+} from "../../states/global-state";
 import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
 import { DateUtil } from "../../utils/date-util";
@@ -12,15 +17,20 @@ import { DateUtil } from "../../utils/date-util";
 const RightSidebar: FC = () => {
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
-  const setCurrentImage = useSetRecoilState(currentImageState);
-
+  const setCurrentInputImage = useSetRecoilState(currentInputImageState);
+  const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const handleSelectHistory = async (selectedHistory: OperationHistoryVO) => {
     setOperationHistories((prev) =>
       prev.map((history) =>
         history.id === selectedHistory.id ? { ...history, isSelecting: true } : { ...history, isSelecting: false },
       ),
     );
-    setCurrentImage({ file: selectedHistory.file, url: selectedHistory.contentUrl });
+    setCurrentOutputImage(undefined);
+    setCurrentInputImage({
+      file: selectedHistory.file,
+      url: selectedHistory.contentUrl,
+      croppedArea: selectedHistory.croppedArea,
+    });
   };
 
   const handleDownloadHistory = (id: string) => {

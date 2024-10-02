@@ -6,7 +6,8 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
-  currentImageState,
+  currentInputImageState,
+  currentOutputImageState,
   operationHistoriesState,
   progressState,
   rightSideMenuState,
@@ -14,39 +15,42 @@ import {
   upscaleParamsState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
-import ImageCanvas from "../common/image-canvas";
+import ImageCanvas from "../common/input-image-canvas";
 import LinearWithValueLabel from "../common/liner-progress-bar";
+import OutputImageCanvas from "../common/output-image-canvas";
 
 const UpscaleToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const setProgress = useSetRecoilState(progressState);
 
   const upscaleParams = useRecoilValue(upscaleParamsState);
 
   const handleOperateUpscale = async () => {
-    if (!currentImage?.file) return;
+    if (!currentInputImage?.file) return;
     setSubmitting(true);
     setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
-      await AIProcessRequest.upscale(accessToken, currentImage.file, upscaleParams).then((upscaleImage) => {
+      await AIProcessRequest.upscale(accessToken, currentInputImage.file, upscaleParams).then((upscaleImage) => {
         const imageUrl = URL.createObjectURL(upscaleImage);
-        const file = new File([upscaleImage], currentImage.file.name, { type: upscaleImage.type });
+        const file = new File([upscaleImage], currentInputImage.file.name, { type: upscaleImage.type });
         setOperationHistories((prev) => [
           {
             id: (prev.length + 1).toString(),
             contentUrl: imageUrl,
             file: file,
-            isSelecting: true,
+            isSelecting: false,
             operation: EditorMenu.upscale,
             createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
           },
-          ...prev.map((history) => ({ ...history, isSelecting: false })),
+          ...prev.map((history) => history),
         ]);
-        setCurrentImage({ file, url: imageUrl });
+        setCurrentOutputImage({ file, url: imageUrl });
         setIsOpenRightSideMenu(true);
       });
     } catch (error) {
@@ -73,7 +77,14 @@ const UpscaleToolContent = () => {
           )}
         </Grid>
       </Grid>
-      {currentImage?.url && <ImageCanvas editorMenu={EditorMenu.upscale} url={currentImage.url} />}
+      <Grid container spacing={2} mt={1}>
+        <Grid item xs={6}>
+          {currentInputImage?.url && <ImageCanvas editorMenu={EditorMenu.upscale} url={currentInputImage.url} />}
+        </Grid>
+        <Grid item xs={6}>
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
+        </Grid>
+      </Grid>
     </Fragment>
   );
 };

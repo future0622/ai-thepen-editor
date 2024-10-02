@@ -6,5 +6,6 @@ export type OperationHistoryVO = {
   isSelecting: boolean;
   contentUrl: string;
   file: File;
+  croppedArea: [number, number, number, number] | null; //left, upper, right, lower
   createdAt: string;
 };

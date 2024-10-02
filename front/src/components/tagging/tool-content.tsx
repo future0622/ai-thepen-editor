@@ -11,7 +11,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
-  currentImageState,
+  currentInputImageState,
   progressState,
   rightSideMenuState,
   submittingState,
@@ -24,7 +24,7 @@ const TaggingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const currentImage = useRecoilValue(currentImageState);
+  const currentImage = useRecoilValue(currentInputImageState);
   const [tags, setTags] = useState<string>("");
   const taggingRequestParams = useRecoilValue(taggingParamsState);
   const setProgress = useSetRecoilState(progressState);

@@ -7,7 +7,7 @@ import type {
 } from "./const";
 
 export type CropRequestParams = {
-  cropTargetRect: number[] | null;
+  cropTargetRect: [number, number, number, number] | null;
 };
 
 export type UpscaleRequestParams = {
@@ -38,4 +38,6 @@ export type GeneratingRequestParams = {
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];
+  placeInPanel: boolean;
+  boldness: number; // -5~5
 };

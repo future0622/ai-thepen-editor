@@ -76,7 +76,12 @@ export const AIProcessRequest = {
     }
     return imageFiles;
   },
-  async generating(accessToken: string, imageFile: File, requestParams: GeneratingRequestParams): Promise<Blob[]> {
+  async generating(
+    accessToken: string,
+    imageFile: File,
+    requestParams: GeneratingRequestParams,
+    croppedArea: [number, number, number, number] | null,
+  ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
@@ -90,6 +95,9 @@ export const AIProcessRequest = {
     formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("place_in_panel", requestParams.placeInPanel.toString());
+    formData.append("boldness", requestParams.boldness.toString());
+    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
     });
@@ -103,5 +111,15 @@ export const AIProcessRequest = {
       imageFiles.push(imageBlob);
     }
     return imageFiles;
+  },
+  async placing(accessToken: string, imageFile: File, croppedArea: [number, number, number, number]): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    const response = await axios.post<Blob>("/operate/placing", formData).catch(() => {
+      throw new Error("Failed to placing");
+    });
+    return response.data;
   },
 };
