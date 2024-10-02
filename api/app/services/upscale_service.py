@@ -23,7 +23,6 @@ class UpscaleService:
 
         self._logger.info(f"start upscaling with input: {input_filepath}")
         start = time.time()
-        print(scale)
         output_filepath = penclient.upscaling(
             image_filepath=input_filepath, output_filepath=output_filepath, scale=scale
         )

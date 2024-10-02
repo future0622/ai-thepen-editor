@@ -41,16 +41,19 @@ const GeneratingToolContent = () => {
     setSubmitting(true);
     setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
-      await AIProcessRequest.generating(accessToken, currentInputImage.file, generatingRequestParams).then(
-        (generatedImages) => {
-          if (generatedImages.length === 0) {
-            alert("生成処理に失敗しました。");
-            return;
-          }
-          setOutputImages(generatedImages);
-          setIsOpenConfirmOutputImageDialog(true);
-        },
-      );
+      await AIProcessRequest.generating(
+        accessToken,
+        currentInputImage.file,
+        generatingRequestParams,
+        currentInputImage.croppedArea,
+      ).then((generatedImages) => {
+        if (generatedImages.length === 0) {
+          alert("生成処理に失敗しました。");
+          return;
+        }
+        setOutputImages(generatedImages);
+        setIsOpenConfirmOutputImageDialog(true);
+      });
     } catch (error) {
       console.error(error);
       alert("生成処理に失敗しました。");
@@ -68,6 +71,7 @@ const GeneratingToolContent = () => {
         contentUrl: imageUrl,
         file: file,
         isSelecting: false,
+        croppedArea: currentInputImage.croppedArea,
         operation: EditorMenu.generate,
         createdAt: new Date().toISOString(),
       },

@@ -46,6 +46,7 @@ const UpscaleToolContent = () => {
             isSelecting: false,
             operation: EditorMenu.upscale,
             createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
           },
           ...prev.map((history) => history),
         ]);

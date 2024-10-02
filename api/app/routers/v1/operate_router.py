@@ -144,8 +144,8 @@ async def operate_fixing(
     control_net_strength: float = Form(...),
     num: int = Form(...),
     fix_points_json: str = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
+    prompt: str = Form(...),
+    negative_prompt: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
     fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
@@ -188,13 +188,21 @@ async def operate_generating(
     lora_model: str = Form(...),
     lora_strength: float = Form(...),
     num: int = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
+    prompt: str = Form(...),
+    negative_prompt: str = Form(...),
+    place_in_panel: bool = Form(...),
+    boldness: int = Form(...),
+    cropped_area_json: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
         prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        if cropped_area_json is not None:
+            cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+            cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        else:
+            cropped_int_area = None
         output_filepaths = await generating_service.generating(
             upload_file.file,
             upload_file.filename,
@@ -206,6 +214,9 @@ async def operate_generating(
             lora_strength,
             prompt_tags,
             negative_prompt_tags,
+            place_in_panel,
+            boldness,
+            cropped_int_area,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

@@ -55,6 +55,7 @@ const CropToolContent = () => {
             file: file,
             isSelecting: false,
             operation: EditorMenu.crop,
+            croppedArea: cropRequestParams.cropTargetRect,
             createdAt: new Date().toISOString(),
           },
           ...prev.map((history) => history),

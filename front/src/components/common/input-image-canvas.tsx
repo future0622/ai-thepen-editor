@@ -180,7 +180,7 @@ const InputImageCanvas: React.FC<{
       const upper = Math.min(startY, startY + height);
       const right = Math.max(startX, startX + width);
       const lower = Math.max(startY, startY + height);
-      const formatRect = rect ? [left, upper, right, lower] : null;
+      const formatRect: [number, number, number, number] | null = rect ? [left, upper, right, lower] : null;
       setCropParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
     } else if (editorMenu === EditorMenu.fill) {
       if (!setConfirmedFillTargetLines) return;

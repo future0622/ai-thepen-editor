@@ -62,7 +62,9 @@ export const mainContentWidthState = atom<number>({
   default: 0,
 });
 
-export const currentInputImageState = atom<{ file: File; url: string } | undefined>({
+export const currentInputImageState = atom<
+  { file: File; url: string; croppedArea: [number, number, number, number] | null } | undefined
+>({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
   default: undefined,
 });
@@ -114,5 +116,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
+    placeInPanel: false,
+    boldness: 0,
   },
 });

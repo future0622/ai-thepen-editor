@@ -30,7 +30,7 @@ const ImageUploadButton = () => {
       return;
     }
     const previewUrl = URL.createObjectURL(file);
-    setCurrentImage({ file, url: previewUrl });
+    setCurrentImage({ file, url: previewUrl, croppedArea: null });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
@@ -38,6 +38,7 @@ const ImageUploadButton = () => {
         file: file,
         isSelecting: true,
         operation: EditorMenu.upload,
+        croppedArea: null,
         createdAt: new Date().toISOString(),
       },
       ...prev.map((history) => ({ ...history, isSelecting: false })),

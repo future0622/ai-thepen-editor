@@ -31,7 +31,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;
-export const RIGHT_SIDEBAR_WIDTH = 400;
+export const RIGHT_SIDEBAR_WIDTH = 320;
 export const CANVAS_BACKGROUND_COLOR = "#f0f0f0";
 export const DEFAULT_PEN_THICKNESS = 10;
 export type UpscaleScaleOptions = 2 | 4 | 8;
@@ -73,7 +73,7 @@ export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
 };
 
 export const OFTEN_USE_PROMPT_SET = {
-  angle: ["from front","from behind", "diagonally in front", "diagonally behind", "from side"],
+  angle: ["from front", "from behind", "diagonally in front", "diagonally behind", "from side"],
   perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
   composition: ["close-up", "face", "upper body", "full body"],
 };

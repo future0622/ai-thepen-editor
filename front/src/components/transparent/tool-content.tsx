@@ -49,6 +49,7 @@ const TransparentToolContent = () => {
             isSelecting: false,
             operation: EditorMenu.transparent,
             createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
           },
           ...prev.map((history) => history),
         ]);

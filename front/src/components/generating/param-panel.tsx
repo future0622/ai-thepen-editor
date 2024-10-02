@@ -1,4 +1,5 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { Slider } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -13,8 +14,8 @@ import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilState } from "recoil";
-import { generatingParamsState } from "../../states/global-state";
+import { useRecoilState, useRecoilValue } from "recoil";
+import { currentInputImageState, generatingParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
@@ -29,6 +30,7 @@ import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
 
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
     const target = event.target as HTMLInputElement;
@@ -53,6 +55,10 @@ const GeneratingParamPanel = () => {
         oftenUsePrompts: [...newSelectedPrompts, value],
       }));
     }
+  };
+
+  const handleTogglePlaceInPanel = () => {
+    setGeneratingParams((prev) => ({ ...prev, placeInPanel: !prev.placeInPanel }));
   };
 
   return (
@@ -182,6 +188,31 @@ const GeneratingParamPanel = () => {
               </Accordion>
             );
           })}
+        </Grid>
+        <Grid item xs={12}>
+          <FormControlLabel
+            disabled={currentInputImage?.croppedArea === null}
+            control={<Checkbox onChange={handleTogglePlaceInPanel} value={generatingParams.placeInPanel} />}
+            label={"切り抜きコマに対応する"}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Box>
+            <Typography>{`線の太さ: ${generatingParams.boldness}`}</Typography>
+            <Slider
+              name={"boldness"}
+              onChange={handleInputChange}
+              step={1}
+              min={-5}
+              max={5}
+              defaultValue={0}
+              marks={[
+                { value: -5, label: "-5" },
+                { value: 0, label: "0" },
+                { value: 5, label: "5" },
+              ]}
+            />
+          </Box>
         </Grid>
       </Grid>
     </Fragment>

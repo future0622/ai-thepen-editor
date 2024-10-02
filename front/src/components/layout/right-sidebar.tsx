@@ -27,7 +27,11 @@ const RightSidebar: FC = () => {
       ),
     );
     setCurrentOutputImage(undefined);
-    setCurrentInputImage({ file: selectedHistory.file, url: selectedHistory.contentUrl });
+    setCurrentInputImage({
+      file: selectedHistory.file,
+      url: selectedHistory.contentUrl,
+      croppedArea: selectedHistory.croppedArea,
+    });
   };
 
   const handleDownloadHistory = (id: string) => {

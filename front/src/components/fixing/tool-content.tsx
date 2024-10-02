@@ -74,6 +74,7 @@ const FixingToolContent = () => {
         isSelecting: false,
         operation: EditorMenu.fill,
         createdAt: new Date().toISOString(),
+        croppedArea: currentInputImage.croppedArea,
       },
       ...prev.map((history) => history),
     ]);
