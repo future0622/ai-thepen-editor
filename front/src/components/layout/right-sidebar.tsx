@@ -19,7 +19,6 @@ const RightSidebar: FC = () => {
   const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
   const setCurrentInputImage = useSetRecoilState(currentInputImageState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
-
   const handleSelectHistory = async (selectedHistory: OperationHistoryVO) => {
     setOperationHistories((prev) =>
       prev.map((history) =>

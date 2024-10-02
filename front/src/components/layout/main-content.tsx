@@ -7,6 +7,7 @@ import type React from "react";
 import { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import {
+  currentInputImageState,
   currentOutputImageState,
   leftSideMenuState,
   mainContentWidthState,
@@ -16,6 +17,7 @@ import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } 
 import CropToolContent from "../crop/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
+import PlacingToolContent from "../placing/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
@@ -61,6 +63,7 @@ const MainContent: React.FC<{
   const containerRef = useRef<HTMLDivElement>(null);
   const setMainContentWidth = useSetRecoilState(mainContentWidthState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -97,6 +100,11 @@ const MainContent: React.FC<{
           <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
           <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
           <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
+          <Tab
+            disabled={!currentInputImage?.croppedArea}
+            value={EditorMenu.placing}
+            label={EditorMenuLabel.get(EditorMenu.placing)}
+          />
         </Tabs>
         {EditorMenu.crop === tab ? (
           <Box p={2}>
@@ -121,6 +129,10 @@ const MainContent: React.FC<{
         ) : EditorMenu.transparent === tab ? (
           <Box p={2}>
             <TransparentToolContent />
+          </Box>
+        ) : EditorMenu.placing === tab ? (
+          <Box p={2}>
+            <PlacingToolContent />
           </Box>
         ) : (
           <></>

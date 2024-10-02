@@ -18,6 +18,7 @@ export enum EditorMenu {
   generate = "generate",
   upscale = "upscale",
   transparent = "transparent",
+  placing = "placing",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -28,6 +29,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.generate, "ペン入れ"],
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
+  [EditorMenu.placing, "コマ配置"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;

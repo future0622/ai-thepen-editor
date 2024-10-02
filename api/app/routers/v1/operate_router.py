@@ -10,6 +10,7 @@ from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
+from app.services.placing_service import PlacingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -25,6 +26,7 @@ transparent_service = TransparentService()
 tagging_service = TaggingService()
 fixing_service = FixingService()
 generating_service = GeneratingService()
+placing_service = PlacingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -224,6 +226,28 @@ async def operate_generating(
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/placing")
+async def operate_placing(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    cropped_area_json: str = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+        cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        output_filepath = await placing_service.place(
+            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area
+        )
+        response = FileResponse(path=output_filepath)
         return response
     except Exception as e:
         raise e

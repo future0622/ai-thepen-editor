@@ -112,4 +112,14 @@ export const AIProcessRequest = {
     }
     return imageFiles;
   },
+  async placing(accessToken: string, imageFile: File, croppedArea: [number, number, number, number]): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    const response = await axios.post<Blob>("/operate/placing", formData).catch(() => {
+      throw new Error("Failed to placing");
+    });
+    return response.data;
+  },
 };
