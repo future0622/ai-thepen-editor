@@ -62,8 +62,13 @@ export const mainContentWidthState = atom<number>({
   default: 0,
 });
 
-export const currentImageState = atom<{ file: File; url: string } | undefined>({
-  key: RECOIL_ATOM_KEYS.CURRENT_IMAGE,
+export const currentInputImageState = atom<{ file: File; url: string } | undefined>({
+  key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
+  default: undefined,
+});
+
+export const currentOutputImageState = atom<{ file: File; url: string } | undefined>({
+  key: RECOIL_ATOM_KEYS.CURRENT_OUTPUT_IMAGE,
   default: undefined,
 });
 

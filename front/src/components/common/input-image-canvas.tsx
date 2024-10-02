@@ -14,7 +14,7 @@ import {
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
 
-const ImageCanvas: React.FC<{
+const InputImageCanvas: React.FC<{
   url: string;
   editorMenu: EditorMenu;
   cropTargetRect?: {
@@ -63,10 +63,11 @@ const ImageCanvas: React.FC<{
 
   const updateStageSize = () => {
     if (containerRef.current) {
+      const targetImageCanvasWidth = mainContentWidthValue / 2.2;
       const height = containerRef.current.offsetHeight;
       if (cropTargetRect) {
         if (!setCropTargetRect) return;
-        const newX = cropTargetRect.x + (mainContentWidthValue - stageSize.width) / 2;
+        const newX = cropTargetRect.x + (targetImageCanvasWidth - stageSize.width) / 2;
         const newY = cropTargetRect.y + (stageSize.height - height) / 2;
         setCropTargetRect((prev) => {
           if (!prev) return undefined;
@@ -77,7 +78,7 @@ const ImageCanvas: React.FC<{
           };
         });
       }
-      setStageSize({ width: mainContentWidthValue, height });
+      setStageSize({ width: targetImageCanvasWidth, height });
     }
   };
   useEffect(() => {
@@ -259,4 +260,4 @@ const ImageCanvas: React.FC<{
   );
 };
 
-export default ImageCanvas;
+export default InputImageCanvas;

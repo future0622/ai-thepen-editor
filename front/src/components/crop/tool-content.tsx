@@ -8,15 +8,17 @@ import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
   cropParamsState,
-  currentImageState,
+  currentInputImageState,
+  currentOutputImageState,
   operationHistoriesState,
   progressState,
   rightSideMenuState,
   submittingState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
-import ImageCanvas from "../common/image-canvas";
+import InputImageCanvas from "../common/input-image-canvas";
 import LinearWithValueLabel from "../common/liner-progress-bar";
+import OutputImageCanvas from "../common/output-image-canvas";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -24,7 +26,8 @@ const CropToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [cropRequestParams, setCropRequestParams] = useRecoilState(cropParamsState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [cropTargetRect, setCropTargetRect] = useState<
     | {
         x: number; // first x coordinate
@@ -37,26 +40,26 @@ const CropToolContent = () => {
   const setProgress = useSetRecoilState(progressState);
 
   const handleOperateCrop = async () => {
-    if (!currentImage?.file) return;
+    if (!currentInputImage?.file) return;
 
     setSubmitting(true);
     try {
       setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
-      await AIProcessRequest.crop(accessToken, currentImage.file, cropRequestParams).then((croppedImage) => {
+      await AIProcessRequest.crop(accessToken, currentInputImage.file, cropRequestParams).then((croppedImage) => {
         const imageUrl = URL.createObjectURL(croppedImage);
-        const file = new File([croppedImage], currentImage.file.name, { type: croppedImage.type });
+        const file = new File([croppedImage], currentInputImage.file.name, { type: croppedImage.type });
         setOperationHistories((prev) => [
           {
             id: (prev.length + 1).toString(),
             contentUrl: imageUrl,
             file: file,
-            isSelecting: true,
+            isSelecting: false,
             operation: EditorMenu.crop,
             createdAt: new Date().toISOString(),
           },
-          ...prev.map((history) => ({ ...history, isSelecting: false })),
+          ...prev.map((history) => history),
         ]);
-        setCurrentImage({ file, url: imageUrl });
+        setCurrentOutputImage({ file, url: imageUrl });
         setCropRequestParams({ ...cropRequestParams, cropTargetRect: null });
         setIsOpenRightSideMenu(true);
         setCropTargetRect(undefined);
@@ -72,7 +75,7 @@ const CropToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>切り抜き処理を行います</Typography>
+          <Typography>切り抜き処理を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item>
@@ -85,14 +88,21 @@ const CropToolContent = () => {
           )}
         </Grid>
       </Grid>
-      {currentImage?.url && (
-        <ImageCanvas
-          editorMenu={EditorMenu.crop}
-          url={currentImage.url}
-          cropTargetRect={cropTargetRect}
-          setCropTargetRect={setCropTargetRect}
-        />
-      )}
+      <Grid container spacing={2} mt={1}>
+        <Grid item xs={6}>
+          {currentInputImage?.url && (
+            <InputImageCanvas
+              editorMenu={EditorMenu.crop}
+              url={currentInputImage.url}
+              cropTargetRect={cropTargetRect}
+              setCropTargetRect={setCropTargetRect}
+            />
+          )}
+        </Grid>
+        <Grid item xs={6}>
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
+        </Grid>
+      </Grid>
     </Fragment>
   );
 };

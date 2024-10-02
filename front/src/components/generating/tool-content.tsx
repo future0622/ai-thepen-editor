@@ -11,7 +11,8 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
-  currentImageState,
+  currentInputImageState,
+  currentOutputImageState,
   generatingParamsState,
   operationHistoriesState,
   progressState,
@@ -19,26 +20,28 @@ import {
   submittingState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
-import ImageCanvas from "../common/image-canvas";
+import ImageCanvas from "../common/input-image-canvas";
 import LinearWithValueLabel from "../common/liner-progress-bar";
+import OutputImageCanvas from "../common/output-image-canvas";
 
 const GeneratingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [submitting, setSubmitting] = useRecoilState(submittingState);
-  const [currentImage, setCurrentImage] = useRecoilState(currentImageState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const setProgress = useSetRecoilState(progressState);
 
   const handleOperateGenerating = async () => {
-    if (!currentImage?.file) return;
+    if (!currentInputImage?.file) return;
     setSubmitting(true);
     setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
     try {
-      await AIProcessRequest.generating(accessToken, currentImage.file, generatingRequestParams).then(
+      await AIProcessRequest.generating(accessToken, currentInputImage.file, generatingRequestParams).then(
         (generatedImages) => {
           if (generatedImages.length === 0) {
             alert("生成処理に失敗しました。");
@@ -56,21 +59,21 @@ const GeneratingToolContent = () => {
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
-    if (!currentImage?.file) return;
+    if (!currentInputImage?.file) return;
     const imageUrl = URL.createObjectURL(confirmedImage);
-    const file = new File([confirmedImage], currentImage.file.name, { type: confirmedImage.type });
+    const file = new File([confirmedImage], currentInputImage.file.name, { type: confirmedImage.type });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
         contentUrl: imageUrl,
         file: file,
-        isSelecting: true,
+        isSelecting: false,
         operation: EditorMenu.generate,
         createdAt: new Date().toISOString(),
       },
-      ...prev.map((history) => ({ ...history, isSelecting: false })),
+      ...prev.map((history) => history),
     ]);
-    setCurrentImage({ file, url: imageUrl });
+    setCurrentOutputImage({ file, url: imageUrl });
     setIsOpenRightSideMenu(true);
     setIsOpenConfirmOutputImageDialog(false);
   };
@@ -92,7 +95,14 @@ const GeneratingToolContent = () => {
           )}
         </Grid>
       </Grid>
-      {currentImage?.url && <ImageCanvas editorMenu={EditorMenu.generate} url={currentImage.url} />}
+      <Grid container spacing={2} mt={1}>
+        <Grid item xs={6}>
+          {currentInputImage?.url && <ImageCanvas editorMenu={EditorMenu.generate} url={currentInputImage.url} />}
+        </Grid>
+        <Grid item xs={6}>
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
+        </Grid>
+      </Grid>
       {/* CONFIRM DIALOG */}
       <Dialog
         onClose={() => setIsOpenConfirmOutputImageDialog(false)}

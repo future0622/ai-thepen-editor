@@ -6,7 +6,12 @@ import { styled } from "@mui/material/styles";
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
-import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
+import {
+  currentOutputImageState,
+  leftSideMenuState,
+  mainContentWidthState,
+  rightSideMenuState,
+} from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop/tool-content";
 import FixingToolContent from "../fixing/tool-content";
@@ -55,6 +60,7 @@ const MainContent: React.FC<{
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const containerRef = useRef<HTMLDivElement>(null);
   const setMainContentWidth = useSetRecoilState(mainContentWidthState);
+  const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -73,6 +79,7 @@ const MainContent: React.FC<{
   }, [isOpenLeftSideMenu, isOpenRightSideMenu]);
 
   const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
+    setCurrentOutputImage(undefined);
     setTab(newValue);
   };
   return (

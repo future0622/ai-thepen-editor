@@ -2,7 +2,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { Box, styled } from "@mui/material";
 import Button from "@mui/material/Button";
 import { useSetRecoilState } from "recoil";
-import { currentImageState, operationHistoriesState } from "../../states/global-state";
+import { currentInputImageState, operationHistoriesState } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 
 const HiddenFileInput = styled("input")({
@@ -17,7 +17,7 @@ const HiddenFileInput = styled("input")({
   width: 1,
 });
 const ImageUploadButton = () => {
-  const setCurrentImage = useSetRecoilState(currentImageState);
+  const setCurrentImage = useSetRecoilState(currentInputImageState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
