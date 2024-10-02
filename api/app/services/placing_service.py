@@ -26,8 +26,8 @@ class PlacingService:
         output_filepath = os.path.join(tmp_folder_path, f"{name}_placing{ext}")
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-
         self._logger.info(f"start placing with input: {input_filepath}")
+        self._logger.info(f"cropped area: {cropped_int_area}")
         start = time.time()
         penclient.placing(input_filepath, cropped_int_area, output_filepath)
 
