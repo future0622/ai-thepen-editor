@@ -82,7 +82,7 @@ const GeneratingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>ペン入れ処理</Typography>
+          <Typography width={"100%"}>ペン入れ処理を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item>

@@ -86,7 +86,7 @@ const FixingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>塗りつぶし処理を行います</Typography>
+          <Typography width={"100%"}>ラフ修正を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item>
@@ -94,7 +94,7 @@ const FixingToolContent = () => {
             <LinearWithValueLabel />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-              塗りつぶし処理実行
+              ラフ修正を実行
             </Button>
           )}
         </Grid>
