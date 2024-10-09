@@ -12,12 +12,13 @@ const StrengthSlider: React.FC<{
   onStrengthChange: (event: Event) => void;
   title: string;
   name: string;
+  value: number;
   sx?: SxProps;
-}> = ({ onStrengthChange, name, title, sx }) => {
+}> = ({ onStrengthChange, name, title, value, sx }) => {
   return (
     <Box sx={sx && sx}>
       <Typography>{title}</Typography>
-      <Slider name={name} onChange={onStrengthChange} step={0.1} min={0} max={1} defaultValue={0} marks={strength} />
+      <Slider name={name} onChange={onStrengthChange} step={0.1} min={0} max={1} value={value} marks={strength} />
     </Box>
   );
 };
