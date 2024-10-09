@@ -19,6 +19,7 @@ import { currentInputImageState, generatingParamsState } from "../../states/glob
 import {
   EditorMenu,
   EditorMenuLabel,
+  type GeneratingControlNetModelOptions,
   type LoRaModelOptions,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
@@ -32,7 +33,13 @@ const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
 
-  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
+  const handleInputChange = (
+    event:
+      | React.ChangeEvent
+      | SelectChangeEvent<GeneratingControlNetModelOptions>
+      | SelectChangeEvent<LoRaModelOptions>
+      | Event,
+  ) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
@@ -75,6 +82,7 @@ const GeneratingParamPanel = () => {
             <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
             <Select
               value={generatingParams.controlNetModel}
+              onChange={handleInputChange}
               name="controlNetModel"
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
