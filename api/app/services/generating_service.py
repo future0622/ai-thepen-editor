@@ -34,6 +34,9 @@ class GeneratingService:
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
 
+        print(prompt_tags)
+        print(negative_prompt_tags)
+
         self._logger.info(f"start generating with input: {input_filepath}")
         start = time.time()
         output_filepaths = penclient.generating(

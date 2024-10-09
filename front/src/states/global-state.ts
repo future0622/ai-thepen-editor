@@ -95,7 +95,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
     controlNetModel: FixingControlNetModelOptions.anytest,
-    controlNetStrength: 0,
+    controlNetStrength: 0.5,
     num: 1,
     lineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
@@ -108,10 +108,10 @@ export const fixingParamsState = atom<FixingRequestParams>({
 export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
-    controlNetModel: GeneratingControlNetModelOptions.canny,
-    controlNetStrength: 0,
-    loraModel: LoRaModelOptions.madoka,
-    loraStrength: 0,
+    controlNetModel: GeneratingControlNetModelOptions.anytest,
+    controlNetStrength: 0.5,
+    loraModel: LoRaModelOptions.newmadoka,
+    loraStrength: 1,
     num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),

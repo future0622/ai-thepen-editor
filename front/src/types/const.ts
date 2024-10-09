@@ -55,20 +55,28 @@ export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOpti
 };
 
 export enum GeneratingControlNetModelOptions {
+  anytest = "anytest",
   canny = "canny",
 }
 
 export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
+  [GeneratingControlNetModelOptions.anytest]: "Anytest",
   [GeneratingControlNetModelOptions.canny]: "Canny",
 };
 
 export enum LoRaModelOptions {
+  newmadoka = "newmadoka",
+  newiwata = "newiwata",
+  newhamao = "newhamao",
   madoka = "madoka",
   zaizen = "zaizen",
   mita = "mita",
 }
 
 export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
+  [LoRaModelOptions.newmadoka]: "新円LoRA",
+  [LoRaModelOptions.newiwata]: "新岩田LoRA",
+  [LoRaModelOptions.newhamao]: "新浜尾LoRA",
   [LoRaModelOptions.madoka]: "円LoRA",
   [LoRaModelOptions.zaizen]: "財前LoRA",
   [LoRaModelOptions.mita]: "三田画風LoRA",

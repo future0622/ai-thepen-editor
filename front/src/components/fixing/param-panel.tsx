@@ -102,6 +102,7 @@ const FixingParamPanel = () => {
           <StrengthSlider
             title="コントロールネットモデル強度"
             name="controlNetStrength"
+            value={fixingParams.controlNetStrength}
             onStrengthChange={handleInputChange}
           />
         </Grid>
