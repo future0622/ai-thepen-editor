@@ -78,6 +78,16 @@ export class Application extends Construct {
       stringValue: replicateApiTokenValue,
     });
 
+    const comfyuiServerAddressValue = process.env.COMFYUI_SERVER_ADDRESS;
+    if (!comfyuiServerAddressValue) {
+      throw new Error("COMFYUI_SERVER_ADDRESS is not set");
+    }
+
+    const comfyuiServerAddress = new ssm.StringParameter(this, "ComfyuiServerAddress", {
+      parameterName: "COMFYUI_SERVER_ADDRESS",
+      stringValue: comfyuiServerAddressValue,
+    });
+
     const awsAccessKeyIdValue = process.env.AWS_ACCESS_KEY_ID;
     if (!awsAccessKeyIdValue) {
       throw new Error("AWS_ACCESS_KEY_ID is not set");
@@ -129,6 +139,7 @@ export class Application extends Construct {
             AUTH0_CLIENT_ID: apprunner.Secret.fromSsmParameter(auth0ClientId),
             AUTH0_CLIENT_SECRET: apprunner.Secret.fromSsmParameter(auth0ClientSecret),
             REPLICATE_API_TOKEN: apprunner.Secret.fromSsmParameter(replicateApiToken),
+            COMFYUI_SERVER_ADDRESS: apprunner.Secret.fromSsmParameter(comfyuiServerAddress),
             AWS_ACCESS_KEY_ID: apprunner.Secret.fromSsmParameter(awsAccessKeyId),
             AWS_SECRET_ACCESS_KEY: apprunner.Secret.fromSsmParameter(awsSecretAccessKey),
             AWS_REGION_NAME: apprunner.Secret.fromSsmParameter(awsRegionName),
