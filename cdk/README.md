@@ -8,6 +8,12 @@
     * `AUTH0_DOMAIN`
     * `AUTH0_CLIENT_ID`
     * `AUTH0_CLIENT_SECRET`
+    * `REPLICATE_API_TOKEN`
+    * `AWS_ACCESS_KEY_ID`
+    * `AWS_SECRET_ACCESS_KEY`
+    * `AWS_REGION_NAME`
+    * `AWS_S3_BUCKET_NAME`
+    * `COMFYUI_SERVER_ADDRESS`
     * `ENV`
         * `dev` or `prod`
 3. Edit CDK
