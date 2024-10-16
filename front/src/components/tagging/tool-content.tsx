@@ -39,7 +39,6 @@ const TaggingToolContent = () => {
     try {
       const tags = await AIProcessRequest.tagging(accessToken, currentImage.file, taggingRequestParams);
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setTaggingProcess((prev) => ({
           ...prev,
@@ -47,23 +46,19 @@ const TaggingToolContent = () => {
         }));
         return;
       }
-      setTaggingProcess((prev) => ({
-        ...prev,
-        results: tags,
-        isSubmitting: false,
-        converted: tags.join(", "),
-      }));
       setTags(tags.join(", "));
       alert("タグ付処理が完了しました。タグ情報をコピーして、クリップボードにコピーしてください。");
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
-      setTaggingProcess((prev) => ({
-        ...prev,
-        isSubmitting: false,
-      }));
-      alert("タグ付け処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("タグ付け処理に失敗しました。");
+      }
     }
+    setTaggingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   const handleCopyToClipboard = () => {

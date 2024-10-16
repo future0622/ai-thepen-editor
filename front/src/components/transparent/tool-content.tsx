@@ -43,7 +43,6 @@ const TransparentToolContent = () => {
     try {
       const transparentImage = await AIProcessRequest.transparent(accessToken, currentInputImage.file);
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setPlacingProcess((prev) => ({
           ...prev,
@@ -69,7 +68,9 @@ const TransparentToolContent = () => {
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
-      alert("透過処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("透過処理に失敗しました。");
+      }
     }
     setPlacingProcess((prev) => ({
       ...prev,
