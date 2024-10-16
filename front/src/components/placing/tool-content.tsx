@@ -1,6 +1,7 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
+import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -9,56 +10,85 @@ import {
   currentInputImageState,
   currentOutputImageState,
   operationHistoriesState,
-  progressState,
+  placingProcessState,
   rightSideMenuState,
-  submittingState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const PlacingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
 
-  const setProgress = useSetRecoilState(progressState);
+  const [placingProcess, setPlacingProcess] = useRecoilState(placingProcessState);
+  const isCanceledRef = useRef(false);
 
   const handleOperatePlacing = async () => {
     if (!currentInputImage?.file) return;
-    setSubmitting(true);
-    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
+    setPlacingProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
     try {
       if (!currentInputImage.croppedArea) return;
-      await AIProcessRequest.placing(accessToken, currentInputImage.file, currentInputImage.croppedArea).then(
-        (placingImage) => {
-          const imageUrl = URL.createObjectURL(placingImage);
-          const file = new File([placingImage], currentInputImage.file.name, { type: placingImage.type });
-          setOperationHistories((prev) => [
-            {
-              id: (prev.length + 1).toString(),
-              contentUrl: imageUrl,
-              file: file,
-              isSelecting: false,
-              operation: EditorMenu.placing,
-              createdAt: new Date().toISOString(),
-              croppedArea: currentInputImage.croppedArea,
-            },
-            ...prev.map((history) => history),
-          ]);
-          setCurrentOutputImage({ file, url: imageUrl });
-          setIsOpenRightSideMenu(true);
-        },
+      const placingImage = await AIProcessRequest.placing(
+        accessToken,
+        currentInputImage.file,
+        currentInputImage.croppedArea,
       );
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setPlacingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+      const imageUrl = URL.createObjectURL(placingImage);
+      const file = new File([placingImage], currentInputImage.file.name, { type: placingImage.type });
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: false,
+          operation: EditorMenu.placing,
+          createdAt: new Date().toISOString(),
+          croppedArea: currentInputImage.croppedArea,
+        },
+        ...prev.map((history) => history),
+      ]);
+      setCurrentOutputImage({ file, url: imageUrl });
+      setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
       alert("コマ配置に失敗しました。");
     }
-    setSubmitting(false);
+    setPlacingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
+  };
+
+  const setProgress = (nextProgress: number) => {
+    setPlacingProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setPlacingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   return (
@@ -69,8 +99,14 @@ const PlacingToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {submitting ? (
-            <LinearWithValueLabel />
+          {placingProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={placingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={500}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperatePlacing} variant="contained" color="primary" tabIndex={-1}>
               コマ配置処理を実行

@@ -119,3 +119,5 @@ export const DEFAULT_NEGATIVE_PROMPT = [
   "logo",
   "pointy ears",
 ];
+
+export const DEFAULT_MAX_PROGRESS = 90;

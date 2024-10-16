@@ -5,50 +5,85 @@ import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
   currentInputImageState,
-  progressState,
   rightSideMenuState,
-  submittingState,
   taggingParamsState,
+  taggingProcessState,
+  tagsState,
 } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS } from "../../types/const";
+import LinerProgressBar from "../common/liner-progress-bar";
 
 const TaggingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentImage = useRecoilValue(currentInputImageState);
-  const [tags, setTags] = useState<string>("");
   const taggingRequestParams = useRecoilValue(taggingParamsState);
-  const setProgress = useSetRecoilState(progressState);
+  const [taggingProcess, setTaggingProcess] = useRecoilState(taggingProcessState);
+  const [tags, setTags] = useRecoilState(tagsState);
+  const isCanceledRef = useRef(false);
 
   const handleOperateTagging = async () => {
     if (!currentImage?.file) return;
-    setSubmitting(true);
-    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
+    setTaggingProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
     try {
-      await AIProcessRequest.tagging(accessToken, currentImage.file, taggingRequestParams).then((tags) => {
-        setTags(tags.join(", "));
-        setIsOpenRightSideMenu(true);
-      });
+      const tags = await AIProcessRequest.tagging(accessToken, currentImage.file, taggingRequestParams);
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setTaggingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+      setTaggingProcess((prev) => ({
+        ...prev,
+        results: tags,
+        isSubmitting: false,
+        converted: tags.join(", "),
+      }));
+      setTags(tags.join(", "));
+      alert("タグ付処理が完了しました。タグ情報をコピーして、クリップボードにコピーしてください。");
+      setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
+      setTaggingProcess((prev) => ({
+        ...prev,
+        isSubmitting: false,
+      }));
       alert("タグ付け処理に失敗しました。");
     }
-    setSubmitting(false);
   };
 
   const handleCopyToClipboard = () => {
     navigator.clipboard.writeText(tags).then(() => {
       alert("タグ情報をクリップボードにコピーしました");
     });
+  };
+
+  const setProgress = (nextProgress: number) => {
+    setTaggingProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setTaggingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   return (
@@ -58,9 +93,15 @@ const TaggingToolContent = () => {
           <Typography width={"100%"}>タグ付け処理を行います</Typography>
         </Grid>
         <Grid item flexGrow={1} />
-        {submitting ? (
+        {taggingProcess.isSubmitting ? (
           <Box mb={2}>
-            <LinearWithValueLabel />
+            <LinerProgressBar
+              currentProgress={taggingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={200}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           </Box>
         ) : (
           <>

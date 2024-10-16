@@ -16,6 +16,7 @@ import type {
   UpscaleRequestParams,
 } from "../types/requestParams";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
+import type { OperationProcessVO } from "../types/vos/operation-process-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({
@@ -28,18 +29,65 @@ export const currentUserState = atom<User>({
   default: undefined,
 });
 
-export const submittingState = atom<boolean>({
-  key: RECOIL_ATOM_KEYS.SUBMITTING,
-  default: false,
+export const cropProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CROP_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
 });
 
-export const progressState = atom<{
-  completeMilSec: number;
-  maxProgress: number;
-  currentProgress: number;
-}>({
-  key: RECOIL_ATOM_KEYS.PROGRESS,
-  default: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
+export const tagsState = atom<string>({
+  key: RECOIL_ATOM_KEYS.TAGS,
+  default: "",
+});
+
+export const taggingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const fixingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.FIXING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const generatingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const upscaleProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.UPSCALE_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const transparentProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.TRANSPARENT_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const placingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.PLACING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
 });
 
 export const rightSideMenuState = atom<boolean>({

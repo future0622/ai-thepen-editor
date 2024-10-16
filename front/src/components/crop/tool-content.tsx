@@ -1,23 +1,22 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
   cropParamsState,
+  cropProcessState,
   currentInputImageState,
   currentOutputImageState,
   operationHistoriesState,
-  progressState,
   rightSideMenuState,
-  submittingState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import InputImageCanvas from "../common/input-image-canvas";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const CropToolContent = () => {
@@ -25,7 +24,6 @@ const CropToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const [cropRequestParams, setCropRequestParams] = useRecoilState(cropParamsState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [cropTargetRect, setCropTargetRect] = useState<
@@ -37,39 +35,67 @@ const CropToolContent = () => {
       }
     | undefined
   >(undefined);
-  const setProgress = useSetRecoilState(progressState);
+  const [cropProcess, setCropProcess] = useRecoilState(cropProcessState);
+  const isCanceledRef = useRef(false);
 
   const handleOperateCrop = async () => {
     if (!currentInputImage?.file) return;
-
-    setSubmitting(true);
+    setCropProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
     try {
-      setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
-      await AIProcessRequest.crop(accessToken, currentInputImage.file, cropRequestParams).then((croppedImage) => {
-        const imageUrl = URL.createObjectURL(croppedImage);
-        const file = new File([croppedImage], currentInputImage.file.name, { type: croppedImage.type });
-        setOperationHistories((prev) => [
-          {
-            id: (prev.length + 1).toString(),
-            contentUrl: imageUrl,
-            file: file,
-            isSelecting: false,
-            operation: EditorMenu.crop,
-            croppedArea: cropRequestParams.cropTargetRect,
-            createdAt: new Date().toISOString(),
-          },
-          ...prev.map((history) => history),
-        ]);
-        setCurrentOutputImage({ file, url: imageUrl });
-        setCropRequestParams({ ...cropRequestParams, cropTargetRect: null });
-        setIsOpenRightSideMenu(true);
-        setCropTargetRect(undefined);
-      });
+      const croppedImage = await AIProcessRequest.crop(accessToken, currentInputImage.file, cropRequestParams);
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setCropProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+      const imageUrl = URL.createObjectURL(croppedImage);
+      const file = new File([croppedImage], currentInputImage.file.name, { type: croppedImage.type });
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: false,
+          operation: EditorMenu.crop,
+          croppedArea: cropRequestParams.cropTargetRect,
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.map((history) => history),
+      ]);
+      setCurrentOutputImage({ file, url: imageUrl });
+      setCropRequestParams({ ...cropRequestParams, cropTargetRect: null });
+      setIsOpenRightSideMenu(true);
+      setCropTargetRect(undefined);
     } catch (error) {
       console.error(error);
       alert("切り抜き処理に失敗しました。");
     }
-    setSubmitting(false);
+    setCropProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
+  };
+
+  const setProgress = (nextProgress: number) => {
+    setCropProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setCropProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   return (
@@ -80,8 +106,14 @@ const CropToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {submitting ? (
-            <LinearWithValueLabel />
+          {cropProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={cropProcess.progress}
+              maxProgress={90}
+              progressMilSec={100}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
               切り抜き実行

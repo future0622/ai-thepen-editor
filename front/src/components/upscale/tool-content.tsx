@@ -1,6 +1,7 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
+import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -9,55 +10,84 @@ import {
   currentInputImageState,
   currentOutputImageState,
   operationHistoriesState,
-  progressState,
   rightSideMenuState,
-  submittingState,
   upscaleParamsState,
+  upscaleProcessState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const UpscaleToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
-  const setProgress = useSetRecoilState(progressState);
-
   const upscaleParams = useRecoilValue(upscaleParamsState);
+
+  const [upscaleProcess, setPlacingProcess] = useRecoilState(upscaleProcessState);
+  const isCanceledRef = useRef(false);
 
   const handleOperateUpscale = async () => {
     if (!currentInputImage?.file) return;
-    setSubmitting(true);
-    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
+    setPlacingProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
+
     try {
-      await AIProcessRequest.upscale(accessToken, currentInputImage.file, upscaleParams).then((upscaleImage) => {
-        const imageUrl = URL.createObjectURL(upscaleImage);
-        const file = new File([upscaleImage], currentInputImage.file.name, { type: upscaleImage.type });
-        setOperationHistories((prev) => [
-          {
-            id: (prev.length + 1).toString(),
-            contentUrl: imageUrl,
-            file: file,
-            isSelecting: false,
-            operation: EditorMenu.upscale,
-            createdAt: new Date().toISOString(),
-            croppedArea: currentInputImage.croppedArea,
-          },
-          ...prev.map((history) => history),
-        ]);
-        setCurrentOutputImage({ file, url: imageUrl });
-        setIsOpenRightSideMenu(true);
-      });
+      const upscaleImage = await AIProcessRequest.upscale(accessToken, currentInputImage.file, upscaleParams);
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setPlacingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(upscaleImage);
+      const file = new File([upscaleImage], currentInputImage.file.name, { type: upscaleImage.type });
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: false,
+          operation: EditorMenu.upscale,
+          createdAt: new Date().toISOString(),
+          croppedArea: currentInputImage.croppedArea,
+        },
+        ...prev.map((history) => history),
+      ]);
+      setCurrentOutputImage({ file, url: imageUrl });
+      setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
       alert("拡大処理に失敗しました。");
     }
-    setSubmitting(false);
+    setPlacingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
+  };
+
+  const setProgress = (nextProgress: number) => {
+    setPlacingProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setPlacingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   return (
@@ -68,8 +98,14 @@ const UpscaleToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {submitting ? (
-            <LinearWithValueLabel />
+          {upscaleProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={upscaleProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={250}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
               拡大処理を実行

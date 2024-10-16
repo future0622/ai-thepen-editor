@@ -5,7 +5,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -14,28 +14,27 @@ import {
   currentInputImageState,
   currentOutputImageState,
   fixingParamsState,
+  fixingProcessState,
   operationHistoriesState,
-  progressState,
   rightSideMenuState,
-  submittingState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const FixingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const fixingRequestParams = useRecoilValue(fixingParamsState);
   const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
-  const setProgress = useSetRecoilState(progressState);
+  const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
+  const isCanceledRef = useRef(false);
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
@@ -43,23 +42,36 @@ const FixingToolContent = () => {
       alert("塗りつぶし対象が選択されていません。");
       return;
     }
-    setSubmitting(true);
-    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
+    setFixingProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
     try {
-      await AIProcessRequest.fixing(accessToken, currentInputImage.file, fixingRequestParams).then((fixedImages) => {
-        if (fixedImages.length === 0) {
-          alert("塗りつぶし処理に失敗しました。");
-          return;
-        }
-        setOutputImages(fixedImages);
-        setIsOpenConfirmOutputImageDialog(true);
-      });
+      const fixedImages = await AIProcessRequest.fixing(accessToken, currentInputImage.file, fixingRequestParams);
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setFixingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+      if (fixedImages.length === 0) {
+        throw Error;
+      }
+      setOutputImages(fixedImages);
+      setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
       alert("塗りつぶし処理に失敗しました。");
     }
+    setFixingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
     setConfirmedFillTargetLines([]);
-    setSubmitting(false);
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
@@ -83,6 +95,20 @@ const FixingToolContent = () => {
     setIsOpenConfirmOutputImageDialog(false);
   };
 
+  const setProgress = (nextProgress: number) => {
+    setFixingProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setFixingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -91,8 +117,14 @@ const FixingToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {submitting ? (
-            <LinearWithValueLabel />
+          {fixingProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={fixingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={1000}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
               ラフ修正を実行

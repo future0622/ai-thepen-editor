@@ -63,7 +63,7 @@ const DefaultHeader = () => {
           variant="h6"
           component="div"
         >
-          PEN Editor
+          PEN editor
         </Typography>
         <Button sx={{ width: 100 }} color="primary" onClick={handleLogout}>
           ログアウト

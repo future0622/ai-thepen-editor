@@ -5,7 +5,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -14,51 +14,64 @@ import {
   currentInputImageState,
   currentOutputImageState,
   generatingParamsState,
+  generatingProcessState,
   operationHistoriesState,
-  progressState,
   rightSideMenuState,
-  submittingState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas";
-import LinearWithValueLabel from "../common/liner-progress-bar";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const GeneratingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [submitting, setSubmitting] = useRecoilState(submittingState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const setProgress = useSetRecoilState(progressState);
+
+  const [generatingProcess, setGeneratingProcess] = useRecoilState(generatingProcessState);
+  const isCanceledRef = useRef(false);
 
   const handleOperateGenerating = async () => {
     if (!currentInputImage?.file) return;
-    setSubmitting(true);
-    setProgress({ completeMilSec: 1000, maxProgress: 90, currentProgress: 0 });
+    setGeneratingProcess((prev) => ({
+      ...prev,
+      progress: 0,
+      isSubmitting: true,
+    }));
     try {
-      await AIProcessRequest.generating(
+      const generatedImages = await AIProcessRequest.generating(
         accessToken,
         currentInputImage.file,
         generatingRequestParams,
         currentInputImage.croppedArea,
-      ).then((generatedImages) => {
-        if (generatedImages.length === 0) {
-          alert("生成処理に失敗しました。");
-          return;
-        }
-        setOutputImages(generatedImages);
-        setIsOpenConfirmOutputImageDialog(true);
-      });
+      );
+      if (isCanceledRef.current === true) {
+        console.log("canceled");
+        isCanceledRef.current = false;
+        setGeneratingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
+        return;
+      }
+      if (generatedImages.length === 0) {
+        throw new Error("生成画像が0件です");
+      }
+      setOutputImages(generatedImages);
+      setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
       alert("生成処理に失敗しました。");
     }
-    setSubmitting(false);
+    setGeneratingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
@@ -82,6 +95,20 @@ const GeneratingToolContent = () => {
     setIsOpenConfirmOutputImageDialog(false);
   };
 
+  const setProgress = (nextProgress: number) => {
+    setGeneratingProcess((prev) => ({
+      ...prev,
+      progress: nextProgress,
+    }));
+  };
+  const cancelProcess = () => {
+    isCanceledRef.current = true;
+    setGeneratingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -90,8 +117,14 @@ const GeneratingToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {submitting ? (
-            <LinearWithValueLabel />
+          {generatingProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={generatingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={1000}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
               ペン入れ実行
