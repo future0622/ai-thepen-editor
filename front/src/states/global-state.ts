@@ -34,6 +34,16 @@ export const submittingState = atom<boolean>({
   default: false,
 });
 
+export const cropProcessState = atom<OperationProcessVO<string>>({
+  key: RECOIL_ATOM_KEYS.CROP_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
+    results: [],
+    converted: "",
+  },
+});
+
 export const taggingProcessState = atom<OperationProcessVO<string>>({
   key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
   default: {
