@@ -1,4 +1,4 @@
-# PEN Editor App
+# PEN editor App
 
 ## Requirements
 
