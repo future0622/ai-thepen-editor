@@ -48,7 +48,6 @@ const CropToolContent = () => {
     try {
       const croppedImage = await AIProcessRequest.crop(accessToken, currentInputImage.file, cropRequestParams);
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setCropProcess((prev) => ({
           ...prev,
@@ -76,7 +75,9 @@ const CropToolContent = () => {
       setCropTargetRect(undefined);
     } catch (error) {
       console.error(error);
-      alert("切り抜き処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("切り抜き処理に失敗しました。");
+      }
     }
     setCropProcess((prev) => ({
       ...prev,

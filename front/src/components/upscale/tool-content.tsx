@@ -41,7 +41,6 @@ const UpscaleToolContent = () => {
     try {
       const upscaleImage = await AIProcessRequest.upscale(accessToken, currentInputImage.file, upscaleParams);
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setPlacingProcess((prev) => ({
           ...prev,
@@ -68,7 +67,9 @@ const UpscaleToolContent = () => {
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
-      alert("拡大処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("拡大処理に失敗しました。");
+      }
     }
     setPlacingProcess((prev) => ({
       ...prev,

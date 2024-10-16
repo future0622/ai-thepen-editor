@@ -43,7 +43,6 @@ const PlacingToolContent = () => {
         currentInputImage.croppedArea,
       );
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setPlacingProcess((prev) => ({
           ...prev,
@@ -69,7 +68,9 @@ const PlacingToolContent = () => {
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
-      alert("コマ配置に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("コマ配置に失敗しました。");
+      }
     }
     setPlacingProcess((prev) => ({
       ...prev,

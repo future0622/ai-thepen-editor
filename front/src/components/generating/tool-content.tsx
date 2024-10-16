@@ -51,7 +51,6 @@ const GeneratingToolContent = () => {
         currentInputImage.croppedArea,
       );
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setGeneratingProcess((prev) => ({
           ...prev,
@@ -66,7 +65,9 @@ const GeneratingToolContent = () => {
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
-      alert("生成処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("生成処理に失敗しました。");
+      }
     }
     setGeneratingProcess((prev) => ({
       ...prev,

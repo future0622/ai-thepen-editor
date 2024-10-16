@@ -50,7 +50,6 @@ const FixingToolContent = () => {
     try {
       const fixedImages = await AIProcessRequest.fixing(accessToken, currentInputImage.file, fixingRequestParams);
       if (isCanceledRef.current === true) {
-        console.log("canceled");
         isCanceledRef.current = false;
         setFixingProcess((prev) => ({
           ...prev,
@@ -65,7 +64,9 @@ const FixingToolContent = () => {
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
-      alert("塗りつぶし処理に失敗しました。");
+      if (isCanceledRef.current === false) {
+        alert("塗りつぶし処理に失敗しました。");
+      }
     }
     setFixingProcess((prev) => ({
       ...prev,
