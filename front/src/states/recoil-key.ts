@@ -4,7 +4,6 @@ const SELECTOR = "selector:";
 export const RECOIL_ATOM_KEYS = {
   ACCESS_TOKEN: `${ATOM}access-token`,
   CURRENT_USER: `${ATOM}current-user`,
-  SUBMITTING: `${ATOM}submitting`,
   CROP_PROCESS: `${ATOM}crop-process`,
   TAGGING_PROCESS: `${ATOM}tagging-process`,
   FIXING_PROCESS: `${ATOM}fixing-process`,
@@ -12,7 +11,6 @@ export const RECOIL_ATOM_KEYS = {
   UPSCALE_PROCESS: `${ATOM}upscale-process`,
   TRANSPARENT_PROCESS: `${ATOM}transparent-process`,
   PLACING_PROCESS: `${ATOM}placing-process`,
-  PROGRESS: `${ATOM}progress`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
   OPERATION_HISTORY: `${ATOM}operation-history`,

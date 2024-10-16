@@ -29,11 +29,6 @@ export const currentUserState = atom<User>({
   default: undefined,
 });
 
-export const submittingState = atom<boolean>({
-  key: RECOIL_ATOM_KEYS.SUBMITTING,
-  default: false,
-});
-
 export const cropProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.CROP_PROCESS,
   default: {
@@ -93,15 +88,6 @@ export const placingProcessState = atom<OperationProcessVO>({
     isSubmitting: false,
     progress: 0,
   },
-});
-
-export const progressState = atom<{
-  completeMilSec: number;
-  maxProgress: number;
-  currentProgress: number;
-}>({
-  key: RECOIL_ATOM_KEYS.PROGRESS,
-  default: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
 });
 
 export const rightSideMenuState = atom<boolean>({
