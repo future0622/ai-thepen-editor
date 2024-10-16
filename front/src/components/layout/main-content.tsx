@@ -92,8 +92,14 @@ const MainContent: React.FC<{
       ref={containerRef}
     >
       <Toolbar variant="dense" />
-      <Box width="100%">
-        <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)} aria-label="basic tabs example">
+      <Box sx={{ overflowX: "auto", width: "100%" }}>
+        <Tabs
+          variant="scrollable"
+          scrollButtons="auto"
+          value={tab}
+          onChange={(_, newValue) => onChangeTab(newValue)}
+          aria-label="basic tabs example"
+        >
           <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
           <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
           <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
