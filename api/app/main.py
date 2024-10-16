@@ -1,7 +1,7 @@
 import os
 import sys
 
-from app.routers.v1 import item_router, operate_router
+from app.routers.v1 import operate_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,7 +17,6 @@ app.add_middleware(
     allow_headers=["*"],  # 許可するHTTPヘッダー
 )
 
-app.include_router(item_router.router)
 app.include_router(operate_router.router)
 
 
