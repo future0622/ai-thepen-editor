@@ -16,6 +16,7 @@ import type {
   UpscaleRequestParams,
 } from "../types/requestParams";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
+import type { OperationProcessVO } from "../types/vos/operation-process-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({
@@ -31,6 +32,16 @@ export const currentUserState = atom<User>({
 export const submittingState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.SUBMITTING,
   default: false,
+});
+
+export const taggingProcessState = atom<OperationProcessVO<string>>({
+  key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
+    results: [],
+    converted: "",
+  },
 });
 
 export const progressState = atom<{
