@@ -7,6 +7,7 @@ export const RECOIL_ATOM_KEYS = {
   SUBMITTING: `${ATOM}submitting`,
   CROP_PROCESS: `${ATOM}crop-process`,
   TAGGING_PROCESS: `${ATOM}tagging-process`,
+  FIXING_PROCESS: `${ATOM}fixing-process`,
   PROGRESS: `${ATOM}progress`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,

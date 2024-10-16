@@ -54,6 +54,16 @@ export const taggingProcessState = atom<OperationProcessVO<string>>({
   },
 });
 
+export const fixingProcessState = atom<OperationProcessVO<string>>({
+  key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
+    results: [],
+    converted: "",
+  },
+});
+
 export const progressState = atom<{
   completeMilSec: number;
   maxProgress: number;
