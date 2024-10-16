@@ -34,33 +34,64 @@ export const submittingState = atom<boolean>({
   default: false,
 });
 
-export const cropProcessState = atom<OperationProcessVO<string>>({
+export const cropProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.CROP_PROCESS,
   default: {
     isSubmitting: false,
-    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
-    results: [],
-    converted: "",
+    progress: 0,
   },
 });
 
-export const taggingProcessState = atom<OperationProcessVO<string>>({
+export const tagsState = atom<string>({
+  key: RECOIL_ATOM_KEYS.TAGS,
+  default: "",
+});
+
+export const taggingProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
   default: {
     isSubmitting: false,
-    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
-    results: [],
-    converted: "",
+    progress: 0,
   },
 });
 
-export const fixingProcessState = atom<OperationProcessVO<string>>({
-  key: RECOIL_ATOM_KEYS.TAGGING_PROCESS,
+export const fixingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.FIXING_PROCESS,
   default: {
     isSubmitting: false,
-    progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
-    results: [],
-    converted: "",
+    progress: 0,
+  },
+});
+
+export const generatingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const upscaleProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.UPSCALE_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const transparentProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.TRANSPARENT_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const placingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.PLACING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
   },
 });
 

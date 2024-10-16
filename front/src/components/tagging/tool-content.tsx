@@ -5,7 +5,7 @@ import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -15,9 +15,10 @@ import {
   rightSideMenuState,
   taggingParamsState,
   taggingProcessState,
+  tagsState,
 } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
-import LinerProgressBar from "../common/liner-progress-bar-v2";
+import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS } from "../../types/const";
+import LinerProgressBar from "../common/liner-progress-bar";
 
 const TaggingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -25,18 +26,14 @@ const TaggingToolContent = () => {
   const currentImage = useRecoilValue(currentInputImageState);
   const taggingRequestParams = useRecoilValue(taggingParamsState);
   const [taggingProcess, setTaggingProcess] = useRecoilState(taggingProcessState);
-  const [tags, setTags] = useState<string>(taggingProcess.converted);
+  const [tags, setTags] = useRecoilState(tagsState);
   const isCanceledRef = useRef(false);
 
   const handleOperateTagging = async () => {
     if (!currentImage?.file) return;
     setTaggingProcess((prev) => ({
       ...prev,
-      progress: {
-        completeMilSec: 100,
-        maxProgress: 90,
-        currentProgress: 0,
-      },
+      progress: 0,
       isSubmitting: true,
     }));
     try {
@@ -78,10 +75,7 @@ const TaggingToolContent = () => {
   const setProgress = (nextProgress: number) => {
     setTaggingProcess((prev) => ({
       ...prev,
-      progress: {
-        ...prev.progress,
-        currentProgress: nextProgress,
-      },
+      progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
@@ -102,8 +96,10 @@ const TaggingToolContent = () => {
         {taggingProcess.isSubmitting ? (
           <Box mb={2}>
             <LinerProgressBar
+              currentProgress={taggingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={200}
               cancelProcess={cancelProcess}
-              progress={taggingProcess.progress}
               setProgress={setProgress}
             />
           </Box>

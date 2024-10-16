@@ -16,7 +16,7 @@ import {
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import InputImageCanvas from "../common/input-image-canvas";
-import LinerProgressBar from "../common/liner-progress-bar-v2";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const CropToolContent = () => {
@@ -42,7 +42,7 @@ const CropToolContent = () => {
     if (!currentInputImage?.file) return;
     setCropProcess((prev) => ({
       ...prev,
-      progress: { completeMilSec: 1000, maxProgress: 90, currentProgress: 0 },
+      progress: 0,
       isSubmitting: true,
     }));
     try {
@@ -74,27 +74,20 @@ const CropToolContent = () => {
       setCropRequestParams({ ...cropRequestParams, cropTargetRect: null });
       setIsOpenRightSideMenu(true);
       setCropTargetRect(undefined);
-      setCropProcess((prev) => ({
-        ...prev,
-        isSubmitting: false,
-      }));
     } catch (error) {
       console.error(error);
-      setCropProcess((prev) => ({
-        ...prev,
-        isSubmitting: false,
-      }));
       alert("切り抜き処理に失敗しました。");
     }
+    setCropProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
   };
 
   const setProgress = (nextProgress: number) => {
     setCropProcess((prev) => ({
       ...prev,
-      progress: {
-        ...prev.progress,
-        currentProgress: nextProgress,
-      },
+      progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
@@ -114,7 +107,13 @@ const CropToolContent = () => {
         <Grid item flex={1} />
         <Grid item>
           {cropProcess.isSubmitting ? (
-            <LinerProgressBar cancelProcess={cancelProcess} progress={cropProcess.progress} setProgress={setProgress} />
+            <LinerProgressBar
+              currentProgress={cropProcess.progress}
+              maxProgress={90}
+              progressMilSec={100}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
               切り抜き実行

@@ -8,6 +8,10 @@ export const RECOIL_ATOM_KEYS = {
   CROP_PROCESS: `${ATOM}crop-process`,
   TAGGING_PROCESS: `${ATOM}tagging-process`,
   FIXING_PROCESS: `${ATOM}fixing-process`,
+  GENERATING_PROCESS: `${ATOM}generating-process`,
+  UPSCALE_PROCESS: `${ATOM}upscale-process`,
+  TRANSPARENT_PROCESS: `${ATOM}transparent-process`,
+  PLACING_PROCESS: `${ATOM}placing-process`,
   PROGRESS: `${ATOM}progress`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
@@ -20,6 +24,7 @@ export const RECOIL_ATOM_KEYS = {
   TAGGING_PARAMS: `${ATOM}tagging-params`,
   FIXING_PARAMS: `${ATOM}fixing-params`,
   GENERATING_PARAMS: `${ATOM}generating-params`,
+  TAGS: `${ATOM}tags`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

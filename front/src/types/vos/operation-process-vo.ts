@@ -1,10 +1,4 @@
-export type OperationProcessVO<T> = {
+export type OperationProcessVO = {
   isSubmitting: boolean;
-  progress: {
-    completeMilSec: number;
-    maxProgress: number;
-    currentProgress: number;
-  };
-  results: string[];
-  converted: T;
+  progress: number;
 };

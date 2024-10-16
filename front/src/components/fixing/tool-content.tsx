@@ -18,9 +18,9 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas";
-import LinerProgressBar from "../common/liner-progress-bar-v2";
+import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const FixingToolContent = () => {
@@ -33,12 +33,8 @@ const FixingToolContent = () => {
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const fixingRequestParams = useRecoilValue(fixingParamsState);
   const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
-
   const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
-
   const isCanceledRef = useRef(false);
-  // const [submitting, setSubmitting] = useRecoilState(submittingState);
-  // const setProgress = useSetRecoilState(progressState);
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
@@ -48,11 +44,7 @@ const FixingToolContent = () => {
     }
     setFixingProcess((prev) => ({
       ...prev,
-      progress: {
-        completeMilSec: 1000,
-        maxProgress: 90,
-        currentProgress: 0,
-      },
+      progress: 0,
       isSubmitting: true,
     }));
     try {
@@ -69,20 +61,16 @@ const FixingToolContent = () => {
       if (fixedImages.length === 0) {
         throw Error;
       }
-      setFixingProcess((prev) => ({
-        ...prev,
-        isSubmitting: false,
-      }));
       setOutputImages(fixedImages);
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
-      setFixingProcess((prev) => ({
-        ...prev,
-        isSubmitting: false,
-      }));
       alert("塗りつぶし処理に失敗しました。");
     }
+    setFixingProcess((prev) => ({
+      ...prev,
+      isSubmitting: false,
+    }));
     setConfirmedFillTargetLines([]);
   };
 
@@ -110,10 +98,7 @@ const FixingToolContent = () => {
   const setProgress = (nextProgress: number) => {
     setFixingProcess((prev) => ({
       ...prev,
-      progress: {
-        ...prev.progress,
-        currentProgress: nextProgress,
-      },
+      progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
@@ -134,8 +119,10 @@ const FixingToolContent = () => {
         <Grid item>
           {fixingProcess.isSubmitting ? (
             <LinerProgressBar
+              currentProgress={fixingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={1000}
               cancelProcess={cancelProcess}
-              progress={fixingProcess.progress}
               setProgress={setProgress}
             />
           ) : (

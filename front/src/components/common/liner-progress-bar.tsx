@@ -1,37 +1,51 @@
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useEffect } from "react";
-import { useRecoilState } from "recoil";
-import { progressState } from "../../states/global-state";
 
-const LinearWithValueLabel: React.FC = () => {
-  const [progress, setProgress] = useRecoilState(progressState);
-
+const LinerProgressBar: React.FC<{
+  progressMilSec: number;
+  maxProgress: number;
+  currentProgress: number;
+  setProgress: (nextProgress: number) => void;
+  cancelProcess: () => void;
+}> = ({ currentProgress, maxProgress, progressMilSec, setProgress, cancelProcess }) => {
   useEffect(() => {
     const timer = setInterval(() => {
-      setProgress((prevProgress) =>
-        prevProgress.currentProgress >= progress.maxProgress
-          ? { ...prevProgress, currentProgress: progress.maxProgress }
-          : { ...prevProgress, currentProgress: prevProgress.currentProgress + 1 },
-      );
-    }, progress.completeMilSec);
+      if (currentProgress < maxProgress) {
+        setProgress(currentProgress + 1);
+      }
+    }, progressMilSec);
     return () => {
       clearInterval(timer);
     };
-  }, [progress, setProgress]);
+  }, [currentProgress, maxProgress, progressMilSec, setProgress]);
+
+  const handleClickCancel = () => {
+    cancelProcess();
+  };
 
   return (
     <Box display="flex" alignItems="center" mt={1}>
       <Box width="300px" mr={1}>
-        <LinearProgress variant="determinate" color="primary" value={progress.currentProgress} />
+        <LinearProgress variant="determinate" color="primary" value={currentProgress} />
       </Box>
-      <Box minWidth={35}>
-        <Typography variant="body2" color="textSecondary">{`${progress.currentProgress}%`}</Typography>
+      <Box minWidth={32}>
+        <Typography variant="body2" color="textSecondary">{`${currentProgress}%`}</Typography>
+      </Box>
+      <Box minWidth={32}>
+        <Tooltip title="実行中の処理をキャンセルします">
+          <IconButton aria-label="delete" size="small" onClick={handleClickCancel}>
+            <CloseOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
     </Box>
   );
 };
 
-export default LinearWithValueLabel;
+export default LinerProgressBar;
