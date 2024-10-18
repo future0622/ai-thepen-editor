@@ -1,6 +1,15 @@
 import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
-import { aws_ec2 as ec2, aws_ecr as ecr, aws_ssm as ssm } from "aws-cdk-lib";
+import {
+  aws_certificatemanager as acm,
+  aws_ec2 as ec2,
+  aws_ecr as ecr,
+  aws_ecs as ecs,
+  aws_ecs_patterns as ecsPatterns,
+  aws_elasticloadbalancingv2 as elbv2,
+  aws_route53 as route53,
+  aws_ssm as ssm,
+} from "aws-cdk-lib";
 import { PolicyStatement, type Role } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
@@ -34,6 +43,7 @@ class Vpc extends Construct {
 }
 
 type FargateProps = {
+  vpc: ec2.IVpc;
   vpcConnector: apprunner.IVpcConnector;
   repository: ecr.IRepository;
   env: Environment;
@@ -165,6 +175,77 @@ export class Application extends Construct {
         resources: [props.repository.repositoryArn],
       }),
     );
+
+    const cluster = new ecs.Cluster(this, "FargateCluster", {
+      vpc: props.vpc,
+    });
+
+    const taskDefinition = new ecs.FargateTaskDefinition(this, "TaskDef", {
+      memoryLimitMiB: 4096,
+      cpu: 1024,
+    });
+
+    const container = taskDefinition.addContainer("Container", {
+      image: ecs.ContainerImage.fromEcrRepository(props.repository),
+      secrets: {
+        AUTH0_DOMAIN: ecs.Secret.fromSsmParameter(auth0Domain),
+        AUTH0_CLIENT_ID: ecs.Secret.fromSsmParameter(auth0ClientId),
+        AUTH0_CLIENT_SECRET: ecs.Secret.fromSsmParameter(auth0ClientSecret),
+        REPLICATE_API_TOKEN: ecs.Secret.fromSsmParameter(replicateApiToken),
+        COMFYUI_SERVER_ADDRESS: ecs.Secret.fromSsmParameter(comfyuiServerAddress),
+        AWS_ACCESS_KEY_ID: ecs.Secret.fromSsmParameter(awsAccessKeyId),
+        AWS_SECRET_ACCESS_KEY: ecs.Secret.fromSsmParameter(awsSecretAccessKey),
+        AWS_REGION_NAME: ecs.Secret.fromSsmParameter(awsRegionName),
+        AWS_S3_BUCKET_NAME: ecs.Secret.fromSsmParameter(awsS3BucketName),
+      },
+      logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
+    });
+
+    container.addPortMappings({
+      containerPort: 8000,
+    });
+
+    const certificate = acm.Certificate.fromCertificateArn(
+      this,
+      "Certificate",
+      props.env === "dev"
+        ? "arn:aws:acm:ap-northeast-1:557690624776:certificate/6b6d1ac3-6a35-45e7-a25e-4a53d08eda62"
+        : "TBD",
+    );
+
+    const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
+      hostedZoneId: props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "TBD",
+      zoneName: "pen-editor.com",
+    });
+
+    const loadBalancedEcsService = new ecsPatterns.ApplicationLoadBalancedFargateService(this, "FargateService", {
+      cluster,
+      taskDefinition: taskDefinition,
+      desiredCount: Number(1),
+      idleTimeout: cdk.Duration.minutes(10),
+      protocol: elbv2.ApplicationProtocol.HTTPS,
+      publicLoadBalancer: true,
+      certificate: certificate,
+      domainName: props.env === "dev" ? "api.dev.pen-editor.com" : "api.pen-editor.com",
+      domainZone: hostedZone,
+    });
+
+    const scalableTarget = loadBalancedEcsService.service.autoScaleTaskCount({
+      minCapacity: 1,
+      maxCapacity: 8,
+    });
+
+    scalableTarget.scaleOnCpuUtilization("CpuScaling", {
+      targetUtilizationPercent: 60,
+    });
+
+    scalableTarget.scaleOnMemoryUtilization("MemoryScaling", {
+      targetUtilizationPercent: 60,
+    });
+
+    loadBalancedEcsService.targetGroup.configureHealthCheck({
+      path: "/healthz",
+    });
   }
 }
 
@@ -188,6 +269,7 @@ export class BackendStack extends cdk.Stack {
 
     new Application(this, "Application", {
       repository,
+      vpc: vpc.vpc,
       vpcConnector,
       env: props.env,
     });
