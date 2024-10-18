@@ -61,6 +61,12 @@ const InputImageCanvas: React.FC<{
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
 
+  useEffect(() => {
+    if (editorMenu === EditorMenu.fill) {
+      setFixingParams((prev) => ({ ...prev, fixPoints: [] }));
+    }
+  }, [editorMenu, setFixingParams]);
+
   const updateStageSize = () => {
     if (containerRef.current) {
       const targetImageCanvasWidth = mainContentWidthValue / 2.2;

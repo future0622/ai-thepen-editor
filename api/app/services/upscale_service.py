@@ -21,12 +21,12 @@ class UpscaleService:
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
 
-        self._logger.info(f"start upscaling with input: {input_filepath}")
+        self._logger.info(f"######## Start Upscaling ########")
         start = time.time()
         output_filepath = penclient.upscaling(
             image_filepath=input_filepath, output_filepath=output_filepath, scale=scale
         )
 
         elapsed_time = get_elapsed_time(start)
-        self._logger.info(f"finished upscaling, it took about {elapsed_time}")
+        self._logger.info(f"######## Finished Upscaling, it took about {elapsed_time} ########")
         return output_filepath

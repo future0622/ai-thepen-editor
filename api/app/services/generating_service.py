@@ -34,8 +34,27 @@ class GeneratingService:
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
 
-        self._logger.info(f"start generating with input: {input_filepath}")
+        self._logger.info(f"######## Start Generating ########")
         start = time.time()
+        self._logger.info(
+            f"""
+            input_filepath: {input_filepath},
+            num: {num}, 
+            control_net_model: {control_net_model}, 
+            control_net_strength: {control_net_strength}, 
+            lora_model: {lora_model}, 
+            lora_strength: {lora_strength}, 
+            prompt_tags: {prompt_tags}, 
+            negative_prompt_tags: {negative_prompt_tags}, 
+            place_in_panel: {place_in_panel}, 
+            boldness: {boldness}, 
+            cropped_int_area: {
+                cropped_int_area[0] + "..." + cropped_int_area[len(cropped_int_area) - 1]
+                if cropped_int_area is not None else "None"
+                } 
+            """
+        )
+
         output_filepaths = penclient.generating(
             image_filepath=input_filepath,
             output_folder=tmp_folder_path,
@@ -52,5 +71,5 @@ class GeneratingService:
         )
 
         elapsed_time = get_elapsed_time(start)
-        self._logger.info(f"finished generating, it took about {elapsed_time}")
+        self._logger.info(f"######## Finished Generating, it took about {elapsed_time} ########")
         return output_filepaths
