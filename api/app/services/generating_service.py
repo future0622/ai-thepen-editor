@@ -48,10 +48,7 @@ class GeneratingService:
             negative_prompt_tags: {negative_prompt_tags}, 
             place_in_panel: {place_in_panel}, 
             boldness: {boldness}, 
-            cropped_int_area: {
-                cropped_int_area[0] + "..." + cropped_int_area[len(cropped_int_area) - 1]
-                if cropped_int_area is not None else "None"
-                } 
+            cropped_int_area: {cropped_int_area} 
             """
         )
 

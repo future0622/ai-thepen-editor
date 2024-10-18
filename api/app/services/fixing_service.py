@@ -41,7 +41,7 @@ class FixingService:
             control_net_strength: {control_net_strength}, 
             prompt_tags: {prompt_tags}, 
             negative_prompt_tags: {negative_prompt_tags}, 
-            fixed_points: {fixed_points[0]} ... {fixed_points[len(fixed_points) - 1] if fixed_points is not None else "None"}
+            fixed_points: {fixed_points[:2]} ... {fixed_points[-2:]}
             """
         )
         output_filepaths = penclient.fixing(
