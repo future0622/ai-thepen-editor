@@ -24,11 +24,20 @@ class CropService:
         output_filepath_image_with_bounds = os.path.join(tmp_folder_path, f"{name}_image_with_bounds{ext}")
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        self._logger.info(f"start cropping with input: {input_filepath}")
+        self._logger.info(f"######## Start Cropping ########")
+        self._logger.info(
+            f"""
+            input_filepath: {input_filepath},
+            cropped_int_area: {
+                crop_area
+                if crop_area is not None else "None"
+                } 
+            """
+        )
         start = time.time()
         penclient.cropping(input_filepath, crop_area, output_filepath, output_filepath_image_with_bounds)
 
         elapsed_time = get_elapsed_time(start)
-        self._logger.info(f"finished cropping, it took about {elapsed_time}")
+        self._logger.info(f"######## Finished cropping, it took about {elapsed_time} ########")
 
         return output_filepath

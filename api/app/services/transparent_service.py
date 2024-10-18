@@ -21,10 +21,10 @@ class TransparentService:
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
 
-        self._logger.info(f"start transparent with input: {input_filepath}")
+        self._logger.info(f"######## Start Transparent ########")
         start = time.time()
         penclient.transparentizing(input_filepath, output_filepath)
 
         elapsed_time = get_elapsed_time(start)
-        self._logger.info(f"finished transparent, it took about {elapsed_time}")
+        self._logger.info(f"######## Finished Transparent, it took about {elapsed_time} ########")
         return output_filepath

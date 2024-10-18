@@ -30,8 +30,20 @@ class FixingService:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
-        self._logger.info(f"start fixing with input: {input_filepath}")
+        self._logger.info(f"######## Start Fixing ########")
         start = time.time()
+        self._logger.info(
+            f"""
+            input_filepath: {input_filepath},
+            line_width: {line_width},
+            num: {num}, 
+            control_net_model: {control_net_model}, 
+            control_net_strength: {control_net_strength}, 
+            prompt_tags: {prompt_tags}, 
+            negative_prompt_tags: {negative_prompt_tags}, 
+            fixed_points: {fixed_points[0]} ... {fixed_points[len(fixed_points) - 1] if fixed_points is not None else "None"}
+            """
+        )
         output_filepaths = penclient.fixing(
             input_filepath,
             fixed_points,
@@ -45,5 +57,5 @@ class FixingService:
         )
 
         elapsed_time = get_elapsed_time(start)
-        self._logger.info(f"finished fixing, it took about {elapsed_time}")
+        self._logger.info(f"######## Finished Fixing, it took about {elapsed_time} ########")
         return output_filepaths

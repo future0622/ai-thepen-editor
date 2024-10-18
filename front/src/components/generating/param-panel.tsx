@@ -64,8 +64,9 @@ const GeneratingParamPanel = () => {
     }
   };
 
-  const handleTogglePlaceInPanel = () => {
-    setGeneratingParams((prev) => ({ ...prev, placeInPanel: !prev.placeInPanel }));
+  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // checkbox
+    setGeneratingParams((prev) => ({ ...prev, placeInPanel: event.target.checked }));
   };
 
   return (
@@ -206,7 +207,9 @@ const GeneratingParamPanel = () => {
         <Grid item xs={12}>
           <FormControlLabel
             disabled={currentInputImage?.croppedArea === null}
-            control={<Checkbox onChange={handleTogglePlaceInPanel} value={generatingParams.placeInPanel} />}
+            control={
+              <Checkbox onChange={(event) => handleTogglePlaceInPanel(event)} value={generatingParams.placeInPanel} />
+            }
             label={"切り抜きコマに対応する"}
           />
         </Grid>
