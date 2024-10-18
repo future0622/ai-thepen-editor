@@ -1,132 +1,127 @@
 {
-    "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:557690624776:task-definition/BackendStackApplicationTaskDefA87C150F:8",
-    "containerDefinitions": [
+  "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:557690624776:task-definition/BackendStackApplicationTaskDefA87C150F:8",
+  "containerDefinitions": [
+    {
+      "name": "Container",
+      "image": "557690624776.dkr.ecr.ap-northeast-1.amazonaws.com/pen-editor-api:latest",
+      "cpu": 0,
+      "links": [],
+      "portMappings": [
         {
-            "name": "Container",
-            "image": "557690624776.dkr.ecr.ap-northeast-1.amazonaws.com/pen-editor-api:latest",
-            "cpu": 0,
-            "links": [],
-            "portMappings": [
-                {
-                    "containerPort": 8000,
-                    "hostPort": 8000,
-                    "protocol": "tcp"
-                }
-            ],
-            "essential": true,
-            "entryPoint": [],
-            "command": [],
-            "environment": [],
-            "environmentFiles": [],
-            "mountPoints": [],
-            "volumesFrom": [],
-            "secrets": [
-                {
-                    "name": "AUTH0_DOMAIN",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_DOMAIN"
-                },
-                {
-                    "name": "AUTH0_CLIENT_ID",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_ID"
-                },
-                {
-                    "name": "AUTH0_CLIENT_SECRET",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_SECRET"
-                },
-                {
-                    "name": "REPLICATE_API_TOKEN",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/REPLICATE_API_TOKEN"
-                },
-                {
-                    "name": "COMFYUI_SERVER_ADDRESS",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/COMFYUI_SERVER_ADDRESS"
-                },
-                {
-                    "name": "AWS_ACCESS_KEY_ID",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/ACCESS_KEY_ID"
-                },
-                {
-                    "name": "AWS_SECRET_ACCESS_KEY",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/SECRET_ACCESS_KEY"
-                },
-                {
-                    "name": "AWS_REGION_NAME",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/REGION_NAME"
-                },
-                {
-                    "name": "AWS_S3_BUCKET_NAME",
-                    "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/S3_BUCKET_NAME"
-                }
-            ],
-            "dnsServers": [],
-            "dnsSearchDomains": [],
-            "extraHosts": [],
-            "dockerSecurityOptions": [],
-            "dockerLabels": {},
-            "ulimits": [],
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-group": "BackendStack-ApplicationTaskDefContainerLogGroupC6038222-pfs4dHn7Kq40",
-                    "awslogs-region": "ap-northeast-1",
-                    "awslogs-stream-prefix": "FargateApp"
-                },
-                "secretOptions": []
-            },
-            "systemControls": [],
-            "credentialSpecs": []
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
         }
-    ],
-    "family": "BackendStackApplicationTaskDefA87C150F",
-    "taskRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefTaskRoleC1695C6D-sKjr1v47k0A1",
-    "executionRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefExecutionRole95B6B7C-NOwFhSDH4jio",
-    "networkMode": "awsvpc",
-    "revision": 8,
-    "volumes": [],
-    "status": "ACTIVE",
-    "requiresAttributes": [
+      ],
+      "essential": true,
+      "entryPoint": [],
+      "command": [],
+      "environment": [],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "secrets": [
         {
-            "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+          "name": "AUTH0_DOMAIN",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_DOMAIN"
         },
         {
-            "name": "ecs.capability.execution-role-awslogs"
+          "name": "AUTH0_CLIENT_ID",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_ID"
         },
         {
-            "name": "com.amazonaws.ecs.capability.ecr-auth"
+          "name": "AUTH0_CLIENT_SECRET",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/AUTH0_CLIENT_SECRET"
         },
         {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+          "name": "REPLICATE_API_TOKEN",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/REPLICATE_API_TOKEN"
         },
         {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+          "name": "COMFYUI_SERVER_ADDRESS",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/COMFYUI_SERVER_ADDRESS"
         },
         {
-            "name": "com.amazonaws.ecs.capability.task-iam-role"
+          "name": "AWS_ACCESS_KEY_ID",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/ACCESS_KEY_ID"
         },
         {
-            "name": "ecs.capability.execution-role-ecr-pull"
+          "name": "AWS_SECRET_ACCESS_KEY",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/SECRET_ACCESS_KEY"
         },
         {
-            "name": "ecs.capability.secrets.ssm.environment-variables"
+          "name": "AWS_REGION_NAME",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/REGION_NAME"
         },
         {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
-        },
-        {
-            "name": "ecs.capability.task-eni"
+          "name": "AWS_S3_BUCKET_NAME",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/S3_BUCKET_NAME"
         }
-    ],
-    "placementConstraints": [],
-    "compatibilities": [
-        "EC2",
-        "FARGATE"
-    ],
-    "requiresCompatibilities": [
-        "FARGATE"
-    ],
-    "cpu": "1024",
-    "memory": "4096",
-    "registeredAt": "2024-10-18T07:07:39.887Z",
-    "registeredBy": "arn:aws:sts::557690624776:assumed-role/cdk-hnb659fds-cfn-exec-role-557690624776-ap-northeast-1/AWSCloudFormation",
-    "tags": []
+      ],
+      "dnsServers": [],
+      "dnsSearchDomains": [],
+      "extraHosts": [],
+      "dockerSecurityOptions": [],
+      "dockerLabels": {},
+      "ulimits": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "BackendStack-ApplicationTaskDefContainerLogGroupC6038222-pfs4dHn7Kq40",
+          "awslogs-region": "ap-northeast-1",
+          "awslogs-stream-prefix": "FargateApp"
+        },
+        "secretOptions": []
+      },
+      "systemControls": [],
+      "credentialSpecs": []
+    }
+  ],
+  "family": "BackendStackApplicationTaskDefA87C150F",
+  "taskRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefTaskRoleC1695C6D-sKjr1v47k0A1",
+  "executionRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefExecutionRole95B6B7C-NOwFhSDH4jio",
+  "networkMode": "awsvpc",
+  "revision": 8,
+  "volumes": [],
+  "status": "ACTIVE",
+  "requiresAttributes": [
+    {
+      "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+    },
+    {
+      "name": "ecs.capability.execution-role-awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.ecr-auth"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.task-iam-role"
+    },
+    {
+      "name": "ecs.capability.execution-role-ecr-pull"
+    },
+    {
+      "name": "ecs.capability.secrets.ssm.environment-variables"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+    },
+    {
+      "name": "ecs.capability.task-eni"
+    }
+  ],
+  "placementConstraints": [],
+  "compatibilities": ["EC2", "FARGATE"],
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "4096",
+  "registeredAt": "2024-10-18T07:07:39.887Z",
+  "registeredBy": "arn:aws:sts::557690624776:assumed-role/cdk-hnb659fds-cfn-exec-role-557690624776-ap-northeast-1/AWSCloudFormation",
+  "tags": []
 }
