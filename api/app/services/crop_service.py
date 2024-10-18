@@ -28,10 +28,7 @@ class CropService:
         self._logger.info(
             f"""
             input_filepath: {input_filepath},
-            cropped_int_area: {
-                crop_area
-                if crop_area is not None else "None"
-                } 
+            cropped_int_area: {crop_area} 
             """
         )
         start = time.time()
