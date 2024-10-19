@@ -10,7 +10,6 @@ import {
   aws_route53 as route53,
   aws_ssm as ssm,
 } from "aws-cdk-lib";
-import { PolicyStatement, type Role } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
 
@@ -129,52 +128,6 @@ export class Application extends Construct {
       parameterName: "S3_BUCKET_NAME",
       stringValue: awsS3BucketNameValue,
     });
-
-    // Currently we need simple architecture, so we use single AppRunner service.
-    // In the future, we can split the service into multiple services.
-    // For example, split the service into API service and scraping service.
-    const svc = new apprunner.Service(this, "ApiService", {
-      autoDeploymentsEnabled: true,
-      cpu: apprunner.Cpu.ONE_VCPU,
-      memory: apprunner.Memory.FOUR_GB,
-      healthCheck: apprunner.HealthCheck.http({
-        path: "/healthz",
-      }),
-      source: apprunner.Source.fromEcr({
-        repository: props.repository,
-        imageConfiguration: {
-          port: 8000,
-          environmentSecrets: {
-            AUTH0_DOMAIN: apprunner.Secret.fromSsmParameter(auth0Domain),
-            AUTH0_CLIENT_ID: apprunner.Secret.fromSsmParameter(auth0ClientId),
-            AUTH0_CLIENT_SECRET: apprunner.Secret.fromSsmParameter(auth0ClientSecret),
-            REPLICATE_API_TOKEN: apprunner.Secret.fromSsmParameter(replicateApiToken),
-            COMFYUI_SERVER_ADDRESS: apprunner.Secret.fromSsmParameter(comfyuiServerAddress),
-            AWS_ACCESS_KEY_ID: apprunner.Secret.fromSsmParameter(awsAccessKeyId),
-            AWS_SECRET_ACCESS_KEY: apprunner.Secret.fromSsmParameter(awsSecretAccessKey),
-            AWS_REGION_NAME: apprunner.Secret.fromSsmParameter(awsRegionName),
-            AWS_S3_BUCKET_NAME: apprunner.Secret.fromSsmParameter(awsS3BucketName),
-          },
-        },
-      }),
-      vpcConnector: props.vpcConnector,
-    });
-
-    // TODO: Remove this after the following issue is resolved.
-    // https://github.com/aws/aws-cdk/issues/26640
-    // As a workaround, we add the following permissions to the service role for now.
-    (svc.node.findChild("AccessRole") as Role).addToPrincipalPolicy(
-      new PolicyStatement({
-        actions: [
-          "ecr:BatchCheckLayerAvailability",
-          "ecr:BatchGetImage",
-          "ecr:DescribeImages",
-          "ecr:GetAuthorizationToken",
-          "ecr:GetDownloadUrlForLayer",
-        ],
-        resources: [props.repository.repositoryArn],
-      }),
-    );
 
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
