@@ -34,6 +34,7 @@ export type GeneratingRequestParams = {
   controlNetStrength: number; // 0-1
   loraModel: LoRaModelOptions;
   loraStrength: number; // 0-1
+  seedValue: number; // default: 1000000000
   num: number;
   prompt: string;
   negativePrompt: string;

@@ -46,7 +46,7 @@ const GeneratingParamPanel = () => {
     setGeneratingParams((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>, key: OftenUsePromptSetKeyType) => {
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const target = event.target;
     const value = target.value;
     if (generatingParams.oftenUsePrompts.includes(value)) {
@@ -55,11 +55,9 @@ const GeneratingParamPanel = () => {
         oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
       }));
     } else {
-      const promptsInKey = OFTEN_USE_PROMPT_SET[key];
-      const newSelectedPrompts = generatingParams.oftenUsePrompts.filter((prompt) => !promptsInKey.includes(prompt));
       setGeneratingParams((prev) => ({
         ...prev,
-        oftenUsePrompts: [...newSelectedPrompts, value],
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
       }));
     }
   };
@@ -137,6 +135,17 @@ const GeneratingParamPanel = () => {
           <TextField
             fullWidth
             onChange={handleInputChange}
+            name="seedValue"
+            label="シード値"
+            type="number"
+            value={generatingParams.seedValue}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
             name="num"
             label="生成枚数"
             type="number"
@@ -191,7 +200,7 @@ const GeneratingParamPanel = () => {
                         control={
                           <Checkbox
                             checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                            onChange={(e) => handlePromptSetChange(e, typedKey)}
+                            onChange={(e) => handlePromptSetChange(e)}
                             value={prompt}
                           />
                         }
@@ -220,13 +229,13 @@ const GeneratingParamPanel = () => {
               name={"boldness"}
               onChange={handleInputChange}
               step={1}
-              min={-5}
-              max={5}
+              min={-10}
+              max={10}
               defaultValue={0}
               marks={[
-                { value: -5, label: "-5" },
+                { value: -10, label: "-10" },
                 { value: 0, label: "0" },
-                { value: 5, label: "5" },
+                { value: 10, label: "10" },
               ]}
             />
           </Box>

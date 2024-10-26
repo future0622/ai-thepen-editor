@@ -84,7 +84,7 @@ export const AIProcessRequest = {
   ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
     const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
@@ -92,6 +92,7 @@ export const AIProcessRequest = {
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_model", requestParams.loraModel);
     formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("seed_value", requestParams.seedValue.toString());
     formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
