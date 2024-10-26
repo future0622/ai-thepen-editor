@@ -15,7 +15,8 @@ from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
+from fastapi import (APIRouter, BackgroundTasks, File, Form, Security,
+                     UploadFile)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
@@ -189,6 +190,7 @@ async def operate_generating(
     control_net_strength: float = Form(...),
     lora_model: str = Form(...),
     lora_strength: float = Form(...),
+    seed_value: int = Form(...),
     num: int = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
@@ -214,6 +216,7 @@ async def operate_generating(
             control_net_strength,
             lora_model,
             lora_strength,
+            seed_value,
             prompt_tags,
             negative_prompt_tags,
             place_in_panel,

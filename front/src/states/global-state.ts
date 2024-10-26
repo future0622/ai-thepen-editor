@@ -160,11 +160,12 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     controlNetStrength: 0.5,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
+    seedValue: 1000000000,
     num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
-    placeInPanel: false,
+    placeInPanel: true,
     boldness: 0,
   },
 });
