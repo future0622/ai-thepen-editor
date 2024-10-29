@@ -15,6 +15,7 @@ import {
 } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import CropToolContent from "../crop/tool-content";
+import FaceInpaintToolContent from "../face-inpaint/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import PlacingToolContent from "../placing/tool-content";
@@ -104,6 +105,7 @@ const MainContent: React.FC<{
           <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
           <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
           <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+          <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
           <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
           <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
           <Tab
@@ -127,6 +129,10 @@ const MainContent: React.FC<{
         ) : EditorMenu.generate === tab ? (
           <Box p={2}>
             <GeneratingToolContent />
+          </Box>
+        ) : EditorMenu.faceInpaint === tab ? (
+          <Box p={2}>
+            <FaceInpaintToolContent />
           </Box>
         ) : EditorMenu.upscale === tab ? (
           <Box p={2}>

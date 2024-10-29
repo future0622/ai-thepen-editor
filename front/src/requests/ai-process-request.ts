@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import type {
   CropRequestParams,
+  FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
   TaggingRequestParams,
@@ -101,6 +102,38 @@ export const AIProcessRequest = {
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
+  },
+  async faceInpaint(accessToken: string, imageFile: File, requestParams: FaceInpaintRequestParams): Promise<Blob[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const oftenUsePrompts =
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
+    const prompts = oftenUsePrompts + requestParams.prompt;
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("num", requestParams.num.toString());
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
+    formData.append("lora_model", requestParams.loraModel);
+    formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("seed_value", requestParams.seedValue.toString());
+    formData.append("line_width", requestParams.lineWidth.toString());
+    formData.append("prompt", prompts);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("boldness", requestParams.boldness.toString());
+    formData.append("fix_points_json", JSON.stringify(requestParams.fixPoints));
+    const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {
+      throw new Error("Failed to face-inpaint");
     });
     const zipBlob = response.data;
     const zip = new JSZip();

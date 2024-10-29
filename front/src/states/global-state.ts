@@ -3,6 +3,7 @@ import { atom } from "recoil";
 import {
   DEFAULT_NEGATIVE_PROMPT,
   DEFAULT_PEN_THICKNESS,
+  DEFAULT_SEED_VALUE,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -10,6 +11,7 @@ import {
 } from "../types/const";
 import type {
   CropRequestParams,
+  FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
   TaggingRequestParams,
@@ -60,6 +62,14 @@ export const fixingProcessState = atom<OperationProcessVO>({
 
 export const generatingProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const faceInpaintProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.FACE_INPAINT_PROCESS,
   default: {
     isSubmitting: false,
     progress: 0,
@@ -153,6 +163,24 @@ export const fixingParamsState = atom<FixingRequestParams>({
   },
 });
 
+export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
+  key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
+  default: {
+    num: 1,
+    controlNetModel: FixingControlNetModelOptions.anytest,
+    controlNetStrength: 0.5,
+    loraModel: LoRaModelOptions.newmadoka,
+    loraStrength: 1,
+    seedValue: DEFAULT_SEED_VALUE,
+    lineWidth: DEFAULT_PEN_THICKNESS,
+    prompt: "",
+    fixPoints: [],
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    oftenUsePrompts: [],
+    boldness: 0,
+  },
+});
+
 export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
@@ -160,7 +188,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     controlNetStrength: 0.5,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
-    seedValue: 1000000000,
+    seedValue: DEFAULT_SEED_VALUE,
     num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
