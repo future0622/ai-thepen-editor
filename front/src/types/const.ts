@@ -16,6 +16,7 @@ export enum EditorMenu {
   tag = "tag",
   fill = "fill",
   generate = "generate",
+  faceInpaint = "faceInpaint",
   upscale = "upscale",
   transparent = "transparent",
   placing = "placing",
@@ -27,6 +28,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.fill, "ラフ修正"],
   [EditorMenu.generate, "ペン入れ"],
+  [EditorMenu.faceInpaint, "顔修正"],
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "コマ配置"],
@@ -62,6 +64,14 @@ export enum GeneratingControlNetModelOptions {
 export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
   [GeneratingControlNetModelOptions.anytest]: "Anytest",
   [GeneratingControlNetModelOptions.canny]: "Canny",
+};
+
+export enum FaceInpaintControlNetModelOptions {
+  anytest = "anytest",
+}
+
+export const faceInpaintControlNetModelOptionsLabel: Record<FaceInpaintControlNetModelOptions, string> = {
+  [FaceInpaintControlNetModelOptions.anytest]: "Anytest",
 };
 
 export enum LoRaModelOptions {
@@ -129,3 +139,4 @@ export const DEFAULT_NEGATIVE_PROMPT = [
 ];
 
 export const DEFAULT_MAX_PROGRESS = 90;
+export const DEFAULT_SEED_VALUE = 1000000000;

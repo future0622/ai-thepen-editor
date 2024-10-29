@@ -8,6 +8,7 @@ export const RECOIL_ATOM_KEYS = {
   TAGGING_PROCESS: `${ATOM}tagging-process`,
   FIXING_PROCESS: `${ATOM}fixing-process`,
   GENERATING_PROCESS: `${ATOM}generating-process`,
+  FACE_INPAINT_PROCESS: `${ATOM}face-inpaint-process`,
   UPSCALE_PROCESS: `${ATOM}upscale-process`,
   TRANSPARENT_PROCESS: `${ATOM}transparent-process`,
   PLACING_PROCESS: `${ATOM}placing-process`,

@@ -40,5 +40,20 @@ export type GeneratingRequestParams = {
   negativePrompt: string;
   oftenUsePrompts: string[];
   placeInPanel: boolean;
-  boldness: number; // -5~5
+  boldness: number; // -10~10
+};
+
+export type FaceInpaintRequestParams = {
+  num: number;
+  controlNetModel: FixingControlNetModelOptions;
+  controlNetStrength: number; // 0-1
+  loraModel: LoRaModelOptions;
+  loraStrength: number; // 0-1
+  seedValue: number; // default: 1000000000
+  lineWidth: number; // 10-80
+  prompt: string;
+  negativePrompt: string;
+  oftenUsePrompts: string[];
+  boldness: number; // -10~10
+  fixPoints: number[];
 };

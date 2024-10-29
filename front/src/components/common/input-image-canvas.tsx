@@ -7,6 +7,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import useImage from "use-image";
 import {
   cropParamsState,
+  faceInpaintParamsState,
   fixingParamsState,
   leftSideMenuState,
   mainContentWidthState,
@@ -36,6 +37,8 @@ const InputImageCanvas: React.FC<{
   >;
   confirmedFillTargetLines?: number[][];
   setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
+  confirmedFaceInpaintTargetLines?: number[][];
+  setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
 }> = ({
   url,
   editorMenu,
@@ -43,27 +46,36 @@ const InputImageCanvas: React.FC<{
   setCropTargetRect,
   confirmedFillTargetLines,
   setConfirmedFillTargetLines,
+  confirmedFaceInpaintTargetLines,
+  setConfirmedFaceInpaintTargetLines,
 }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const RED_RGBA = [255, 0, 0, 1];
+  const GREEN_RGBA = [0, 255, 0, 1];
+
   const stageRef = useRef(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const mainContentWidthValue = useRecoilValue(mainContentWidthState);
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
+  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
+  const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
+  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[][]>([]); // [x,y][]
+
   const setCropParams = useSetRecoilState(cropParamsState);
-  const lineWidth = fixingParams.lineWidth;
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [image] = useImage(url);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
 
   useEffect(() => {
     if (editorMenu === EditorMenu.fill) {
       setFixingParams((prev) => ({ ...prev, fixPoints: [] }));
+    }
+    if (editorMenu === EditorMenu.faceInpaint) {
+      setFaceInpaintParams((prev) => ({ ...prev, fixPoints: [] }));
     }
   }, [editorMenu, setFixingParams]);
 
@@ -136,6 +148,11 @@ const InputImageCanvas: React.FC<{
       if (!pos) return;
       setIsDrawing(true);
       setCurrentFillTargetLines([...currentFillTargetLines, [pos.x, pos.y]]);
+    } else if (editorMenu === EditorMenu.faceInpaint) {
+      const pos = stage.getPointerPosition();
+      if (!pos) return;
+      setIsDrawing(true);
+      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, [pos.x, pos.y]]);
     }
   };
 
@@ -159,6 +176,10 @@ const InputImageCanvas: React.FC<{
       const pos = stage.getPointerPosition();
       if (!pos) return;
       setCurrentFillTargetLines([...currentFillTargetLines, [pos.x, pos.y]]);
+    } else if (editorMenu === EditorMenu.faceInpaint) {
+      const pos = stage.getPointerPosition();
+      if (!pos) return;
+      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, [pos.x, pos.y]]);
     }
   };
 
@@ -208,6 +229,26 @@ const InputImageCanvas: React.FC<{
       }
       const targetCoordinate = imageScaleFillTargetPoints.flat();
       setFixingParams((prev) => ({ ...prev, fixPoints: targetCoordinate }));
+    } else if (editorMenu === EditorMenu.faceInpaint) {
+      if (!setConfirmedFaceInpaintTargetLines) return;
+      if (confirmedFaceInpaintTargetLines === undefined) return;
+      const points = currentFaceInpaintTargetLines.flat();
+      const newFaceInpaintTargetLines = [...confirmedFaceInpaintTargetLines, points];
+      setConfirmedFaceInpaintTargetLines(newFaceInpaintTargetLines);
+      setCurrentFaceInpaintTargetLines([]);
+      // キャンバスの座標を画像の座標に変換
+      const imageScaleFaceInpaintTargetPoints = [];
+      for (const line of newFaceInpaintTargetLines) {
+        const points = line.map((point, index) => {
+          if (index % 2 === 0) {
+            return (point - position.x) / imageScale.x;
+          }
+          return (point - position.y) / imageScale.y;
+        });
+        imageScaleFaceInpaintTargetPoints.push(points);
+      }
+      const targetCoordinate = imageScaleFaceInpaintTargetPoints.flat();
+      setFaceInpaintParams((prev) => ({ ...prev, fixPoints: targetCoordinate }));
     }
   };
 
@@ -251,13 +292,36 @@ const InputImageCanvas: React.FC<{
               <Line
                 points={currentFillTargetLines.flat()}
                 stroke={getOpacifiedColor(RED_RGBA, 0.3)}
-                strokeWidth={lineWidth}
+                strokeWidth={fixingParams.lineWidth}
+              />
+            )}
+
+            {currentFaceInpaintTargetLines.length > 0 && (
+              <Line
+                points={currentFaceInpaintTargetLines.flat()}
+                stroke={getOpacifiedColor(GREEN_RGBA, 0.3)}
+                strokeWidth={faceInpaintParams.lineWidth}
               />
             )}
 
             {!!confirmedFillTargetLines &&
               confirmedFillTargetLines.map((points, index) => (
-                <Line key={index} points={points} stroke={getOpacifiedColor(RED_RGBA, 0.5)} strokeWidth={lineWidth} />
+                <Line
+                  key={index}
+                  points={points}
+                  stroke={getOpacifiedColor(RED_RGBA, 0.5)}
+                  strokeWidth={fixingParams.lineWidth}
+                />
+              ))}
+
+            {!!confirmedFaceInpaintTargetLines &&
+              confirmedFaceInpaintTargetLines.map((points, index) => (
+                <Line
+                  key={index}
+                  points={points}
+                  stroke={getOpacifiedColor(GREEN_RGBA, 0.5)}
+                  strokeWidth={faceInpaintParams.lineWidth}
+                />
               ))}
           </Layer>
         </Stage>

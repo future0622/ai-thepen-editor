@@ -8,6 +8,7 @@ from typing import Optional, Union
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
+from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
 from app.services.placing_service import PlacingService
@@ -15,8 +16,7 @@ from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import (APIRouter, BackgroundTasks, File, Form, Security,
-                     UploadFile)
+from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
@@ -27,6 +27,7 @@ transparent_service = TransparentService()
 tagging_service = TaggingService()
 fixing_service = FixingService()
 generating_service = GeneratingService()
+face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
 
 # Scheme for the Authorization header
@@ -222,6 +223,57 @@ async def operate_generating(
             place_in_panel,
             boldness,
             cropped_int_area,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/face-inpaint")
+async def operate_face_inpaint(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    line_width: int = Form(...),
+    control_net_model: str = Form(...),
+    control_net_strength: float = Form(...),
+    lora_model: str = Form(...),
+    lora_strength: float = Form(...),
+    seed_value: int = Form(...),
+    num: int = Form(...),
+    prompt: Optional[str] = Form(None),
+    negative_prompt: Optional[str] = Form(None),
+    boldness: int = Form(...),
+    fix_points_json: str = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
+    fixed_int_points = [int(abs(i)) for i in fixed_points]
+    prompt_tags = prompt.split(",") if prompt is not None else []
+    negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+    try:
+        output_filepaths = await face_inpaint_service.face_inpaint(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            num,
+            fixed_int_points,
+            control_net_model,
+            control_net_strength,
+            lora_model,
+            lora_strength,
+            seed_value,
+            prompt_tags,
+            negative_prompt_tags,
+            boldness,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
