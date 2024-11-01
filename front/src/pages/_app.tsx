@@ -1,5 +1,6 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Loading from "../components/common/loading";
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
 import Error from "./error";
@@ -11,10 +12,28 @@ type Props = {
 };
 
 const App = () => {
-  const { isLoading, isAuthenticated } = useAuth0();
-
   const Authenticated = (props: Props) => {
-    return isLoading ? <Loading /> : isAuthenticated ? props.children : <Navigate to="/login" />;
+    const { isLoading, isAuthenticated, getAccessTokenSilently } = useAuth0();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+      const checkToken = async () => {
+        try {
+          await getAccessTokenSilently();
+        } catch (error) {
+          console.log(error);
+          navigate("/login");
+        }
+      };
+      // isAuthenticated が true であればトークンをチェック
+      if (isAuthenticated) {
+        checkToken();
+      }
+    }, [getAccessTokenSilently, isAuthenticated, navigate]);
+
+    if (isLoading) return <Loading />;
+
+    return isAuthenticated ? props.children : <Navigate to="/login" />;
   };
 
   return (
