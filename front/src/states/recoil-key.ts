@@ -22,6 +22,7 @@ export const RECOIL_ATOM_KEYS = {
   UPSCALE_PARAMS: `${ATOM}upscale-params`,
   TAGGING_PARAMS: `${ATOM}tagging-params`,
   FIXING_PARAMS: `${ATOM}fixing-params`,
+  FACE_INPAINT_PARAMS: `${ATOM}face-inpaint-params`,
   GENERATING_PARAMS: `${ATOM}generating-params`,
   TAGS: `${ATOM}tags`,
 } as const;

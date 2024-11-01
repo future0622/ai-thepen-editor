@@ -164,7 +164,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
 });
 
 export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
-  key: RECOIL_ATOM_KEYS.FACE_INPAINT_PROCESS,
+  key: RECOIL_ATOM_KEYS.FACE_INPAINT_PARAMS,
   default: {
     num: 1,
     controlNetModel: FixingControlNetModelOptions.anytest,
