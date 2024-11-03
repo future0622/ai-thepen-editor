@@ -1,8 +1,9 @@
 name: CD - Prod
 on:
   push:
-    branches:
-      - main
+    tags:
+      - "v*"
+      - "!v*-skip-deployment"
 jobs:
   deploy-api:
     runs-on: ubuntu-latest
