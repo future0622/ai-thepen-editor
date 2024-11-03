@@ -123,7 +123,7 @@ export class Application extends Construct {
       stringValue: awsRegionNameValue,
     });
 
-    const awsS3BucketNameValue = "pen-editor-public-images";
+    const awsS3BucketNameValue = props.env === "dev" ? "pen-editor-public-images" : "pen-editor-public-images-prod";
     const awsS3BucketName = new ssm.StringParameter(this, "S3BucketName", {
       parameterName: "S3_BUCKET_NAME",
       stringValue: awsS3BucketNameValue,
@@ -163,11 +163,11 @@ export class Application extends Construct {
       "Certificate",
       props.env === "dev"
         ? "arn:aws:acm:ap-northeast-1:557690624776:certificate/6b6d1ac3-6a35-45e7-a25e-4a53d08eda62"
-        : "TBD",
+        : "arn:aws:acm:ap-northeast-1:779846790210:certificate/0af1237a-e938-462d-9970-8999dc7617b1",
     );
 
     const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
-      hostedZoneId: props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "TBD",
+      hostedZoneId: props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "Z077265214A8RHZSMM3PN",
       zoneName: "pen-editor.com",
     });
 
