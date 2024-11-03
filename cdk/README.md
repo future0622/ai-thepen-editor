@@ -12,7 +12,6 @@
     * `AWS_ACCESS_KEY_ID`
     * `AWS_SECRET_ACCESS_KEY`
     * `AWS_REGION_NAME`
-    * `AWS_S3_BUCKET_NAME`
     * `COMFYUI_SERVER_ADDRESS`
     * `ENV`
         * `dev` or `prod`
@@ -34,3 +33,4 @@ When you need to setup to the new AWS environment, please refer the following st
     * https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_auth
 2. Run bootstrap command.
     * `yarn run cdk -- bootstrap aws://ACCOUNT-NUM/REGION --profile YOUR_PROFILE`
+    

@@ -40,7 +40,6 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION_NAME: ${{ vars.AWS_REGION_NAME }}
           COMFYUI_SERVER_ADDRESS: ${{ vars.COMFYUI_SERVER_ADDRESS }}
-          AWS_S3_BUCKET_NAME: ${{ secrets.ENCRYPT_SECRET }}
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           REPOSITORY: "pen-editor-api"
           IMAGE_TAG: ${{ github.sha }}

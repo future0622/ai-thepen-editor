@@ -21,15 +21,15 @@ export class FrontendStack extends cdk.Stack {
     super(scope, id, props);
 
     const deployDomain = props.env === "dev" ? "dev.pen-editor.com" : "pen-editor.com";
-    const zoneId = props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "TBD";
+    const zoneId = props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "Z077265214A8RHZSMM3PN";
     const certificateArn =
       props.env === "dev"
         ? "arn:aws:acm:us-east-1:557690624776:certificate/9ab933be-af2e-4037-8b2d-143835a485ca"
-        : "TBD";
+        : "arn:aws:acm:us-east-1:779846790210:certificate/bfd2afcf-6bbf-4d06-801a-83e0b7bce3d6";
     const zone = this.findRoute53HostedZone(zoneId);
     const certificate = certManager.Certificate.fromCertificateArn(this, "Certificate", certificateArn);
 
-    const bucketName = "pen-editor-frontend-bucket";
+    const bucketName = props.env === "dev" ? "pen-editor-frontend-bucket" : "pen-editor-frontend-bucket-prod";
 
     const bucket = new s3.Bucket(this, "S3Bucket", {
       bucketName: bucketName,
