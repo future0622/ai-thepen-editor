@@ -4,6 +4,7 @@ import time
 
 import peneditor
 from app.shared.logger import Logger
+from app.shared.utils.list_util import get_thickened_int_points
 from app.shared.utils.time_util import get_elapsed_time
 
 penclient = peneditor.Client()
@@ -19,8 +20,9 @@ class FaceInpaintService:
         file_data,
         file_name: str,
         tmp_folder_path: str,
+        line_width: int,
         num: int,
-        fixed_points: list[int],
+        fixed_points: list[float],
         control_net_model: str,
         control_net_strength: float,
         lora_model: str,
@@ -35,6 +37,7 @@ class FaceInpaintService:
             shutil.copyfileobj(file_data, f)
         self._logger.info(f"######## Start Face Inpaint ########")
         start = time.time()
+        points = get_thickened_int_points(fixed_points, line_width)
         self._logger.info(
             f"""
             input_filepath: {input_filepath},
@@ -47,12 +50,12 @@ class FaceInpaintService:
             prompt_tags: {prompt_tags}, 
             negative_prompt_tags: {negative_prompt_tags}, 
             boldness: {boldness},
-            fixed_points: {fixed_points[:2]} ... {fixed_points[-2:]}
+            fixed_points: {points[:2]} ... {points[-2:]}
             """
         )
         output_filepaths = penclient.face_inpainting(
             image_filepath=input_filepath,
-            fixed_points=fixed_points,
+            fixed_points=points,
             output_folder=tmp_folder_path,
             num=num,
             control_net_model_name=control_net_model,
