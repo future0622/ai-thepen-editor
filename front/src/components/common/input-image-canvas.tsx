@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
-import { Image, Layer, Line, Rect, Stage } from "react-konva";
+import { Circle, Image, Layer, Line, Rect, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import useImage from "use-image";
@@ -37,8 +37,8 @@ const InputImageCanvas: React.FC<{
   >;
   confirmedFillTargetLines?: number[][];
   setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
-  confirmedFaceInpaintTargetLines?: number[][];
-  setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
+  confirmedFaceInpaintTargetLines?: { lineWidth: number; points: number[] }[];
+  setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
 }> = ({
   url,
   editorMenu,
@@ -61,7 +61,7 @@ const InputImageCanvas: React.FC<{
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
-  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[][]>([]); // [x,y][]
+  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
 
   const setCropParams = useSetRecoilState(cropParamsState);
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
@@ -69,13 +69,15 @@ const InputImageCanvas: React.FC<{
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [image] = useImage(url);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
 
   useEffect(() => {
     if (editorMenu === EditorMenu.fill) {
       setFixingParams((prev) => ({ ...prev, fixPoints: [] }));
     }
     if (editorMenu === EditorMenu.faceInpaint) {
-      setFaceInpaintParams((prev) => ({ ...prev, fixPoints: [] }));
+      setFaceInpaintParams((prev) => ({ ...prev, fixPointsWithLineWidth: [] }));
     }
   }, [editorMenu, setFixingParams]);
 
@@ -137,34 +139,29 @@ const InputImageCanvas: React.FC<{
   const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (editorMenu === EditorMenu.crop) {
       if (!setCropTargetRect) return;
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      setIsDrawing(true);
       setCropTargetRect({ x: pos.x, y: pos.y, width: 0, height: 0 });
     } else if (editorMenu === EditorMenu.fill) {
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      setIsDrawing(true);
-      setCurrentFillTargetLines([...currentFillTargetLines, [pos.x, pos.y]]);
+      setCurrentFillTargetLines([[pos.x, pos.y]]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      setIsDrawing(true);
-      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, [pos.x, pos.y]]);
+      setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     }
+    setIsDrawing(true);
   };
 
   const handleMouseMove = (e: KonvaEventObject<MouseEvent>) => {
-    if (!isDrawing) return;
     const stage = e.target.getStage();
     if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
+    setCursorPosition(pos);
+    if (!isDrawing) return;
     if (editorMenu === EditorMenu.crop) {
       if (!setCropTargetRect) return;
       if (!cropTargetRect) return;
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
       const width = pos.x - cropTargetRect.x;
       const height = pos.y - cropTargetRect.y;
       setCropTargetRect({
@@ -173,13 +170,9 @@ const InputImageCanvas: React.FC<{
         height,
       });
     } else if (editorMenu === EditorMenu.fill) {
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
       setCurrentFillTargetLines([...currentFillTargetLines, [pos.x, pos.y]]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, [pos.x, pos.y]]);
+      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
     }
   };
 
@@ -232,29 +225,47 @@ const InputImageCanvas: React.FC<{
     } else if (editorMenu === EditorMenu.faceInpaint) {
       if (!setConfirmedFaceInpaintTargetLines) return;
       if (confirmedFaceInpaintTargetLines === undefined) return;
-      const points = currentFaceInpaintTargetLines.flat();
-      const newFaceInpaintTargetLines = [...confirmedFaceInpaintTargetLines, points];
+      const currentPoints = currentFaceInpaintTargetLines.flat();
+      const newFaceInpaintTargetLines = [
+        ...confirmedFaceInpaintTargetLines,
+        { points: currentPoints, lineWidth: faceInpaintParams.currentLineWidth },
+      ];
       setConfirmedFaceInpaintTargetLines(newFaceInpaintTargetLines);
       setCurrentFaceInpaintTargetLines([]);
+
       // キャンバスの座標を画像の座標に変換
-      const imageScaleFaceInpaintTargetPoints = [];
-      for (const line of newFaceInpaintTargetLines) {
-        const points = line.map((point, index) => {
-          if (index % 2 === 0) {
-            return (point - position.x) / imageScale.x;
-          }
-          return (point - position.y) / imageScale.y;
-        });
-        imageScaleFaceInpaintTargetPoints.push(points);
-      }
-      const targetCoordinate = imageScaleFaceInpaintTargetPoints.flat();
-      setFaceInpaintParams((prev) => ({ ...prev, fixPoints: targetCoordinate }));
+      const konvaObjectPixelCoordinate = currentPoints;
+      // キャンバスの座標を画像の座標に変換
+      const scaledFaceInpaintTargetPoints = konvaObjectPixelCoordinate.map((point, index) => {
+        if (index % 2 === 0) {
+          return (point - position.x) / imageScale.x;
+        }
+        return (point - position.y) / imageScale.y;
+      });
+      const scaledLineWidth = Math.floor(faceInpaintParams.currentLineWidth / ((imageScale.x + imageScale.y) / 2));
+
+      setFaceInpaintParams((prev) => ({
+        ...prev,
+        fixPointsWithLineWidth: [
+          ...prev.fixPointsWithLineWidth,
+          { points: scaledFaceInpaintTargetPoints, lineWidth: scaledLineWidth },
+        ],
+      }));
     }
   };
 
   const getOpacifiedColor = (rgba: number[], opacity: number) => {
     return `rgba(${rgba[0]}, ${rgba[1]}, ${rgba[2]}, ${opacity})`;
   };
+
+  const handleMouseEnter = () => {
+    setIsHovering(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovering(false);
+  };
+
   return (
     <Fragment>
       <Box
@@ -273,6 +284,8 @@ const InputImageCanvas: React.FC<{
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
         >
           <Layer>
             <Image image={image} x={position.x} y={position.y} scaleX={imageScale.x} scaleY={imageScale.y} />
@@ -298,9 +311,11 @@ const InputImageCanvas: React.FC<{
 
             {currentFaceInpaintTargetLines.length > 0 && (
               <Line
-                points={currentFaceInpaintTargetLines.flat()}
+                points={currentFaceInpaintTargetLines}
                 stroke={getOpacifiedColor(GREEN_RGBA, 0.3)}
-                strokeWidth={faceInpaintParams.lineWidth}
+                strokeWidth={faceInpaintParams.currentLineWidth}
+                lineJoin="round"
+                lineCap="round"
               />
             )}
 
@@ -315,14 +330,26 @@ const InputImageCanvas: React.FC<{
               ))}
 
             {!!confirmedFaceInpaintTargetLines &&
-              confirmedFaceInpaintTargetLines.map((points, index) => (
+              confirmedFaceInpaintTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
                 <Line
                   key={index}
-                  points={points}
+                  points={confirmedFaceInpaintTargetLine.points}
                   stroke={getOpacifiedColor(GREEN_RGBA, 0.5)}
-                  strokeWidth={faceInpaintParams.lineWidth}
+                  strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
+                  lineCap="round"
+                  lineJoin="round"
                 />
               ))}
+            {/* TODO fillingにも対応する */}
+            {isHovering && editorMenu === EditorMenu.faceInpaint && (
+              <Circle
+                x={cursorPosition.x}
+                y={cursorPosition.y}
+                radius={faceInpaintParams.currentLineWidth / 2}
+                stroke="black"
+                strokeWidth={1}
+              />
+            )}
           </Layer>
         </Stage>
       </Box>

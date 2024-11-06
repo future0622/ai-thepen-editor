@@ -32,14 +32,16 @@ const FaceInpaintToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const faceInpaintRequestParams = useRecoilValue(faceInpaintParamsState);
-  const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
+  const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
+    { points: number[]; lineWidth: number }[]
+  >([]); // points: [x1,y1,x2,y2...]
   const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateFaceInpaint = async () => {
     if (!currentInputImage?.file) return;
-    if (faceInpaintRequestParams.fixPoints.length === 0) {
-      alert("顔修正対象が選択されていません。");
+    if (faceInpaintRequestParams.fixPointsWithLineWidth.length === 0) {
+      alert("部分修正対象が選択されていません。");
       return;
     }
     setFaceInpaintProcess((prev) => ({
@@ -69,7 +71,7 @@ const FaceInpaintToolContent = () => {
     } catch (error) {
       console.error(error);
       if (isCanceledRef.current === false) {
-        alert("顔修正処理に失敗しました。");
+        alert("部分修正処理に失敗しました。");
       }
     }
     setFaceInpaintProcess((prev) => ({
@@ -118,7 +120,7 @@ const FaceInpaintToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>顔修正を行います</Typography>
+          <Typography width={"100%"}>部分修正を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item>
@@ -132,7 +134,7 @@ const FaceInpaintToolContent = () => {
             />
           ) : (
             <Button sx={{ mx: 1 }} onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
-              顔修正を実行
+              部分修正を実行
             </Button>
           )}
         </Grid>

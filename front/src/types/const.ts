@@ -28,7 +28,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.fill, "ラフ修正"],
   [EditorMenu.generate, "ペン入れ"],
-  [EditorMenu.faceInpaint, "顔修正"],
+  [EditorMenu.faceInpaint, "部分修正"],
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "コマ配置"],

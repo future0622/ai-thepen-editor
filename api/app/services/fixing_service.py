@@ -5,7 +5,7 @@ import time
 import numpy as np
 import peneditor
 from app.shared.logger import Logger
-from app.shared.utils.list_util import get_thickened_int_points
+from app.shared.utils.points_util import get_thickened_int_points
 from app.shared.utils.time_util import get_elapsed_time
 
 penclient = peneditor.Client()

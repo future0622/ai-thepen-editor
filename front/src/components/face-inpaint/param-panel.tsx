@@ -55,11 +55,6 @@ const FaceInpaintParamPanel = () => {
     }
   };
 
-  const lineWidthOption = [...Array(71)].map((_, i) => ({
-    value: i + 10,
-    label: i === 0 ? "10px" : i === 70 ? "80px" : "",
-  }));
-
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
@@ -70,15 +65,18 @@ const FaceInpaintParamPanel = () => {
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12} px={1} margin={"0 auto"}>
-          <Typography>ペンの太さ {faceInpaintParams.lineWidth}px</Typography>
+          <Typography>ペンの太さ {faceInpaintParams.currentLineWidth}px</Typography>
           <Slider
-            name={"lineWidth"}
+            name={"currentLineWidth"}
             onChange={handleInputChange}
             step={1}
             min={10}
             max={80}
-            value={faceInpaintParams.lineWidth}
-            marks={lineWidthOption}
+            value={faceInpaintParams.currentLineWidth}
+            marks={[
+              { value: 10, label: "10" },
+              { value: 80, label: "80" },
+            ]}
           />
         </Grid>
         <Grid item xs={12}>

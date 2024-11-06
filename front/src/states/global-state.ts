@@ -172,12 +172,12 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
-    lineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
-    fixPoints: [],
+    fixPointsWithLineWidth: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
     boldness: 0,
+    currentLineWidth: DEFAULT_PEN_THICKNESS,
   },
 });
 

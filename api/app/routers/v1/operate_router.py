@@ -241,7 +241,6 @@ async def operate_face_inpaint(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Form(Security(auth.verify)),
     upload_file: UploadFile = File(...),
-    line_width: int = Form(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
     lora_model: str = Form(...),
@@ -251,10 +250,10 @@ async def operate_face_inpaint(
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
     boldness: int = Form(...),
-    fix_points_json: str = Form(...),
+    fix_points_with_line_width_json: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fixed_points: list[float] = json.loads(fix_points_json)  # JSON文字列をリストに変換
+    fix_points_with_line_width: list[dict[str, list[int] | int]] = json.loads(fix_points_with_line_width_json)
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
@@ -262,9 +261,8 @@ async def operate_face_inpaint(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
-            line_width,
             num,
-            fixed_points,
+            fix_points_with_line_width,
             control_net_model,
             control_net_strength,
             lora_model,
