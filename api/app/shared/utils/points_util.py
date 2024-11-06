@@ -50,5 +50,13 @@ def get_thickened_int_points(fixed_points: list[float], line_width: int) -> list
                 ):
                     thick_points.add((int(round(x)), int(round(y))))
 
+        # 角の補完
+        radius = line_width // 2
+        for p in [p1, p2]:
+            for x in range(int(p[0]) - radius, int(p[0]) + radius + 1):
+                for y in range(int(p[1]) - radius, int(p[1]) + radius + 1):
+                    if np.linalg.norm(np.array([x, y]) - p) <= radius:
+                        thick_points.add((int(round(x)), int(round(y))))
+
     # 結果を1次元リストに変換して返す
     return [coord for point in thick_points for coord in point]
