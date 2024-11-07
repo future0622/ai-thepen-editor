@@ -56,13 +56,12 @@ export const AIProcessRequest = {
     const prompts = oftenUsePrompts + requestParams.prompt;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    formData.append("line_width", requestParams.lineWidth.toString());
     formData.append("num", requestParams.num.toString());
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
-    formData.append("fix_points_json", JSON.stringify(requestParams.fixPoints));
+    formData.append("fix_points_with_line_width_json", JSON.stringify(requestParams.fixPointsWithLineWidth));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });

@@ -35,8 +35,8 @@ const InputImageCanvas: React.FC<{
       | undefined
     >
   >;
-  confirmedFillTargetLines?: number[][];
-  setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<number[][]>>;
+  confirmedFillTargetLines?: { lineWidth: number; points: number[] }[];
+  setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
   confirmedFaceInpaintTargetLines?: { lineWidth: number; points: number[] }[];
   setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
 }> = ({
@@ -59,7 +59,7 @@ const InputImageCanvas: React.FC<{
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const mainContentWidthValue = useRecoilValue(mainContentWidthState);
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
-  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[][]>([]); // [x,y][]
+  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
 
@@ -145,7 +145,7 @@ const InputImageCanvas: React.FC<{
       if (!setCropTargetRect) return;
       setCropTargetRect({ x: pos.x, y: pos.y, width: 0, height: 0 });
     } else if (editorMenu === EditorMenu.fill) {
-      setCurrentFillTargetLines([[pos.x, pos.y]]);
+      setCurrentFillTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     }
@@ -170,7 +170,7 @@ const InputImageCanvas: React.FC<{
         height,
       });
     } else if (editorMenu === EditorMenu.fill) {
-      setCurrentFillTargetLines([...currentFillTargetLines, [pos.x, pos.y]]);
+      setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
     }
@@ -205,23 +205,32 @@ const InputImageCanvas: React.FC<{
     } else if (editorMenu === EditorMenu.fill) {
       if (!setConfirmedFillTargetLines) return;
       if (confirmedFillTargetLines === undefined) return;
-      const points = currentFillTargetLines.flat();
-      const newFillTargetLines = [...confirmedFillTargetLines, points];
+      const currentPoints = currentFillTargetLines.flat();
+      const newFillTargetLines = [
+        ...confirmedFillTargetLines,
+        { points: currentPoints, lineWidth: fixingParams.currentLineWidth },
+      ];
       setConfirmedFillTargetLines(newFillTargetLines);
       setCurrentFillTargetLines([]);
+
       // キャンバスの座標を画像の座標に変換
-      const imageScaleFillTargetPoints = [];
-      for (const line of newFillTargetLines) {
-        const points = line.map((point, index) => {
-          if (index % 2 === 0) {
-            return (point - position.x) / imageScale.x;
-          }
-          return (point - position.y) / imageScale.y;
-        });
-        imageScaleFillTargetPoints.push(points);
-      }
-      const targetCoordinate = imageScaleFillTargetPoints.flat();
-      setFixingParams((prev) => ({ ...prev, fixPoints: targetCoordinate }));
+      const konvaObjectPixelCoordinate = currentPoints;
+      // キャンバスの座標を画像の座標に変換
+      const scaledFillTargetPoints = konvaObjectPixelCoordinate.map((point, index) => {
+        if (index % 2 === 0) {
+          return (point - position.x) / imageScale.x;
+        }
+        return (point - position.y) / imageScale.y;
+      });
+      const scaledLineWidth = Math.floor(fixingParams.currentLineWidth / ((imageScale.x + imageScale.y) / 2));
+
+      setFixingParams((prev) => ({
+        ...prev,
+        fixPointsWithLineWidth: [
+          ...prev.fixPointsWithLineWidth,
+          { points: scaledFillTargetPoints, lineWidth: scaledLineWidth },
+        ],
+      }));
     } else if (editorMenu === EditorMenu.faceInpaint) {
       if (!setConfirmedFaceInpaintTargetLines) return;
       if (confirmedFaceInpaintTargetLines === undefined) return;
@@ -305,7 +314,9 @@ const InputImageCanvas: React.FC<{
               <Line
                 points={currentFillTargetLines.flat()}
                 stroke={getOpacifiedColor(RED_RGBA, 0.3)}
-                strokeWidth={fixingParams.lineWidth}
+                strokeWidth={fixingParams.currentLineWidth}
+                lineJoin="round"
+                lineCap="round"
               />
             )}
 
@@ -320,12 +331,14 @@ const InputImageCanvas: React.FC<{
             )}
 
             {!!confirmedFillTargetLines &&
-              confirmedFillTargetLines.map((points, index) => (
+              confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
                 <Line
                   key={index}
-                  points={points}
+                  points={confirmedFillTargetLine.points}
                   stroke={getOpacifiedColor(RED_RGBA, 0.5)}
-                  strokeWidth={fixingParams.lineWidth}
+                  strokeWidth={confirmedFillTargetLine.lineWidth}
+                  lineCap="round"
+                  lineJoin="round"
                 />
               ))}
 
@@ -346,6 +359,15 @@ const InputImageCanvas: React.FC<{
                 x={cursorPosition.x}
                 y={cursorPosition.y}
                 radius={faceInpaintParams.currentLineWidth / 2}
+                stroke="black"
+                strokeWidth={1}
+              />
+            )}
+            {isHovering && editorMenu === EditorMenu.fill && (
+              <Circle
+                x={cursorPosition.x}
+                y={cursorPosition.y}
+                radius={fixingParams.currentLineWidth / 2}
                 stroke="black"
                 strokeWidth={1}
               />
