@@ -32,13 +32,15 @@ const FixingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const fixingRequestParams = useRecoilValue(fixingParamsState);
-  const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<number[][]>([]); // [x1,y1,x2,y2...][]
+  const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<{ points: number[]; lineWidth: number }[]>(
+    [],
+  ); // points: [x1,y1,x2,y2...]
   const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
-    if (fixingRequestParams.fixPoints.length === 0) {
+    if (fixingRequestParams.fixPointsWithLineWidth.length === 0) {
       alert("塗りつぶし対象が選択されていません。");
       return;
     }

@@ -22,10 +22,10 @@ export type FixingRequestParams = {
   num: number;
   controlNetModel: FixingControlNetModelOptions;
   controlNetStrength: number; // 0-1
-  lineWidth: number; // 10-80
+  currentLineWidth: number; // 10-80
   prompt: string;
-  fixPoints: number[];
   negativePrompt: string;
+  fixPointsWithLineWidth: { points: number[]; lineWidth: number }[];
   oftenUsePrompts: string[];
 };
 
