@@ -175,8 +175,8 @@ async def operate_fixing(
         return response
     except Exception as e:
         raise e
-    # finally:
-    #     background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
 
 @router.post("/generating")

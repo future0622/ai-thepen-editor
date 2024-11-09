@@ -353,7 +353,6 @@ const InputImageCanvas: React.FC<{
                   lineJoin="round"
                 />
               ))}
-            {/* TODO fillingにも対応する */}
             {isHovering && editorMenu === EditorMenu.faceInpaint && (
               <Circle
                 x={cursorPosition.x}
