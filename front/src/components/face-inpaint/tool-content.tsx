@@ -31,7 +31,7 @@ const FaceInpaintToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const faceInpaintRequestParams = useRecoilValue(faceInpaintParamsState);
+  const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
   const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
     { points: number[]; lineWidth: number }[]
   >([]); // points: [x1,y1,x2,y2...]
@@ -77,6 +77,10 @@ const FaceInpaintToolContent = () => {
     setFaceInpaintProcess((prev) => ({
       ...prev,
       isSubmitting: false,
+    }));
+    setFaceInpaintRequestParams((prev) => ({
+      ...prev,
+      fixPointsWithLineWidth: [],
     }));
     setConfirmedFaceInpaintTargetLines([]);
   };

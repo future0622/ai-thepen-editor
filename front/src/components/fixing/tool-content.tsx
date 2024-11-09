@@ -31,7 +31,7 @@ const FixingToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const fixingRequestParams = useRecoilValue(fixingParamsState);
+  const [fixingRequestParams, setFixingRequestParams] = useRecoilState(fixingParamsState);
   const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<{ points: number[]; lineWidth: number }[]>(
     [],
   ); // points: [x1,y1,x2,y2...]
@@ -73,6 +73,10 @@ const FixingToolContent = () => {
     setFixingProcess((prev) => ({
       ...prev,
       isSubmitting: false,
+    }));
+    setFixingRequestParams((prev) => ({
+      ...prev,
+      fixPointsWithLineWidth: [],
     }));
     setConfirmedFillTargetLines([]);
   };

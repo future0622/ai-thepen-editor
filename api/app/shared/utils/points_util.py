@@ -1,9 +1,10 @@
 import numpy as np
 
 
-def get_thickened_int_points(fixed_points: list[float], line_width: int) -> list[int]:
+def get_thickened_int_points(fixed_points: list[float], line_width: int, image: np.ndarray) -> list[int]:
     points = np.array(fixed_points).reshape(-1, 2)
     thick_points = set()
+    image_height, image_width = image.shape[:2]
 
     for i in range(len(points) - 1):
         p1 = points[i]
@@ -42,21 +43,26 @@ def get_thickened_int_points(fixed_points: list[float], line_width: int) -> list
                 v3 = rectangle[3] - rectangle[2]
                 v4 = rectangle[0] - rectangle[3]
                 p = np.array([x, y])
-                if (
-                    np.dot(v1, p - rectangle[0]) >= 0
-                    and np.dot(v2, p - rectangle[1]) >= 0
-                    and np.dot(v3, p - rectangle[2]) >= 0
-                    and np.dot(v4, p - rectangle[3]) >= 0
-                ):
-                    thick_points.add((int(round(x)), int(round(y))))
+                # x, y が画像の範囲内に収まるかを確認
+                if 0 <= x < image_width and 0 <= y < image_height:
+                    if (
+                        np.dot(v1, p - rectangle[0]) >= 0
+                        and np.dot(v2, p - rectangle[1]) >= 0
+                        and np.dot(v3, p - rectangle[2]) >= 0
+                        and np.dot(v4, p - rectangle[3]) >= 0
+                    ):
+                        thick_points.add((int(round(x)), int(round(y))))
 
         # 角の補完
         radius = line_width // 2
         for p in [p1, p2]:
             for x in range(int(p[0]) - radius, int(p[0]) + radius + 1):
                 for y in range(int(p[1]) - radius, int(p[1]) + radius + 1):
-                    if np.linalg.norm(np.array([x, y]) - p) <= radius:
-                        thick_points.add((int(round(x)), int(round(y))))
+                    # x, y が画像の範囲内に収まるかを確認
+                    if 0 <= x < image_width and 0 <= y < image_height:
+                        # 半径内のピクセルのみ追加
+                        if np.linalg.norm(np.array([x, y]) - p) <= radius:
+                            thick_points.add((int(round(x)), int(round(y))))
 
     # 結果を1次元リストに変換して返す
     return [coord for point in thick_points for coord in point]

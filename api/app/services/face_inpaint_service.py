@@ -2,6 +2,7 @@ import os
 import shutil
 import time
 
+import cv2
 import peneditor
 from app.shared.logger import Logger
 from app.shared.utils.points_util import get_thickened_int_points
@@ -37,10 +38,11 @@ class FaceInpaintService:
         self._logger.info(f"######## Start Face Inpaint ########")
         start = time.time()
         points = []
+        image = cv2.imread(input_filepath)
         for fix_points in fix_points_with_line_width:
             fixed_points = fix_points["points"]
             line_width = fix_points["lineWidth"]
-            thick_points = get_thickened_int_points(fixed_points, line_width)
+            thick_points = get_thickened_int_points(fixed_points, line_width, image)
             points.extend(thick_points)
 
         self._logger.info(
