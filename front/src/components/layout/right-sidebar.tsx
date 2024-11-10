@@ -7,6 +7,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import {
   currentInputImageState,
   currentOutputImageState,
+  generatingParamsState,
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
@@ -19,6 +20,7 @@ const RightSidebar: FC = () => {
   const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
   const setCurrentInputImage = useSetRecoilState(currentInputImageState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
+  const setGeneratingParams = useSetRecoilState(generatingParamsState);
 
   const handleSelectHistory = async (selectedHistory: OperationHistoryVO) => {
     setOperationHistories((prev) =>
@@ -32,6 +34,9 @@ const RightSidebar: FC = () => {
       url: selectedHistory.contentUrl,
       croppedArea: selectedHistory.croppedArea,
     });
+
+    // 切り抜き済みの場合は切り抜きコマに対応するチェック
+    setGeneratingParams((prev) => ({ ...prev, placeInPanel: Boolean(selectedHistory.croppedArea) }));
   };
 
   const handleDownloadHistory = (id: string) => {

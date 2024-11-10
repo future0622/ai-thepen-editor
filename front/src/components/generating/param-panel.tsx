@@ -67,7 +67,6 @@ const GeneratingParamPanel = () => {
     setGeneratingParams((prev) => ({
       ...prev,
       placeInPanel: event.target.checked,
-      boldness: event.target.checked ? prev.boldness : 0,
     }));
   };
 
@@ -218,39 +217,35 @@ const GeneratingParamPanel = () => {
           })}
         </Grid>
         <Grid item xs={12}>
-          {currentInputImage?.croppedArea !== null && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  onChange={(event) => handleTogglePlaceInPanel(event)}
-                  value={generatingParams.placeInPanel}
-                  checked={generatingParams.placeInPanel}
-                />
-              }
-              label={"切り抜きコマに対応する"}
-            />
-          )}
+          <FormControlLabel
+            control={
+              <Checkbox
+                disabled={currentInputImage?.croppedArea === null}
+                onChange={(event) => handleTogglePlaceInPanel(event)}
+                value={generatingParams.placeInPanel}
+                checked={generatingParams.placeInPanel}
+              />
+            }
+            label={"切り抜きコマに対応する"}
+          />
         </Grid>
         <Grid item xs={12}>
-          {currentInputImage?.croppedArea !== null && (
-            <Box>
-              <Typography>{`線の太さ: ${generatingParams.boldness}`}</Typography>
-              <Slider
-                disabled={!generatingParams.placeInPanel}
-                name={"boldness"}
-                onChange={handleInputChange}
-                step={1}
-                min={-10}
-                max={10}
-                value={generatingParams.boldness}
-                marks={[
-                  { value: -10, label: "-10" },
-                  { value: 0, label: "0" },
-                  { value: 10, label: "10" },
-                ]}
-              />
-            </Box>
-          )}
+          <Box>
+            <Typography>{`線の太さ: ${generatingParams.boldness}`}</Typography>
+            <Slider
+              name={"boldness"}
+              onChange={handleInputChange}
+              step={1}
+              min={-10}
+              max={10}
+              value={generatingParams.boldness}
+              marks={[
+                { value: -10, label: "-10" },
+                { value: 0, label: "0" },
+                { value: 10, label: "10" },
+              ]}
+            />
+          </Box>
         </Grid>
       </Grid>
     </Fragment>
