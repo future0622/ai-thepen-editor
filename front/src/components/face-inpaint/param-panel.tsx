@@ -37,7 +37,7 @@ const FaceInpaintParamPanel = () => {
     setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>, key: OftenUsePromptSetKeyType) => {
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const target = event.target;
     const value = target.value;
     if (faceInpaintParams.oftenUsePrompts.includes(value)) {
@@ -46,11 +46,9 @@ const FaceInpaintParamPanel = () => {
         oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
       }));
     } else {
-      const promptsInKey = OFTEN_USE_PROMPT_SET[key];
-      const newSelectedPrompts = faceInpaintParams.oftenUsePrompts.filter((prompt) => !promptsInKey.includes(prompt));
       setFaceInpaintParams((prev) => ({
         ...prev,
-        oftenUsePrompts: [...newSelectedPrompts, value],
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
       }));
     }
   };
@@ -58,7 +56,7 @@ const FaceInpaintParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.fill)}ツール
+        {EditorMenuLabel.get(EditorMenu.faceInpaint)}ツール
       </Typography>
       <Box mt={3}>
         <ImageUploadButton />
@@ -202,7 +200,7 @@ const FaceInpaintParamPanel = () => {
                         control={
                           <Checkbox
                             checked={faceInpaintParams.oftenUsePrompts.includes(prompt)}
-                            onChange={(e) => handlePromptSetChange(e, typedKey)}
+                            onChange={(e) => handlePromptSetChange(e)}
                             value={prompt}
                           />
                         }

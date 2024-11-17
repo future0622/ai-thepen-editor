@@ -116,8 +116,8 @@ export const AIProcessRequest = {
   async faceInpaint(accessToken: string, imageFile: File, requestParams: FaceInpaintRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
-    const prompts = oftenUsePrompts + requestParams.prompt;
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
+    const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());

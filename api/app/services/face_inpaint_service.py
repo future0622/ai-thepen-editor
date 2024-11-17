@@ -74,7 +74,6 @@ class FaceInpaintService:
             seed_value=seed_value,
             boldness=boldness,
         )
-        output_filepaths.append(filled_filepaths)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Face Inpaint, it took about {elapsed_time} ########")
