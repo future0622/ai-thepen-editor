@@ -116,8 +116,8 @@ export const AIProcessRequest = {
   async faceInpaint(accessToken: string, imageFile: File, requestParams: FaceInpaintRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
-    const prompts = oftenUsePrompts + requestParams.prompt;
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
+    const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
@@ -130,6 +130,7 @@ export const AIProcessRequest = {
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("boldness", requestParams.boldness.toString());
     formData.append("fix_points_with_line_width_json", JSON.stringify(requestParams.fixPointsWithLineWidth));
+    formData.append("ref_image", requestParams.refImage?.file ?? "");
     const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {
       throw new Error("Failed to face-inpaint");
     });

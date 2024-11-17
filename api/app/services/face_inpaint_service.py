@@ -1,6 +1,7 @@
 import os
 import shutil
 import time
+from typing import BinaryIO
 
 import cv2
 import peneditor
@@ -18,7 +19,7 @@ class FaceInpaintService:
 
     async def face_inpaint(
         self,
-        file_data,
+        file_data: BinaryIO,
         file_name: str,
         tmp_folder_path: str,
         num: int,
@@ -31,10 +32,18 @@ class FaceInpaintService:
         prompt_tags: list[str],
         negative_prompt_tags: list[str],
         boldness: int,
+        ref_image_file_data: BinaryIO | None = None,
+        ref_image_filename: str | None = None,
     ) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
+        ref_image_filepath = None
+        if ref_image_file_data is not None and ref_image_filename is not None:
+            ref_image_filepath = os.path.join(tmp_folder_path, "ref-" + ref_image_filename)
+            with open(ref_image_filepath, "wb") as f:
+                shutil.copyfileobj(ref_image_file_data, f)
+
         self._logger.info(f"######## Start Face Inpaint ########")
         start = time.time()
         points = []
@@ -58,6 +67,7 @@ class FaceInpaintService:
             negative_prompt_tags: {negative_prompt_tags}, 
             boldness: {boldness},
             fixed_points: {points[:2]} ... {points[-2:]}
+            ref_image_file: {ref_image_filepath}
             """
         )
         output_filepaths, filled_filepaths = penclient.face_inpainting(
@@ -73,8 +83,8 @@ class FaceInpaintService:
             negative_prompt_tags=negative_prompt_tags,
             seed_value=seed_value,
             boldness=boldness,
+            ref_image_filepath=ref_image_filepath,
         )
-        output_filepaths.append(filled_filepaths)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Face Inpaint, it took about {elapsed_time} ########")

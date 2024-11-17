@@ -26,7 +26,7 @@ import {
   generatingControlNetModelOptionsLabel,
   loRaModelOptionsLabel,
 } from "../../types/const";
-import ImageUploadButton from "../common/image-upload-button";
+import BaseImageUploadButton from "../common/base-image-upload-button";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
@@ -76,7 +76,7 @@ const GeneratingParamPanel = () => {
         {EditorMenuLabel.get(EditorMenu.generate)}ツール
       </Typography>
       <Box mt={3}>
-        <ImageUploadButton />
+        <BaseImageUploadButton />
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12}>

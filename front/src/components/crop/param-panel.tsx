@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
-import ImageUploadButton from "../common/image-upload-button";
+import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const CropParamPanel = () => {
   return (
@@ -12,7 +12,7 @@ const CropParamPanel = () => {
       </Typography>
 
       <Box mt={3}>
-        <ImageUploadButton />
+        <BaseImageUploadButton />
       </Box>
     </Fragment>
   );

@@ -178,6 +178,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     oftenUsePrompts: [],
     boldness: 0,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
+    refImage: null,
   },
 });
 

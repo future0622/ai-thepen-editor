@@ -1,8 +1,10 @@
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -25,7 +27,7 @@ import {
   faceInpaintControlNetModelOptionsLabel,
   loRaModelOptionsLabel,
 } from "../../types/const";
-import ImageUploadButton from "../common/image-upload-button";
+import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
@@ -37,7 +39,7 @@ const FaceInpaintParamPanel = () => {
     setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>, key: OftenUsePromptSetKeyType) => {
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const target = event.target;
     const value = target.value;
     if (faceInpaintParams.oftenUsePrompts.includes(value)) {
@@ -46,22 +48,77 @@ const FaceInpaintParamPanel = () => {
         oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
       }));
     } else {
-      const promptsInKey = OFTEN_USE_PROMPT_SET[key];
-      const newSelectedPrompts = faceInpaintParams.oftenUsePrompts.filter((prompt) => !promptsInKey.includes(prompt));
       setFaceInpaintParams((prev) => ({
         ...prev,
-        oftenUsePrompts: [...newSelectedPrompts, value],
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
       }));
     }
+  };
+
+  const handleOnClickUploadRefImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileLimit = 1024 * 1024 * 5;
+    const files = e.currentTarget.files;
+    if (!files || files?.length === 0) return;
+    const file = files[0];
+    if (file.size > fileLimit) {
+      alert("5MB以下のファイルを選択してください");
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    setFaceInpaintParams((prev) => ({ ...prev, refImage: { file, url: previewUrl } }));
   };
 
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.fill)}ツール
+        {EditorMenuLabel.get(EditorMenu.faceInpaint)}ツール
       </Typography>
       <Box mt={3}>
-        <ImageUploadButton />
+        <BaseImageUploadButton />
+      </Box>
+      <Box mt={3} sx={{ position: "relative", width: "100%", textAlign: "center" }}>
+        {/* 上線上のタイトル */}
+        <Typography
+          variant="subtitle1"
+          fontSize={14}
+          width={"80%"}
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: "50%",
+            transform: "translate(-50%, -50%)", // 中央揃え
+            backgroundColor: "white",
+          }}
+          fontWeight={"bold"}
+          color="#3f88c5"
+        >
+          別の参照画像を使用する
+        </Typography>
+
+        {/* 点線ボックス */}
+        <Box
+          sx={{
+            border: "2px dashed #3f88c5", // 点線の枠
+            borderRadius: 2, // 角丸
+            padding: 3, // 内側の余白
+          }}
+        >
+          {/* アップロードボタン */}
+          <Box textAlign={"center"}>
+            <Button color="primary" startIcon={<CloudUploadIcon />} component="label" variant="contained">
+              画像アップロード
+              <HiddenFileInput
+                type="file"
+                multiple={false}
+                accept=".jpg, .jpeg, .png"
+                onClick={(e: React.MouseEvent<HTMLInputElement>) => {
+                  (e.target as HTMLInputElement).value = "";
+                }}
+                onChange={handleOnClickUploadRefImageBtn}
+              />
+            </Button>
+          </Box>
+        </Box>
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12} px={1} margin={"0 auto"}>
@@ -202,7 +259,7 @@ const FaceInpaintParamPanel = () => {
                         control={
                           <Checkbox
                             checked={faceInpaintParams.oftenUsePrompts.includes(prompt)}
-                            onChange={(e) => handlePromptSetChange(e, typedKey)}
+                            onChange={(e) => handlePromptSetChange(e)}
                             value={prompt}
                           />
                         }

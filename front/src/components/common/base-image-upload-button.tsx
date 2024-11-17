@@ -5,7 +5,7 @@ import { useSetRecoilState } from "recoil";
 import { currentInputImageState, operationHistoriesState } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 
-const HiddenFileInput = styled("input")({
+export const HiddenFileInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
   height: 1,
@@ -16,7 +16,7 @@ const HiddenFileInput = styled("input")({
   whiteSpace: "nowrap",
   width: 1,
 });
-const ImageUploadButton = () => {
+const BaseImageUploadButton = () => {
   const setCurrentImage = useSetRecoilState(currentInputImageState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
@@ -63,4 +63,4 @@ const ImageUploadButton = () => {
   );
 };
 
-export default ImageUploadButton;
+export default BaseImageUploadButton;
