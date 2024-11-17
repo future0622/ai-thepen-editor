@@ -130,6 +130,7 @@ export const AIProcessRequest = {
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("boldness", requestParams.boldness.toString());
     formData.append("fix_points_with_line_width_json", JSON.stringify(requestParams.fixPointsWithLineWidth));
+    formData.append("ref_image", requestParams.refImage?.file ?? "");
     const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {
       throw new Error("Failed to face-inpaint");
     });

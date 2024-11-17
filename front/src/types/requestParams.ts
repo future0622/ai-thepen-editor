@@ -56,4 +56,5 @@ export type FaceInpaintRequestParams = {
   boldness: number; // -10~10
   fixPointsWithLineWidth: { points: number[]; lineWidth: number }[];
   currentLineWidth: number;
+  refImage: { file: File; url: string } | null;
 };

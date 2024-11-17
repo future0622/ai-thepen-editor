@@ -10,7 +10,7 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilValue } from "recoil";
 import { taggingParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, taggingModelOptionsLabel } from "../../types/const";
-import ImageUploadButton from "../common/image-upload-button";
+import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const TaggingParamPanel = () => {
   const taggingParamsValue = useRecoilValue(taggingParamsState);
@@ -22,7 +22,7 @@ const TaggingParamPanel = () => {
       </Typography>
 
       <Box mt={3}>
-        <ImageUploadButton />
+        <BaseImageUploadButton />
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12}>

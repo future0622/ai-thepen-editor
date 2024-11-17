@@ -16,7 +16,7 @@ const HiddenFileInput = styled("input")({
   whiteSpace: "nowrap",
   width: 1,
 });
-const ImageUploadButton = () => {
+const BaseImageUploadButton = () => {
   const setCurrentImage = useSetRecoilState(currentInputImageState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
@@ -63,4 +63,4 @@ const ImageUploadButton = () => {
   );
 };
 
-export default ImageUploadButton;
+export default BaseImageUploadButton;

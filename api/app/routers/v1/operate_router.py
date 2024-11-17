@@ -4,7 +4,7 @@ import shutil
 import uuid
 import zipfile
 from io import BytesIO
-from typing import Optional, Union
+from typing import Optional
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
@@ -249,11 +249,16 @@ async def operate_face_inpaint(
     negative_prompt: Optional[str] = Form(None),
     boldness: int = Form(...),
     fix_points_with_line_width_json: str = Form(...),
+    ref_image: Optional[UploadFile] = File(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     fix_points_with_line_width: list[dict[str, list[int] | int]] = json.loads(fix_points_with_line_width_json)
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+
+    # ref_image
+    ref_image_file_data = ref_image.file if ref_image is not None else None
+    ref_image_filename = ref_image.filename if ref_image is not None else None
     try:
         output_filepaths = await face_inpaint_service.face_inpaint(
             upload_file.file,
@@ -269,6 +274,8 @@ async def operate_face_inpaint(
             prompt_tags,
             negative_prompt_tags,
             boldness,
+            ref_image_file_data,
+            ref_image_filename,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

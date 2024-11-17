@@ -159,6 +159,10 @@ const FaceInpaintToolContent = () => {
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
+        <Grid item xs={6}>
+          <Typography>参照画像</Typography>
+          {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
+        </Grid>
       </Grid>
 
       {/* CONFIRM DIALOG */}

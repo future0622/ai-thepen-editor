@@ -10,7 +10,7 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { upscaleParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, type UpscaleScaleOptions } from "../../types/const";
-import ImageUploadButton from "../common/image-upload-button";
+import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const UpscaleParamPanel = () => {
   const [upscaleParams, setUpscaleParams] = useRecoilState(upscaleParamsState);
@@ -26,7 +26,7 @@ const UpscaleParamPanel = () => {
         {EditorMenuLabel.get(EditorMenu.upscale)}ツール
       </Typography>
       <Box mt={3}>
-        <ImageUploadButton />
+        <BaseImageUploadButton />
       </Box>
 
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
