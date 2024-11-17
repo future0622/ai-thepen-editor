@@ -27,9 +27,8 @@ import {
   faceInpaintControlNetModelOptionsLabel,
   loRaModelOptionsLabel,
 } from "../../types/const";
-import BaseImageUploadButton from "../common/base-image-upload-button";
+import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 import StrengthSlider from "../common/inputs/strength-slider";
-import { HiddenFileInput } from "../common/ref-image-upload-button";
 
 const FaceInpaintParamPanel = () => {
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
