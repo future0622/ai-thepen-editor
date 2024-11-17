@@ -8,5 +8,8 @@ export class EcrStack extends Stack {
     new ecr.Repository(this, "EcrRepository", {
       repositoryName: "pen-editor-api",
     });
+    new ecr.Repository(this, "ComfyuiEcrRepository", {
+      repositoryName: "custom-comfyui-ecs",
+    });
   }
 }
