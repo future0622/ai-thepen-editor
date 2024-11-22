@@ -5,10 +5,13 @@ import {
   aws_ec2 as ec2,
   aws_ecr as ecr,
   aws_ecs as ecs,
+  aws_autoscaling as autoscaling,
   aws_ecs_patterns as ecsPatterns,
   aws_elasticloadbalancingv2 as elbv2,
   aws_route53 as route53,
   aws_ssm as ssm,
+  aws_iam as iam,
+  aws_cloudwatch as cloudwatch,
 } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
@@ -202,6 +205,144 @@ export class Application extends Construct {
   }
 }
 
+export class ComfyuiEcs extends Construct {
+  constructor(scope: Construct, id: string, props: FargateProps) {
+    super(scope, id);
+
+    // ECS クラスターを作成
+    const cluster = new ecs.Cluster(this, "ComfyuiCluster", {
+      vpc: props.vpc,
+    });
+
+    // セキュリティグループを作成
+    const securityGroup = new ec2.SecurityGroup(this, "ComfyuiSecurityGroup", {
+      vpc: props.vpc,
+      allowAllOutbound: true, // 外向き通信を許可
+    });
+    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
+    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.1.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
+    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.2.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
+    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.3.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
+    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(22), "Allow SSH access");
+
+    // EC2 インスタンスロールを作成
+    const instanceRole = new iam.Role(this, "ComfyuiInstanceRole", {
+      assumedBy: new iam.ServicePrincipal("ec2.amazonaws.com"),
+    });
+    // ECS に必要なポリシーをアタッチ
+    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"));
+    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerRegistryReadOnly"));
+    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonS3FullAccess"));
+
+    // EC2 インスタンスの設定
+    // dev:
+    //    instance = G4
+    //    image = Deep Learning OSS Nvidia Driver AMI GPU PyTorch 2.4.1 (Ubuntu 22.04) 20241120
+    //    scaling = 1 ~ 1
+    // prd:
+    //    instance = P3
+    //    image = Deep Learning Proprietary Nvidia Driver AMI GPU PyTorch 2.2.2 (Ubuntu 20.04) 20241117
+    //    scaling = 0 ~ 1
+    const awsRegionNameValue = "ap-northeast-1"
+    const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
+    const imageId = props.env === "dev" ? "ami-0e46f35da304295ea" : "ami-05d957f58e939be0e";
+    const minCapacity = props.env === "dev" ? 1 : 0;
+
+    // Auto Scaling Group を作成
+    const asg = new autoscaling.AutoScalingGroup(this, "ComfyuiAsg", {
+      vpc: props.vpc,
+      instanceType: new ec2.InstanceType(instanceType),
+      machineImage: new ec2.GenericLinuxImage({awsRegionNameValue: imageId}),
+      minCapacity: minCapacity,
+      maxCapacity: 1,
+      securityGroup, // セキュリティグループを適用
+      role: instanceRole, // インスタンスロールを指定
+      // associatePublicIpAddress: true, // パブリック IP を割り当て
+      blockDevices: [
+        {
+          deviceName: '/dev/xvda',
+          volume: autoscaling.BlockDeviceVolume.ebs(100), // 100 GiB を指定
+        },
+      ]
+    });
+
+    // Auto Scaling Group を ECS クラスターに接続
+    cluster.addAsgCapacityProvider(
+      new ecs.AsgCapacityProvider(this, "ComfyuiAsgCapacityProvider", {
+        autoScalingGroup: asg,
+      })
+    );
+
+    // タスク定義を作成
+    // https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_ecs.ContainerDefinitionOptions.html
+    const taskDefinition = new ecs.Ec2TaskDefinition(this, 'ComfyuiTaskDefinition');
+    const container = taskDefinition.addContainer('ComfyuiContainer', {
+      image: ecs.ContainerImage.fromEcrRepository(props.repository),
+      gpuCount: 1,
+      memoryReservationMiB: 16384,
+      logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
+    });
+
+    container.addPortMappings({
+      containerPort: 8188,
+      protocol: ecs.Protocol.TCP,
+    });
+
+    // ECS サービスを作成
+    const service = new ecs.Ec2Service(this, 'ComfyuiEcsService', {
+      cluster,
+      taskDefinition,
+      desiredCount: minCapacity,
+    });
+
+    // ALB を作成
+    const alb = new elbv2.ApplicationLoadBalancer(this, 'ComfyuiAlb', {
+      vpc: props.vpc,
+      internetFacing: true,
+    });
+
+    const listener = alb.addListener('ComfyuiListener', {
+      port: 8188,
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      open: true,
+    });
+
+    const targetGroup = listener.addTargets('ComfyuiEcsTargets', {
+      port: 8188,
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      targets: [service],
+    });
+
+    // CloudWatch メトリクス: ALB のリクエスト数
+    const requestCountMetric = new cloudwatch.Metric({
+      namespace: 'AWS/ApplicationELB',
+      metricName: 'ComfyuiRequestCount',
+      dimensionsMap: {
+        LoadBalancer: alb.loadBalancerFullName,
+        TargetGroup: targetGroup.targetGroupFullName,
+      },
+      statistic: 'Sum',
+      period: cdk.Duration.minutes(60), // 1時間ごとに集計
+    });
+
+    asg.scaleOnMetric('ComfyuiScaleOnRequestCount', {
+      metric: requestCountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: -1, // インスタンスを減らす
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5),  // Grace period after scaling activity
+    });
+  }
+}
+
 type BackendStackProps = {
   env: Environment;
 } & cdk.StackProps;
@@ -222,6 +363,15 @@ export class BackendStack extends cdk.Stack {
 
     new Application(this, "Application", {
       repository,
+      vpc: vpc.vpc,
+      vpcConnector,
+      env: props.env,
+    });
+
+    const comfyuiRepository = ecr.Repository.fromRepositoryName(this, "ComfyuiRepository", "custom-comfyui-ecs");
+
+    new ComfyuiEcs(this, "ComfyuiEcs", {
+      repository: comfyuiRepository,
       vpc: vpc.vpc,
       vpcConnector,
       env: props.env,
