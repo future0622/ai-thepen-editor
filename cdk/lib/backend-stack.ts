@@ -230,8 +230,12 @@ export class ComfyuiEcs extends Construct {
       assumedBy: new iam.ServicePrincipal("ec2.amazonaws.com"),
     });
     // ECS に必要なポリシーをアタッチ
-    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"));
-    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerRegistryReadOnly"));
+    instanceRole.addManagedPolicy(
+      iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"),
+    );
+    instanceRole.addManagedPolicy(
+      iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerRegistryReadOnly"),
+    );
     instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonS3FullAccess"));
 
     // EC2 インスタンスの設定
@@ -243,7 +247,7 @@ export class ComfyuiEcs extends Construct {
     //    instance = P3
     //    image = Deep Learning Proprietary Nvidia Driver AMI GPU PyTorch 2.2.2 (Ubuntu 20.04) 20241117
     //    scaling = 0 ~ 1
-    const awsRegionNameValue = "ap-northeast-1"
+    const awsRegionNameValue = "ap-northeast-1";
     const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
     const imageId = props.env === "dev" ? "ami-0e46f35da304295ea" : "ami-05d957f58e939be0e";
     const minCapacity = props.env === "dev" ? 1 : 0;
@@ -252,7 +256,7 @@ export class ComfyuiEcs extends Construct {
     const asg = new autoscaling.AutoScalingGroup(this, "ComfyuiAsg", {
       vpc: props.vpc,
       instanceType: new ec2.InstanceType(instanceType),
-      machineImage: new ec2.GenericLinuxImage({awsRegionNameValue: imageId}),
+      machineImage: new ec2.GenericLinuxImage({ awsRegionNameValue: imageId }),
       minCapacity: minCapacity,
       maxCapacity: 1,
       securityGroup, // セキュリティグループを適用
@@ -260,23 +264,23 @@ export class ComfyuiEcs extends Construct {
       // associatePublicIpAddress: true, // パブリック IP を割り当て
       blockDevices: [
         {
-          deviceName: '/dev/xvda',
+          deviceName: "/dev/xvda",
           volume: autoscaling.BlockDeviceVolume.ebs(100), // 100 GiB を指定
         },
-      ]
+      ],
     });
 
     // Auto Scaling Group を ECS クラスターに接続
     cluster.addAsgCapacityProvider(
       new ecs.AsgCapacityProvider(this, "ComfyuiAsgCapacityProvider", {
         autoScalingGroup: asg,
-      })
+      }),
     );
 
     // タスク定義を作成
     // https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_ecs.ContainerDefinitionOptions.html
-    const taskDefinition = new ecs.Ec2TaskDefinition(this, 'ComfyuiTaskDefinition');
-    const container = taskDefinition.addContainer('ComfyuiContainer', {
+    const taskDefinition = new ecs.Ec2TaskDefinition(this, "ComfyuiTaskDefinition");
+    const container = taskDefinition.addContainer("ComfyuiContainer", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       gpuCount: 1,
       memoryReservationMiB: 16384,
@@ -289,25 +293,25 @@ export class ComfyuiEcs extends Construct {
     });
 
     // ECS サービスを作成
-    const service = new ecs.Ec2Service(this, 'ComfyuiEcsService', {
+    const service = new ecs.Ec2Service(this, "ComfyuiEcsService", {
       cluster,
       taskDefinition,
       desiredCount: minCapacity,
     });
 
     // ALB を作成
-    const alb = new elbv2.ApplicationLoadBalancer(this, 'ComfyuiAlb', {
+    const alb = new elbv2.ApplicationLoadBalancer(this, "ComfyuiAlb", {
       vpc: props.vpc,
       internetFacing: true,
     });
 
-    const listener = alb.addListener('ComfyuiListener', {
+    const listener = alb.addListener("ComfyuiListener", {
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
       open: true,
     });
 
-    const targetGroup = listener.addTargets('ComfyuiEcsTargets', {
+    const targetGroup = listener.addTargets("ComfyuiEcsTargets", {
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
       targets: [service],
@@ -315,17 +319,17 @@ export class ComfyuiEcs extends Construct {
 
     // CloudWatch メトリクス: ALB のリクエスト数
     const requestCountMetric = new cloudwatch.Metric({
-      namespace: 'AWS/ApplicationELB',
-      metricName: 'ComfyuiRequestCount',
+      namespace: "AWS/ApplicationELB",
+      metricName: "ComfyuiRequestCount",
       dimensionsMap: {
         LoadBalancer: alb.loadBalancerFullName,
         TargetGroup: targetGroup.targetGroupFullName,
       },
-      statistic: 'Sum',
+      statistic: "Sum",
       period: cdk.Duration.minutes(60), // 1時間ごとに集計
     });
 
-    asg.scaleOnMetric('ComfyuiScaleOnRequestCount', {
+    asg.scaleOnMetric("ComfyuiScaleOnRequestCount", {
       metric: requestCountMetric,
       scalingSteps: [
         {
@@ -338,7 +342,7 @@ export class ComfyuiEcs extends Construct {
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
-      cooldown: cdk.Duration.minutes(5),  // Grace period after scaling activity
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
     });
   }
 }
