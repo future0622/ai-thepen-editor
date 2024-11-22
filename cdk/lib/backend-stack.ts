@@ -280,7 +280,7 @@ export class ComfyuiEcs extends Construct {
     const container = taskDefinition.addContainer("ComfyuiContainer", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       gpuCount: 1,
-      memoryReservationMiB: 16384,
+      memoryReservationMiB: 14336,
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
     });
 
@@ -294,7 +294,7 @@ export class ComfyuiEcs extends Construct {
     const service = new ecs.Ec2Service(this, "ComfyuiEcsService", {
       cluster,
       taskDefinition,
-      desiredCount: 1,
+      desiredCount: 0,
     });
 
     // ALB を作成
