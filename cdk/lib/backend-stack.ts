@@ -256,7 +256,7 @@ export class ComfyuiEcs extends Construct {
     const asg = new autoscaling.AutoScalingGroup(this, "ComfyuiAsg", {
       vpc: props.vpc,
       instanceType: new ec2.InstanceType(instanceType),
-      machineImage: new ec2.GenericLinuxImage({ awsRegionNameValue: imageId }),
+      machineImage: new ec2.GenericLinuxImage({ [awsRegionNameValue]: imageId }),
       minCapacity: minCapacity,
       maxCapacity: 1,
       securityGroup, // セキュリティグループを適用
