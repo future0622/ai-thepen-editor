@@ -259,7 +259,6 @@ export class ComfyuiEcs extends Construct {
       maxCapacity: 1,
       securityGroup, // セキュリティグループを適用
       role: instanceRole, // インスタンスロールを指定
-      // associatePublicIpAddress: true, // パブリック IP を割り当て
       blockDevices: [
         {
           deviceName: "/dev/xvda",
@@ -287,6 +286,7 @@ export class ComfyuiEcs extends Construct {
 
     container.addPortMappings({
       containerPort: 8188,
+      hostPort: 8188,
       protocol: ecs.Protocol.TCP,
     });
 
@@ -294,7 +294,7 @@ export class ComfyuiEcs extends Construct {
     const service = new ecs.Ec2Service(this, "ComfyuiEcsService", {
       cluster,
       taskDefinition,
-      desiredCount: minCapacity,
+      desiredCount: 1,
     });
 
     // ALB を作成
