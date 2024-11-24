@@ -141,7 +141,7 @@ export const cropParamsState = atom<CropRequestParams>({
 
 export const upscaleParamsState = atom<UpscaleRequestParams>({
   key: RECOIL_ATOM_KEYS.UPSCALE_PARAMS,
-  default: { scale: 2 },
+  default: { scale: 4 },
 });
 
 export const taggingParamsState = atom<TaggingRequestParams>({
@@ -153,7 +153,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
     controlNetModel: FixingControlNetModelOptions.anytest,
-    controlNetStrength: 0.5,
+    controlNetStrength: 0.7,
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
@@ -168,7 +168,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
   default: {
     num: 1,
     controlNetModel: FixingControlNetModelOptions.anytest,
-    controlNetStrength: 0.5,
+    controlNetStrength: 0.7,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
@@ -186,7 +186,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
     controlNetModel: GeneratingControlNetModelOptions.anytest,
-    controlNetStrength: 0.5,
+    controlNetStrength: 0.7,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
