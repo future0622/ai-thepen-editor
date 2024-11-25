@@ -248,7 +248,8 @@ export class ComfyuiEcs extends Construct {
     const awsRegionNameValue = "ap-northeast-1";
     const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
     const imageId = props.env === "dev" ? "ami-0e46f35da304295ea" : "ami-05d957f58e939be0e";
-    const minCapacity = props.env === "dev" ? 1 : 0;
+    // const minCapacity = props.env === "dev" ? 1 : 0;
+    const minCapacity = props.env === "dev" ? 0 : 0;
 
     // Auto Scaling Group を作成
     const asg = new autoscaling.AutoScalingGroup(this, "ComfyuiAsg", {
@@ -257,7 +258,7 @@ export class ComfyuiEcs extends Construct {
       machineImage: new ec2.GenericLinuxImage({ [awsRegionNameValue]: imageId }),
       minCapacity: minCapacity,
       maxCapacity: 1,
-      securityGroup, // セキュリティグループを適用
+      securityGroup: securityGroup, // セキュリティグループを適用
       role: instanceRole, // インスタンスロールを指定
       blockDevices: [
         {
@@ -265,6 +266,10 @@ export class ComfyuiEcs extends Construct {
           volume: autoscaling.BlockDeviceVolume.ebs(100), // 100 GiB を指定
         },
       ],
+      // log を見るために追加
+      associatePublicIpAddress: true,
+      vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+      keyName: "custom-comfyui-login",
     });
 
     // Auto Scaling Group を ECS クラスターに接続
