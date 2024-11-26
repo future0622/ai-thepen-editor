@@ -210,43 +210,86 @@ export class ComfyuiEcs extends Construct {
   constructor(scope: Construct, id: string, props: FargateProps) {
     super(scope, id);
 
-    // ECS クラスターを作成
+    // セキュリティグループ
+    const albSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiAlbSecurityGroup", {
+      securityGroupName: "ComfyuiAlbSecurityGroup",
+      vpc: props.vpc,
+      allowAllOutbound: true,
+      description: "ALB security group for ComfyUI GPU Service",
+    });
+    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(80), "Allow from Public Subnet");
+    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.1.0/24"), ec2.Port.tcp(80), "Allow from Public Subnet");
+    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.2.0/24"), ec2.Port.tcp(80), "Allow from Private Subnet");
+    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.3.0/24"), ec2.Port.tcp(80), "Allow from Private Subnet");
+
+    const ecsSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiEcsSecurityGroup", {
+      securityGroupName: "ComfyuiEcsSecurityGroup",
+      vpc: props.vpc,
+      allowAllOutbound: true,
+      description: "ECS security group for Comfyui GPU Service",
+    });
+    ecsSecurityGroup.addIngressRule(albSecurityGroup, ec2.Port.allTcp(), "Allows all from ALB");
+
+    // ロール
+    const instanceRole = new iam.Role(this, "ComfyuiInstanceRole", {
+      roleName: "ComfyuiGpuInstanceRole",
+      assumedBy: new iam.ServicePrincipal("ec2.amazonaws.com"),
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonEC2ContainerRegistryReadOnly"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSSMManagedInstanceCore"),
+      ],
+    });
+
+    const taskExecutionRole = new iam.Role(this, "ComfyuiGpuTaskExecutionRole", {
+      roleName: "ComfyuiGpuTaskExecutionRole",
+      assumedBy: new iam.ServicePrincipal("ecs-tasks.amazonaws.com"),
+      managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonECSTaskExecutionRolePolicy")],
+    });
+
+    const taskRole = new iam.Role(this, "ComfyuiGpuTaskRole", {
+      roleName: "ComfyuiGpuTaskRole",
+      assumedBy: new iam.ServicePrincipal("ecs-tasks.amazonaws.com"),
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXrayWriteOnlyAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSSMReadOnlyAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonEC2ContainerRegistryReadOnly"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
+      ],
+      inlinePolicies: {
+        ECSExec: new iam.PolicyDocument({
+          statements: [
+            new iam.PolicyStatement({
+              effect: iam.Effect.ALLOW,
+              actions: [
+                "ssmmessages:CreateControlChannel",
+                "ssmmessages:CreateDataChannel",
+                "ssmmessages:OpenControlChannel",
+                "ssmmessages:OpenDataChannel",
+              ],
+              resources: ["*"],
+            }),
+          ],
+        }),
+      },
+    });
+
+    // ECS クラスター
     const cluster = new ecs.Cluster(this, "ComfyuiCluster", {
       vpc: props.vpc,
       clusterName: "ComfyuiCluster",
       containerInsights: true,
     });
 
-    // セキュリティグループを作成
-    const securityGroup = new ec2.SecurityGroup(this, "ComfyuiSecurityGroup", {
-      vpc: props.vpc,
-      allowAllOutbound: true, // 外向き通信を許可
-    });
-    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
-    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.1.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
-    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.2.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
-    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.3.0/24"), ec2.Port.tcp(8188), "Allow custom TCP access");
-    securityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(22), "Allow SSH access");
-
-    // EC2 インスタンスロールを作成
-    const instanceRole = new iam.Role(this, "ComfyuiInstanceRole", {
-      assumedBy: new iam.ServicePrincipal("ec2.amazonaws.com"),
-    });
-    // ECS に必要なポリシーをアタッチ
-    instanceRole.addManagedPolicy(
-      iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"),
-    );
-    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonEC2ContainerRegistryReadOnly"));
-    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
-    instanceRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSSMManagedInstanceCore"));
-
-    // EC2 インスタンスの設定
+    // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 0 : 0;
+    const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
-    // Auto Scaling Group を作成
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
       vpc: props.vpc,
+      autoScalingGroupName: "ComfyuiAutoScalingGroup",
       instanceType: new ec2.InstanceType(instanceType),
       machineImage: ec2.MachineImage.fromSsmParameter(
         "/aws/service/ecs/optimized-ami/amazon-linux-2/gpu/recommended/image_id",
@@ -256,13 +299,13 @@ export class ComfyuiEcs extends Construct {
       maxCapacity: 1,
       groupMetrics: [autoscaling.GroupMetrics.all()],
       cooldown: cdk.Duration.seconds(10),
-      securityGroup: securityGroup, // セキュリティグループを適用
-      role: instanceRole, // インスタンスロールを指定
+      securityGroup: ecsSecurityGroup,
+      role: instanceRole,
       vpcSubnets: { subnets: props.vpc.privateSubnets },
       blockDevices: [
         {
           deviceName: "/dev/xvda",
-          volume: autoscaling.BlockDeviceVolume.ebs(100), // 100 GiB を指定
+          volume: autoscaling.BlockDeviceVolume.ebs(100),
         },
       ],
     });
@@ -274,32 +317,33 @@ export class ComfyuiEcs extends Construct {
     });
     cluster.addAsgCapacityProvider(capacityProvider);
 
-    // タスク定義を作成
-    const taskExecutionRole = new iam.Role(this, "ComfyuiGpuTaskExecutionRole", {
-      roleName: "ComfyuiGpuTaskExecutionRole",
-      assumedBy: new iam.ServicePrincipal("ecs-tasks.amazonaws.com"),
-      managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonECSTaskExecutionRolePolicy")],
-    });
+    // タスク定義
     const taskDefinition = new ecs.Ec2TaskDefinition(this, "ComfyuiTaskDefinition", {
       family: "ComfyuiTask",
       executionRole: taskExecutionRole,
+      taskRole: taskRole,
     });
+
+    // コンテナ
     const container = taskDefinition.addContainer("ComfyuiContainer", {
       containerName: "ComfyuiContainer",
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       gpuCount: 1,
-      memoryReservationMiB: 14336,
+      memoryReservationMiB: memoryReservationMiB,
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
     });
-
     container.addPortMappings({
       containerPort: 8188,
     });
 
-    // ECS サービスを作成
+    // ECS サービス
     const service = new ecs.Ec2Service(this, "ComfyuiEcsService", {
-      cluster,
-      taskDefinition,
+      cluster: cluster,
+      serviceName: "ComfyuiEcsService",
+      taskDefinition: taskDefinition,
+      desiredCount: 1,
+      maxHealthyPercent: 100,
+      minHealthyPercent: 0,
       enableExecuteCommand: true,
       capacityProviderStrategies: [
         {
@@ -309,13 +353,7 @@ export class ComfyuiEcs extends Construct {
       ],
     });
 
-    // ALB を作成
-    const albSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiAlbSecurityGroup", {
-      securityGroupName: "ComfyuiAlbSecurityGroup",
-      vpc: props.vpc,
-      allowAllOutbound: true,
-      description: "ALB security group for ComfyUI GPU Service",
-    });
+    // ALB
     const alb = new elbv2.ApplicationLoadBalancer(this, "ComfyuiAlb", {
       securityGroup: albSecurityGroup,
       vpc: props.vpc,
@@ -327,7 +365,7 @@ export class ComfyuiEcs extends Construct {
 
     const listener = alb.addListener("ComfyuiListener", {
       protocol: elbv2.ApplicationProtocol.HTTP,
-      open: true,
+      open: false,
     });
 
     const targetGroup = listener.addTargets("ComfyuiEcsTargets", {
@@ -350,7 +388,7 @@ export class ComfyuiEcs extends Construct {
       deregistrationDelay: cdk.Duration.seconds(15),
     });
 
-    // CloudWatch メトリクス: ALB のリクエスト数
+    // CloudWatch メトリクス: ALB へのリクエスト数
     const requestCountMetric = new cloudwatch.Metric({
       namespace: "AWS/ApplicationELB",
       metricName: "ComfyuiRequestCount",
@@ -359,9 +397,10 @@ export class ComfyuiEcs extends Construct {
         TargetGroup: targetGroup.targetGroupFullName,
       },
       statistic: "Sum",
-      period: cdk.Duration.minutes(60), // 1時間ごとに集計
+      period: cdk.Duration.minutes(10), // 10 分間のリクエストを集計
     });
 
+    // スケーリング設定：ALB へのリクエスト数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
     autoScalingGroup.scaleOnMetric("ComfyuiScaleOnRequestCount", {
       metric: requestCountMetric,
       scalingSteps: [
@@ -377,6 +416,27 @@ export class ComfyuiEcs extends Construct {
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
       cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
     });
+
+    service
+      .autoScaleTaskCount({
+        minCapacity: minCapacity,
+        maxCapacity: 1,
+      })
+      .scaleOnMetric("ComfyuiTaskScaleOnRequestCount", {
+        metric: requestCountMetric,
+        scalingSteps: [
+          {
+            upper: 0, // リクエスト数が 0 の場合
+            change: -1, // インスタンスを減らす
+          },
+          {
+            lower: 1, // リクエスト数が 1 以上 の場合
+            change: 1, // インスタンスを増やす
+          },
+        ],
+        adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+        cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+      });
   }
 }
 
