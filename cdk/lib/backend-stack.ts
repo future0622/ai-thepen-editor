@@ -245,7 +245,7 @@ export class ComfyuiEcs extends Construct {
     const minCapacity = props.env === "dev" ? 0 : 0;
 
     // Auto Scaling Group を作成
-    const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAsg", {
+    const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
       vpc: props.vpc,
       instanceType: new ec2.InstanceType(instanceType),
       machineImage: ec2.MachineImage.fromSsmParameter(
@@ -341,7 +341,7 @@ export class ComfyuiEcs extends Construct {
         }),
       ],
       healthCheck: {
-        healthyThresholdCount: 1,
+        healthyThresholdCount: 2,
         unhealthyThresholdCount: 5,
         interval: cdk.Duration.seconds(60),
         path: "/",
