@@ -281,7 +281,7 @@ export class ComfyuiEcs extends Construct {
 
     // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
-    const minCapacity = props.env === "dev" ? 0 : 0;
+    const minCapacity = props.env === "dev" ? 1 : 0;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -396,6 +396,14 @@ export class ComfyuiEcs extends Construct {
         TargetGroup: targetGroup.targetGroupFullName,
       },
       statistic: "Sum",
+      period: cdk.Duration.minutes(120), // 2 時間のリクエストを集計
+    });
+
+    const responseHTTP503CountMetric = new cloudwatch.Metric({
+      namespace: "AWS/ApplicationELB",
+      metricName: "HTTPCode_ELB_503_Count",
+      dimensionsMap: { LoadBalancer: alb.loadBalancerFullName },
+      statistic: "Sum",
       period: cdk.Duration.minutes(10), // 10 分間のリクエストを集計
     });
 
@@ -415,27 +423,56 @@ export class ComfyuiEcs extends Construct {
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
       cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
     });
+    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnHTTP503Count", {
+      metric: responseHTTP503CountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: 0, // 何もしない
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
 
-    service
-      .autoScaleTaskCount({
-        minCapacity: minCapacity,
-        maxCapacity: 1,
-      })
-      .scaleOnMetric("ComfyuiTaskScaleOnRequestCount", {
-        metric: requestCountMetric,
-        scalingSteps: [
-          {
-            upper: 0, // リクエスト数が 0 の場合
-            change: -1, // インスタンスを減らす
-          },
-          {
-            lower: 1, // リクエスト数が 1 以上 の場合
-            change: 1, // インスタンスを増やす
-          },
-        ],
-        adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
-        cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
-      });
+    const scalableTaskCount = service.autoScaleTaskCount({
+      minCapacity: minCapacity,
+      maxCapacity: 1,
+    });
+    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnRequestCount", {
+      metric: requestCountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: -1, // インスタンスを減らす
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
+    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnHTTP503Count", {
+      metric: responseHTTP503CountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: 0, // 何もしない
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
   }
 }
 
