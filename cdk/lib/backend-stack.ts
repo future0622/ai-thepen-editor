@@ -306,6 +306,8 @@ export class ComfyuiEcs extends Construct {
         },
       ],
     });
+    // Note: インスタンスが 0 にならない場合は手動で instance のスケールイン保護を無効化する
+    // https://docs.aws.amazon.com/ja_jp/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html
 
     // Auto Scaling Group を ECS クラスターに接続
     const capacityProvider = new ecs.AsgCapacityProvider(this, "ComfyuiAsgCapacityProvider", {
