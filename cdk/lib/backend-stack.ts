@@ -5,10 +5,14 @@ import {
   aws_ec2 as ec2,
   aws_ecr as ecr,
   aws_ecs as ecs,
+  aws_autoscaling as autoscaling,
   aws_ecs_patterns as ecsPatterns,
   aws_elasticloadbalancingv2 as elbv2,
   aws_route53 as route53,
   aws_ssm as ssm,
+  aws_iam as iam,
+  aws_cloudwatch as cloudwatch,
+  aws_logs as logs,
 } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
@@ -202,6 +206,276 @@ export class Application extends Construct {
   }
 }
 
+export class ComfyuiEcs extends Construct {
+  constructor(scope: Construct, id: string, props: FargateProps) {
+    super(scope, id);
+
+    // セキュリティグループ
+    // TODO: backend API からのアクセスに絞る
+    const albSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiAlbSecurityGroup", {
+      securityGroupName: "ComfyuiAlbSecurityGroup",
+      vpc: props.vpc,
+      allowAllOutbound: true,
+      description: "ALB security group for ComfyUI GPU Service",
+    });
+
+    const ecsSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiEcsSecurityGroup", {
+      securityGroupName: "ComfyuiEcsSecurityGroup",
+      vpc: props.vpc,
+      allowAllOutbound: true,
+      description: "ECS security group for Comfyui GPU Service",
+    });
+    ecsSecurityGroup.addIngressRule(albSecurityGroup, ec2.Port.allTcp(), "Allows all from ALB");
+
+    // ロール
+    const instanceRole = new iam.Role(this, "ComfyuiInstanceRole", {
+      roleName: "ComfyuiGpuInstanceRole",
+      assumedBy: new iam.ServicePrincipal("ec2.amazonaws.com"),
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonEC2ContainerServiceforEC2Role"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonEC2ContainerRegistryReadOnly"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSSMManagedInstanceCore"),
+      ],
+    });
+
+    const taskExecutionRole = new iam.Role(this, "ComfyuiGpuTaskExecutionRole", {
+      roleName: "ComfyuiGpuTaskExecutionRole",
+      assumedBy: new iam.ServicePrincipal("ecs-tasks.amazonaws.com"),
+      managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AmazonECSTaskExecutionRolePolicy")],
+    });
+
+    const taskRole = new iam.Role(this, "ComfyuiGpuTaskRole", {
+      roleName: "ComfyuiGpuTaskRole",
+      assumedBy: new iam.ServicePrincipal("ecs-tasks.amazonaws.com"),
+      managedPolicies: [
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AWSXrayWriteOnlyAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSSMReadOnlyAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonEC2ContainerRegistryReadOnly"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
+      ],
+      inlinePolicies: {
+        ECSExec: new iam.PolicyDocument({
+          statements: [
+            new iam.PolicyStatement({
+              effect: iam.Effect.ALLOW,
+              actions: [
+                "ssmmessages:CreateControlChannel",
+                "ssmmessages:CreateDataChannel",
+                "ssmmessages:OpenControlChannel",
+                "ssmmessages:OpenDataChannel",
+              ],
+              resources: ["*"],
+            }),
+          ],
+        }),
+      },
+    });
+
+    // ECS クラスター
+    const cluster = new ecs.Cluster(this, "ComfyuiCluster", {
+      vpc: props.vpc,
+      clusterName: "ComfyuiCluster",
+      containerInsights: true,
+    });
+
+    // Auto Scaling Group
+    const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
+    const minCapacity = props.env === "dev" ? 1 : 0;
+    const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
+
+    const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
+      vpc: props.vpc,
+      autoScalingGroupName: "ComfyuiAutoScalingGroup",
+      instanceType: new ec2.InstanceType(instanceType),
+      machineImage: ec2.MachineImage.fromSsmParameter(
+        "/aws/service/ecs/optimized-ami/amazon-linux-2/gpu/recommended/image_id",
+        { os: ec2.OperatingSystemType.LINUX },
+      ),
+      minCapacity: minCapacity,
+      maxCapacity: 1,
+      groupMetrics: [autoscaling.GroupMetrics.all()],
+      cooldown: cdk.Duration.seconds(10),
+      securityGroup: ecsSecurityGroup,
+      role: instanceRole,
+      vpcSubnets: { subnets: props.vpc.privateSubnets },
+      blockDevices: [
+        {
+          deviceName: "/dev/xvda",
+          volume: autoscaling.BlockDeviceVolume.ebs(100),
+        },
+      ],
+    });
+    // Note: インスタンスが 0 にならない場合は手動で instance のスケールイン保護を無効化する
+    // https://docs.aws.amazon.com/ja_jp/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html
+
+    // Auto Scaling Group を ECS クラスターに接続
+    const capacityProvider = new ecs.AsgCapacityProvider(this, "ComfyuiAsgCapacityProvider", {
+      capacityProviderName: "ComfyuiAsgCapacityProvider",
+      autoScalingGroup: autoScalingGroup,
+    });
+    cluster.addAsgCapacityProvider(capacityProvider);
+
+    // タスク定義
+    const taskDefinition = new ecs.Ec2TaskDefinition(this, "ComfyuiTaskDefinition", {
+      family: "ComfyuiTask",
+      executionRole: taskExecutionRole,
+      taskRole: taskRole,
+    });
+
+    // コンテナ
+    const container = taskDefinition.addContainer("ComfyuiContainer", {
+      containerName: "ComfyuiContainer",
+      image: ecs.ContainerImage.fromEcrRepository(props.repository),
+      gpuCount: 1,
+      memoryReservationMiB: memoryReservationMiB,
+      logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
+    });
+    container.addPortMappings({
+      containerPort: 8188,
+    });
+
+    // ECS サービス
+    const service = new ecs.Ec2Service(this, "ComfyuiEcsService", {
+      cluster: cluster,
+      serviceName: "ComfyuiEcsService",
+      taskDefinition: taskDefinition,
+      desiredCount: 1,
+      maxHealthyPercent: 100,
+      minHealthyPercent: 0,
+      enableExecuteCommand: true,
+      capacityProviderStrategies: [
+        {
+          capacityProvider: "ComfyuiAsgCapacityProvider",
+          weight: 1,
+        },
+      ],
+    });
+
+    // ALB
+    const alb = new elbv2.ApplicationLoadBalancer(this, "ComfyuiAlb", {
+      securityGroup: albSecurityGroup,
+      vpc: props.vpc,
+      loadBalancerName: "ComfyuiAlb",
+      internetFacing: true,
+      deletionProtection: false,
+      idleTimeout: cdk.Duration.seconds(600), // 10 分
+    });
+
+    const listener = alb.addListener("ComfyuiListener", {
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      open: true,
+    });
+
+    const targetGroup = listener.addTargets("ComfyuiEcsTargets", {
+      targetGroupName: "ComfyuiAlbTargetGroup",
+      port: 8188,
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      targets: [
+        service.loadBalancerTarget({
+          containerName: "ComfyuiContainer",
+          containerPort: 8188,
+        }),
+      ],
+      healthCheck: {
+        healthyThresholdCount: 2,
+        unhealthyThresholdCount: 5,
+        interval: cdk.Duration.seconds(60),
+        path: "/",
+        timeout: cdk.Duration.seconds(30),
+      },
+      deregistrationDelay: cdk.Duration.seconds(15),
+    });
+
+    // CloudWatch メトリクス: ALB へのリクエスト数
+    const requestCountMetric = new cloudwatch.Metric({
+      namespace: "AWS/ApplicationELB",
+      metricName: "RequestCount",
+      dimensionsMap: {
+        LoadBalancer: alb.loadBalancerFullName,
+        TargetGroup: targetGroup.targetGroupFullName,
+      },
+      statistic: "Sum",
+      period: cdk.Duration.minutes(120), // 2 時間のリクエストを集計
+    });
+
+    const responseHTTP503CountMetric = new cloudwatch.Metric({
+      namespace: "AWS/ApplicationELB",
+      metricName: "HTTPCode_ELB_503_Count",
+      dimensionsMap: { LoadBalancer: alb.loadBalancerFullName },
+      statistic: "Sum",
+      period: cdk.Duration.minutes(10), // 10 分間のリクエストを集計
+    });
+
+    // スケーリング設定：ALB へのリクエスト数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
+    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnRequestCount", {
+      metric: requestCountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: -1, // インスタンスを減らす
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
+    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnHTTP503Count", {
+      metric: responseHTTP503CountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: 0, // 何もしない
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
+
+    const scalableTaskCount = service.autoScaleTaskCount({
+      minCapacity: minCapacity,
+      maxCapacity: 1,
+    });
+    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnRequestCount", {
+      metric: requestCountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: -1, // インスタンスを減らす
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
+    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnHTTP503Count", {
+      metric: responseHTTP503CountMetric,
+      scalingSteps: [
+        {
+          upper: 0, // リクエスト数が 0 の場合
+          change: 0, // 何もしない
+        },
+        {
+          lower: 1, // リクエスト数が 1 以上 の場合
+          change: 1, // インスタンスを増やす
+        },
+      ],
+      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
+      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    });
+  }
+}
+
 type BackendStackProps = {
   env: Environment;
 } & cdk.StackProps;
@@ -222,6 +496,15 @@ export class BackendStack extends cdk.Stack {
 
     new Application(this, "Application", {
       repository,
+      vpc: vpc.vpc,
+      vpcConnector,
+      env: props.env,
+    });
+
+    const comfyuiRepository = ecr.Repository.fromRepositoryName(this, "ComfyuiRepository", "custom-comfyui-ecs");
+
+    new ComfyuiEcs(this, "ComfyuiEcs", {
+      repository: comfyuiRepository,
       vpc: vpc.vpc,
       vpcConnector,
       env: props.env,

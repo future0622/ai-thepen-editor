@@ -17,8 +17,17 @@ class GitHubActionsDeployer extends Construct {
       maxSessionDuration: Duration.hours(2),
     });
 
+    const comfyuiRole = new GithubActionsRole(this, "ComfyuiEcrDeployRole", {
+      provider: provider,
+      owner: "thepen-inc",
+      repo: "custom-comfyui",
+      roleName: "ComfyuiEcrDeployRole",
+      maxSessionDuration: Duration.hours(2),
+    });
+
     // TODO: Restrict the permissions
     role.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AdministratorAccess"));
+    comfyuiRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AdministratorAccess"));
   }
 }
 
