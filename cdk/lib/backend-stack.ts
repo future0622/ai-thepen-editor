@@ -211,16 +211,13 @@ export class ComfyuiEcs extends Construct {
     super(scope, id);
 
     // セキュリティグループ
+    // TODO: backend API からのアクセスに絞る
     const albSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiAlbSecurityGroup", {
       securityGroupName: "ComfyuiAlbSecurityGroup",
       vpc: props.vpc,
       allowAllOutbound: true,
       description: "ALB security group for ComfyUI GPU Service",
     });
-    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.0.0/24"), ec2.Port.tcp(80), "Allow from Public Subnet");
-    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.1.0/24"), ec2.Port.tcp(80), "Allow from Public Subnet");
-    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.2.0/24"), ec2.Port.tcp(80), "Allow from Private Subnet");
-    albSecurityGroup.addIngressRule(ec2.Peer.ipv4("10.0.3.0/24"), ec2.Port.tcp(80), "Allow from Private Subnet");
 
     const ecsSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiEcsSecurityGroup", {
       securityGroupName: "ComfyuiEcsSecurityGroup",
@@ -365,7 +362,7 @@ export class ComfyuiEcs extends Construct {
 
     const listener = alb.addListener("ComfyuiListener", {
       protocol: elbv2.ApplicationProtocol.HTTP,
-      open: false,
+      open: true,
     });
 
     const targetGroup = listener.addTargets("ComfyuiEcsTargets", {
@@ -391,7 +388,7 @@ export class ComfyuiEcs extends Construct {
     // CloudWatch メトリクス: ALB へのリクエスト数
     const requestCountMetric = new cloudwatch.Metric({
       namespace: "AWS/ApplicationELB",
-      metricName: "ComfyuiRequestCount",
+      metricName: "RequestCount",
       dimensionsMap: {
         LoadBalancer: alb.loadBalancerFullName,
         TargetGroup: targetGroup.targetGroupFullName,
