@@ -324,12 +324,19 @@ export class ComfyuiEcs extends Construct {
     });
 
     // コンテナ
+    const projectEnv = new ssm.StringParameter(this, "projectEnv", {
+      parameterName: "PROJECT_ENV",
+      stringValue: props.env,
+    });
     const container = taskDefinition.addContainer("ComfyuiContainer", {
       containerName: "ComfyuiContainer",
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       gpuCount: 1,
       memoryReservationMiB: memoryReservationMiB,
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
+      secrets: {
+        PROJECT_ENV: ecs.Secret.fromSsmParameter(projectEnv),
+      },
     });
     container.addPortMappings({
       containerPort: 8188,
