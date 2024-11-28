@@ -211,13 +211,13 @@ export class ComfyuiEcs extends Construct {
     super(scope, id);
 
     // セキュリティグループ
-    // TODO: backend API からのアクセスに絞る
     const albSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiAlbSecurityGroup", {
       securityGroupName: "ComfyuiAlbSecurityGroup",
       vpc: props.vpc,
       allowAllOutbound: true,
       description: "ALB security group for ComfyUI GPU Service",
     });
+    albSecurityGroup.addIngressRule(ec2.Peer.ipv4(props.vpc.vpcCidrBlock), ec2.Port.tcp(80), "Allow HTTP from VPC");
 
     const ecsSecurityGroup = new ec2.SecurityGroup(this, "ComfyuiEcsSecurityGroup", {
       securityGroupName: "ComfyuiEcsSecurityGroup",
@@ -360,12 +360,15 @@ export class ComfyuiEcs extends Construct {
     });
 
     // ALB
-    const alb = new elbv2.ApplicationLoadBalancer(this, "ComfyuiAlb", {
+    const alb = new elbv2.ApplicationLoadBalancer(this, "ComfyuiPrivateAlb", {
       securityGroup: albSecurityGroup,
       vpc: props.vpc,
-      loadBalancerName: "ComfyuiAlb",
-      internetFacing: true,
+      loadBalancerName: "ComfyuiPrivateAlb",
+      internetFacing: false,
       deletionProtection: false,
+      vpcSubnets: {
+        subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS,
+      },
       idleTimeout: cdk.Duration.seconds(600), // 10 分
     });
 
@@ -375,7 +378,7 @@ export class ComfyuiEcs extends Construct {
     });
 
     const targetGroup = listener.addTargets("ComfyuiEcsTargets", {
-      targetGroupName: "ComfyuiAlbTargetGroup",
+      targetGroupName: "ComfyuiPrivateAlbTargetGroup",
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
       targets: [
