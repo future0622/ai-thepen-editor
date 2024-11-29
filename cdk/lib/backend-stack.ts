@@ -398,7 +398,7 @@ export class ComfyuiEcs extends Construct {
     });
 
     // CloudWatch メトリクス
-    const responseActiveConnectionCountMetric = new cloudwatch.Metric({
+    const activeConnectionCountMetric = new cloudwatch.Metric({
       namespace: "AWS/ApplicationELB",
       metricName: "ActiveConnectionCount",
       dimensionsMap: { LoadBalancer: alb.loadBalancerFullName },
@@ -406,9 +406,15 @@ export class ComfyuiEcs extends Construct {
       period: cdk.Duration.minutes(120), // 2 時間の接続数を集計
     });
 
+    const activeConnectionFillNullCountMetric = new cloudwatch.MathExpression({
+      expression: "IF(m1, m1, 0)",
+      usingMetrics: { m1: activeConnectionCountMetric },
+      period: cdk.Duration.minutes(120),
+    });
+
     // スケーリング設定：ALB への接続数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
     autoScalingGroup.scaleOnMetric("ComfyuiScaleOnActiveConnectionCount", {
-      metric: responseActiveConnectionCountMetric,
+      metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
           upper: 0, // 接続数が 0 の場合
@@ -428,7 +434,7 @@ export class ComfyuiEcs extends Construct {
       maxCapacity: 1,
     });
     scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnActiveConnectionCount", {
-      metric: responseActiveConnectionCountMetric,
+      metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
