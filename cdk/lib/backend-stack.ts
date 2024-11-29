@@ -397,51 +397,31 @@ export class ComfyuiEcs extends Construct {
       deregistrationDelay: cdk.Duration.seconds(15),
     });
 
-    // CloudWatch メトリクス: ALB へのリクエスト数
-    const requestCountMetric = new cloudwatch.Metric({
+    // CloudWatch メトリクス
+    const activeConnectionCountMetric = new cloudwatch.Metric({
       namespace: "AWS/ApplicationELB",
-      metricName: "RequestCount",
-      dimensionsMap: {
-        LoadBalancer: alb.loadBalancerFullName,
-        TargetGroup: targetGroup.targetGroupFullName,
-      },
-      statistic: "Sum",
-      period: cdk.Duration.minutes(120), // 2 時間のリクエストを集計
-    });
-
-    const responseHTTP503CountMetric = new cloudwatch.Metric({
-      namespace: "AWS/ApplicationELB",
-      metricName: "HTTPCode_ELB_503_Count",
+      metricName: "ActiveConnectionCount",
       dimensionsMap: { LoadBalancer: alb.loadBalancerFullName },
       statistic: "Sum",
-      period: cdk.Duration.minutes(10), // 10 分間のリクエストを集計
+      period: cdk.Duration.minutes(120), // 2 時間の接続数を集計
     });
 
-    // スケーリング設定：ALB へのリクエスト数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
-    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnRequestCount", {
-      metric: requestCountMetric,
-      scalingSteps: [
-        {
-          upper: 0, // リクエスト数が 0 の場合
-          change: -1, // インスタンスを減らす
-        },
-        {
-          lower: 1, // リクエスト数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
-        },
-      ],
-      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
-      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
+    const activeConnectionFillNullCountMetric = new cloudwatch.MathExpression({
+      expression: "IF(m1, m1, 0)",
+      usingMetrics: { m1: activeConnectionCountMetric },
+      period: cdk.Duration.minutes(120),
     });
-    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnHTTP503Count", {
-      metric: responseHTTP503CountMetric,
+
+    // スケーリング設定：ALB への接続数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
+    autoScalingGroup.scaleOnMetric("ComfyuiScaleOnActiveConnectionCount", {
+      metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
-          upper: 0, // リクエスト数が 0 の場合
-          change: 0, // 何もしない
+          upper: 0, // 接続数が 0 の場合
+          change: -1, // インスタンス数を減らす
         },
         {
-          lower: 1, // リクエスト数が 1 以上 の場合
+          lower: 1, // 接続数が 1 以上 の場合
           change: 1, // インスタンスを増やす
         },
       ],
@@ -453,27 +433,12 @@ export class ComfyuiEcs extends Construct {
       minCapacity: minCapacity,
       maxCapacity: 1,
     });
-    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnRequestCount", {
-      metric: requestCountMetric,
+    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnActiveConnectionCount", {
+      metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
           change: -1, // インスタンスを減らす
-        },
-        {
-          lower: 1, // リクエスト数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
-        },
-      ],
-      adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
-      cooldown: cdk.Duration.minutes(5), // Grace period after scaling activity
-    });
-    scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnHTTP503Count", {
-      metric: responseHTTP503CountMetric,
-      scalingSteps: [
-        {
-          upper: 0, // リクエスト数が 0 の場合
-          change: 0, // 何もしない
         },
         {
           lower: 1, // リクエスト数が 1 以上 の場合
