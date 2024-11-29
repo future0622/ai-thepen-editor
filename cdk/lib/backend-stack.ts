@@ -407,7 +407,7 @@ export class ComfyuiEcs extends Construct {
     });
 
     const activeConnectionFillNullCountMetric = new cloudwatch.MathExpression({
-      expression: "IF(m1, m1, 0)",
+      expression: "FILL(m1, 0)",
       usingMetrics: { m1: activeConnectionCountMetric },
       period: cdk.Duration.minutes(120),
     });
