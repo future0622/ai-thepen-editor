@@ -403,13 +403,13 @@ export class ComfyuiEcs extends Construct {
       metricName: "ActiveConnectionCount",
       dimensionsMap: { LoadBalancer: alb.loadBalancerFullName },
       statistic: "Sum",
-      period: cdk.Duration.minutes(120), // 2 時間の接続数を集計
+      period: cdk.Duration.minutes(60), // 1 時間の接続数を集計
     });
 
     const activeConnectionFillNullCountMetric = new cloudwatch.MathExpression({
       expression: "FILL(m1, 0)",
       usingMetrics: { m1: activeConnectionCountMetric },
-      period: cdk.Duration.minutes(120),
+      period: cdk.Duration.minutes(60),
     });
 
     // スケーリング設定：ALB への接続数によって Auto Scaling Group と Task 数をそれぞれスケールさせる
