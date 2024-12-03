@@ -280,7 +280,7 @@ export class ComfyuiEcs extends Construct {
     });
 
     // Auto Scaling Group
-    const instanceType = props.env === "dev" ? "g4dn.xlarge" : "p3.2xlarge";
+    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 0;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
