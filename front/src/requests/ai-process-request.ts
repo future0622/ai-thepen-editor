@@ -81,7 +81,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
-  ): Promise<Blob[]> {
+  ): Promise<{ images: Blob[]; config: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
@@ -106,14 +106,26 @@ export const AIProcessRequest = {
     const zip = new JSZip();
     const content = await zip.loadAsync(zipBlob);
     const imageFiles: Blob[] = [];
+    let configJson = "";
     for (const fileName in content.files) {
-      const file = content.files[fileName];
-      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
-      imageFiles.push(imageBlob);
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
     }
-    return imageFiles;
+    return { images: imageFiles, config: configJson };
   },
-  async faceInpaint(accessToken: string, imageFile: File, requestParams: FaceInpaintRequestParams): Promise<Blob[]> {
+  async faceInpaint(
+    accessToken: string,
+    imageFile: File,
+    requestParams: FaceInpaintRequestParams,
+  ): Promise<{ images: Blob[]; config: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
@@ -138,12 +150,21 @@ export const AIProcessRequest = {
     const zip = new JSZip();
     const content = await zip.loadAsync(zipBlob);
     const imageFiles: Blob[] = [];
+    let configJson = "";
     for (const fileName in content.files) {
-      const file = content.files[fileName];
-      const imageBlob = await file.async("blob"); // バイナリデータをblob形式で取得
-      imageFiles.push(imageBlob);
+      if (fileName.includes("config")) {
+        // バイナリデータをblob形式で取得
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
     }
-    return imageFiles;
+    return { images: imageFiles, config: configJson };
   },
   async placing(accessToken: string, imageFile: File, croppedArea: [number, number, number, number]): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");

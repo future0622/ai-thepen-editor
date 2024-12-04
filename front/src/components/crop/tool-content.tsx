@@ -66,6 +66,7 @@ const CropToolContent = () => {
           operation: EditorMenu.crop,
           croppedArea: cropRequestParams.cropTargetRect,
           createdAt: new Date().toISOString(),
+          config: null,
         },
         ...prev.map((history) => history),
       ]);

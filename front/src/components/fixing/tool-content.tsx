@@ -94,6 +94,7 @@ const FixingToolContent = () => {
         operation: EditorMenu.fill,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
+        config: null,
       },
       ...prev.map((history) => history),
     ]);

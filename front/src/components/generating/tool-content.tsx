@@ -32,6 +32,7 @@ const GeneratingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
+  const [outputConfig, setOutputConfig] = useState<string>("");
 
   const [generatingProcess, setGeneratingProcess] = useRecoilState(generatingProcessState);
   const isCanceledRef = useRef(false);
@@ -44,7 +45,7 @@ const GeneratingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const generatedImages = await AIProcessRequest.generating(
+      const generatedOutputs = await AIProcessRequest.generating(
         accessToken,
         currentInputImage.file,
         generatingRequestParams,
@@ -58,10 +59,12 @@ const GeneratingToolContent = () => {
         }));
         return;
       }
+      const generatedImages = generatedOutputs.images;
       if (generatedImages.length === 0) {
         throw new Error("生成画像が0件です");
       }
       setOutputImages(generatedImages);
+      setOutputConfig(generatedOutputs.config);
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
@@ -88,6 +91,7 @@ const GeneratingToolContent = () => {
         croppedArea: currentInputImage.croppedArea,
         operation: EditorMenu.generate,
         createdAt: new Date().toISOString(),
+        config: outputConfig,
       },
       ...prev.map((history) => history),
     ]);
