@@ -54,7 +54,7 @@ class GeneratingService:
             """
         )
 
-        output_filepaths = penclient.generating(
+        output_filepaths, config_filepath = penclient.generating(
             image_filepath=input_filepath,
             output_folder=tmp_folder_path,
             num=num,
@@ -68,6 +68,12 @@ class GeneratingService:
             cropped_area=cropped_int_area,
             place_in_panel=place_in_panel,
             boldness=boldness,
+        )
+        self._logger.info(
+            f"""
+            output_filepaths: {output_filepaths},
+            config_filepath: {config_filepath}, 
+            """
         )
 
         elapsed_time = get_elapsed_time(start)
