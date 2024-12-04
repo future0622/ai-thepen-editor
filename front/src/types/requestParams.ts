@@ -29,6 +29,11 @@ export type FixingRequestParams = {
   oftenUsePrompts: string[];
 };
 
+export type LineRemoveParams = {
+  currentLineWidth: number; // 10-80
+  cache: number[][];
+};
+
 export type GeneratingRequestParams = {
   controlNetModel: GeneratingControlNetModelOptions;
   controlNetStrength: number; // 0-1

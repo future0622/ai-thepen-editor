@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Circle, Image, Layer, Line, Rect, Stage } from "react-konva";
@@ -10,6 +11,7 @@ import {
   faceInpaintParamsState,
   fixingParamsState,
   leftSideMenuState,
+  lineRemoveParamsState,
   mainContentWidthState,
   rightSideMenuState,
 } from "../../states/global-state";
@@ -53,7 +55,7 @@ const InputImageCanvas: React.FC<{
   const RED_RGBA = [255, 0, 0, 1];
   const GREEN_RGBA = [0, 255, 0, 1];
 
-  const stageRef = useRef(null);
+  const stageRef = useRef<Konva.Stage>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
@@ -62,6 +64,8 @@ const InputImageCanvas: React.FC<{
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
+  const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
+  const [currentLineRemoveTargetLines, setCurrentLineRemoveTargetLines] = useState<number[]>([]); // [x,y]
 
   const setCropParams = useSetRecoilState(cropParamsState);
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
@@ -148,6 +152,8 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      setCurrentLineRemoveTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     }
     setIsDrawing(true);
   };
@@ -173,6 +179,8 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      setCurrentLineRemoveTargetLines([...currentLineRemoveTargetLines, pos.x, pos.y]);
     }
   };
 
@@ -260,6 +268,13 @@ const InputImageCanvas: React.FC<{
           { points: scaledFaceInpaintTargetPoints, lineWidth: scaledLineWidth },
         ],
       }));
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      console.log("line remove");
+      console.log(currentLineRemoveTargetLines);
+      setLineRemoveParams((prev) => ({
+        ...prev,
+        cache: [...prev.cache, currentLineRemoveTargetLines],
+      }));
     }
   };
 
@@ -275,8 +290,25 @@ const InputImageCanvas: React.FC<{
     setIsHovering(false);
   };
 
+  const downloadImage = () => {
+    if (!stageRef.current) return;
+
+    // Konva.Stage を画像として取得
+    const uri = stageRef.current.toDataURL();
+
+    // ダウンロードリンクを作成
+    const link = document.createElement("a");
+    link.download = "canvas-image.png";
+    link.href = uri;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <Fragment>
+      <button onClick={downloadImage}>Download Image</button>
+
       <Box
         mt={2}
         height={"70vh"}
@@ -329,6 +361,15 @@ const InputImageCanvas: React.FC<{
                 lineCap="round"
               />
             )}
+            {currentLineRemoveTargetLines.length > 0 && (
+              <Line
+                points={currentLineRemoveTargetLines}
+                stroke={"white"}
+                strokeWidth={lineRemoveParams.currentLineWidth}
+                lineCap="round"
+                lineJoin="round"
+              />
+            )}
 
             {!!confirmedFillTargetLines &&
               confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
@@ -367,6 +408,15 @@ const InputImageCanvas: React.FC<{
                 x={cursorPosition.x}
                 y={cursorPosition.y}
                 radius={fixingParams.currentLineWidth / 2}
+                stroke="black"
+                strokeWidth={1}
+              />
+            )}
+            {isHovering && editorMenu === EditorMenu.lineRemove && (
+              <Circle
+                x={cursorPosition.x}
+                y={cursorPosition.y}
+                radius={lineRemoveParams.currentLineWidth / 2}
                 stroke="black"
                 strokeWidth={1}
               />
