@@ -61,6 +61,7 @@ const PlacingToolContent = () => {
           operation: EditorMenu.placing,
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
+          config: null,
         },
         ...prev.map((history) => history),
       ]);
