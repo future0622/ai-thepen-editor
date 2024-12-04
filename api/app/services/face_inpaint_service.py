@@ -70,7 +70,7 @@ class FaceInpaintService:
             ref_image_file: {ref_image_filepath}
             """
         )
-        output_filepaths, filled_filepaths = penclient.face_inpainting(
+        output_filepaths, filled_filepaths, config_filepath = penclient.face_inpainting(
             image_filepath=input_filepath,
             fixed_points=points,
             output_folder=tmp_folder_path,
@@ -84,6 +84,13 @@ class FaceInpaintService:
             seed_value=seed_value,
             boldness=boldness,
             ref_image_filepath=ref_image_filepath,
+        )
+        self._logger.info(
+            f"""
+            output_filepaths: {output_filepaths},
+            filled_filepaths: {filled_filepaths},
+            config_filepath: {config_filepath}, 
+            """
         )
 
         elapsed_time = get_elapsed_time(start)
