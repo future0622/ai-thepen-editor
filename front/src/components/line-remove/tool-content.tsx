@@ -1,11 +1,10 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import {
-  accessTokenState,
   currentInputImageState,
   currentOutputImageState,
   lineRemoveParamsState,
@@ -14,17 +13,23 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import { FileUtil } from "../../utils/file-util";
 import ImageCanvas from "../common/input-image-canvas";
 import LinerProgressBar from "../common/liner-progress-bar";
+import OutputImageCanvas from "../common/output-image-canvas";
 
 const LineRemoveToolContent = () => {
-  const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
-  const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
+  const setLineRemoveParams = useSetRecoilState(lineRemoveParamsState);
   const [lineRemoveProcess, setLineRemoveProcess] = useRecoilState(lineRemoveProcessState);
+  const [confirmedLineRemoveTargetLines, setConfirmedLineRemoveTargetLines] = useState<
+    { points: number[]; lineWidth: number }[]
+  >([]); // points: [x1,y1,x2,y2...]
+  const [stageUrl, setStageUrl] = useState<string | undefined>(undefined);
+
   const isCanceledRef = useRef(false);
 
   const handleOperateLineRemove = async () => {
@@ -35,23 +40,25 @@ const LineRemoveToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      console.log("lineRemoveParamsから新規で画像作成", lineRemoveParams);
       if (!currentInputImage?.file) return;
-      // const imageUrl = URL.createObjectURL(confirmedImage);
-      // const file = new File([confirmedImage], currentInputImage.file.name, { type: confirmedImage.type });
-      // setOperationHistories((prev) => [
-      //   {
-      //     id: (prev.length + 1).toString(),
-      //     contentUrl: imageUrl,
-      //     file: file,
-      //     isSelecting: false,
-      //     operation: EditorMenu.lineRemove,
-      //     createdAt: new Date().toISOString(),
-      //     croppedArea: currentInputImage.croppedArea,
-      //   },
-      //   ...prev.map((history) => history),
-      // ]);
-      // setCurrentOutputImage({ file, url: imageUrl });
+      if (!stageUrl) return;
+      const file = FileUtil.dataURLToFile(stageUrl, `line_removed_${currentInputImage.file.name}`);
+      setCurrentOutputImage({ file, url: stageUrl });
+
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: stageUrl,
+          isSelecting: false,
+          file: file,
+          operation: EditorMenu.lineRemove,
+          createdAt: new Date().toISOString(),
+          croppedArea: currentInputImage.croppedArea,
+          config: null,
+        },
+        ...prev.map((history) => history),
+      ]);
+      setConfirmedLineRemoveTargetLines([]);
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
@@ -106,8 +113,19 @@ const LineRemoveToolContent = () => {
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
-        <Grid item xs={12}>
-          {currentInputImage?.url && <ImageCanvas editorMenu={EditorMenu.lineRemove} url={currentInputImage.url} />}
+        <Grid item xs={6}>
+          {currentInputImage?.url && (
+            <ImageCanvas
+              editorMenu={EditorMenu.lineRemove}
+              url={currentInputImage.url}
+              setStageUrl={setStageUrl}
+              confirmedLineRemoveTargetLines={confirmedLineRemoveTargetLines}
+              setConfirmedLineRemoveTargetLines={setConfirmedLineRemoveTargetLines}
+            />
+          )}
+        </Grid>
+        <Grid item xs={6}>
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

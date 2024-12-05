@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
-import { Circle, Image, Layer, Line, Rect, Stage } from "react-konva";
+import { Circle, Group, Image, Layer, Line, Rect, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import useImage from "use-image";
@@ -41,6 +41,9 @@ const InputImageCanvas: React.FC<{
   setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
   confirmedFaceInpaintTargetLines?: { lineWidth: number; points: number[] }[];
   setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
+  confirmedLineRemoveTargetLines?: { lineWidth: number; points: number[] }[];
+  setConfirmedLineRemoveTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
+  setStageUrl?: React.Dispatch<React.SetStateAction<string | undefined>>;
 }> = ({
   url,
   editorMenu,
@@ -50,6 +53,9 @@ const InputImageCanvas: React.FC<{
   setConfirmedFillTargetLines,
   confirmedFaceInpaintTargetLines,
   setConfirmedFaceInpaintTargetLines,
+  confirmedLineRemoveTargetLines,
+  setConfirmedLineRemoveTargetLines,
+  setStageUrl,
 }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const RED_RGBA = [255, 0, 0, 1];
@@ -269,12 +275,59 @@ const InputImageCanvas: React.FC<{
         ],
       }));
     } else if (editorMenu === EditorMenu.lineRemove) {
-      console.log("line remove");
-      console.log(currentLineRemoveTargetLines);
+      if (!setConfirmedLineRemoveTargetLines) return;
+      if (confirmedLineRemoveTargetLines === undefined) return;
+      const currentPoints = currentLineRemoveTargetLines.flat();
+      const newLineRemoveTargetLines = [
+        ...confirmedLineRemoveTargetLines,
+        { points: currentPoints, lineWidth: lineRemoveParams.currentLineWidth },
+      ];
+      setConfirmedLineRemoveTargetLines(newLineRemoveTargetLines);
+      setCurrentLineRemoveTargetLines([]);
+
       setLineRemoveParams((prev) => ({
         ...prev,
         cache: [...prev.cache, currentLineRemoveTargetLines],
       }));
+      if (!stageRef.current) return;
+      if (!setStageUrl) return;
+      const stageUri = stageRef.current.toDataURL();
+      setStageUrl(stageUri);
+
+      // TODO
+      // const imageNode = stageRef.current.findOne("#image-ref");
+      // const lineGroupNode = stageRef.current.findOne("#line-remove-ref");
+      // if (!imageNode || !lineGroupNode) {
+      //   return;
+      // }
+      // const hiddenContainer = document.createElement("div");
+      // hiddenContainer.style.display = "none";
+      // document.body.appendChild(hiddenContainer);
+
+      // const tempStage = new Konva.Stage({
+      //   container: hiddenContainer, // 非表示のコンテナを指定
+      //   width: imageNode.width(),
+      //   height: imageNode.height(),
+      // });
+      // console.log("Image width:", imageNode.width());
+      // console.log("Image height:", imageNode.height());
+
+      // const tempLayer = new Konva.Layer();
+      // tempStage.add(tempLayer);
+
+      // const clonedImage = imageNode.clone();
+      // clonedImage.position({ x: 0, y: 0 }); // 必要に応じて位置を調整
+      // tempLayer.add(clonedImage);
+      // // 線グループノードのクローン
+      // const clonedLineGroup = lineGroupNode.clone();
+      // clonedLineGroup.position({ x: 0, y: 0 }); // 必要に応じて位置を調整
+      // tempLayer.add(clonedLineGroup);
+      // tempLayer.draw();
+      // const dataURL = tempStage.toDataURL();
+      // tempStage.destroy();
+
+      // console.log(dataURL);
+      // setStageUrl(dataURL);
     }
   };
 
@@ -290,25 +343,8 @@ const InputImageCanvas: React.FC<{
     setIsHovering(false);
   };
 
-  const downloadImage = () => {
-    if (!stageRef.current) return;
-
-    // Konva.Stage を画像として取得
-    const uri = stageRef.current.toDataURL();
-
-    // ダウンロードリンクを作成
-    const link = document.createElement("a");
-    link.download = "canvas-image.png";
-    link.href = uri;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
     <Fragment>
-      <button onClick={downloadImage}>Download Image</button>
-
       <Box
         mt={2}
         height={"70vh"}
@@ -329,7 +365,14 @@ const InputImageCanvas: React.FC<{
           onMouseLeave={handleMouseLeave}
         >
           <Layer>
-            <Image image={image} x={position.x} y={position.y} scaleX={imageScale.x} scaleY={imageScale.y} />
+            <Image
+              id="image-ref"
+              image={image}
+              x={position.x}
+              y={position.y}
+              scaleX={imageScale.x}
+              scaleY={imageScale.y}
+            />
             {cropTargetRect && (
               <Rect
                 x={cropTargetRect.x}
@@ -394,6 +437,19 @@ const InputImageCanvas: React.FC<{
                   lineJoin="round"
                 />
               ))}
+            <Group id="line-remove-ref">
+              {!!confirmedLineRemoveTargetLines &&
+                confirmedLineRemoveTargetLines.map((confirmedLineRemoveTargetLine, index) => (
+                  <Line
+                    key={index}
+                    points={confirmedLineRemoveTargetLine.points}
+                    stroke={"white"}
+                    strokeWidth={confirmedLineRemoveTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+            </Group>
             {isHovering && editorMenu === EditorMenu.faceInpaint && (
               <Circle
                 x={cursorPosition.x}
