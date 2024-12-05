@@ -60,6 +60,7 @@ const UpscaleToolContent = () => {
           operation: EditorMenu.upscale,
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
+          config: null,
         },
         ...prev.map((history) => history),
       ]);

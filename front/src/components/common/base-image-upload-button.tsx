@@ -1,5 +1,6 @@
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { Box, styled } from "@mui/material";
+import { styled } from "@mui/material";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { useSetRecoilState } from "recoil";
 import { currentInputImageState, operationHistoriesState } from "../../states/global-state";
@@ -40,6 +41,7 @@ const BaseImageUploadButton = () => {
         operation: EditorMenu.upload,
         croppedArea: null,
         createdAt: new Date().toISOString(),
+        config: null,
       },
       ...prev.map((history) => ({ ...history, isSelecting: false })),
     ]);

@@ -34,7 +34,7 @@ class FaceInpaintService:
         boldness: int,
         ref_image_file_data: BinaryIO | None = None,
         ref_image_filename: str | None = None,
-    ) -> str:
+    ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
@@ -92,7 +92,9 @@ class FaceInpaintService:
             config_filepath: {config_filepath}, 
             """
         )
+        generated_image_with_config = output_filepaths
+        generated_image_with_config.append(config_filepath)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Face Inpaint, it took about {elapsed_time} ########")
-        return output_filepaths
+        return generated_image_with_config

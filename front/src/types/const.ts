@@ -146,3 +146,4 @@ export const DEFAULT_NEGATIVE_PROMPT = [
 
 export const DEFAULT_MAX_PROGRESS = 90;
 export const DEFAULT_SEED_VALUE = 1000000000;
+export const CONFIG_FILE_NAME = "config.json";

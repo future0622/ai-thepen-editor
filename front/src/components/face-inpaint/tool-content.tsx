@@ -31,6 +31,7 @@ const FaceInpaintToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
+  const [outputConfig, setOutputConfig] = useState<string>("");
   const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
   const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
     { points: number[]; lineWidth: number }[]
@@ -50,7 +51,7 @@ const FaceInpaintToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const fixedImages = await AIProcessRequest.faceInpaint(
+      const generatedOutputs = await AIProcessRequest.faceInpaint(
         accessToken,
         currentInputImage.file,
         faceInpaintRequestParams,
@@ -63,10 +64,12 @@ const FaceInpaintToolContent = () => {
         }));
         return;
       }
+      const fixedImages = generatedOutputs.images;
       if (fixedImages.length === 0) {
         throw Error;
       }
       setOutputImages(fixedImages);
+      setOutputConfig(generatedOutputs.config);
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
@@ -98,6 +101,7 @@ const FaceInpaintToolContent = () => {
         operation: EditorMenu.faceInpaint,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
+        config: outputConfig,
       },
       ...prev.map((history) => history),
     ]);

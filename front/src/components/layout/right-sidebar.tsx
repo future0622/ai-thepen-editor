@@ -1,6 +1,12 @@
-import { Box, Button, Drawer, Grid, List, ListItem } from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Drawer from "@mui/material/Drawer";
+import Grid from "@mui/material/Grid";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
+import JSZip from "jszip";
 
 import type { FC } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
@@ -11,7 +17,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import { CONFIG_FILE_NAME, EditorMenu, EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
 import { DateUtil } from "../../utils/date-util";
 
@@ -39,15 +45,40 @@ const RightSidebar: FC = () => {
     setGeneratingParams((prev) => ({ ...prev, placeInPanel: Boolean(selectedHistory.croppedArea) }));
   };
 
-  const handleDownloadHistory = (id: string) => {
+  const handleDownloadHistory = async (id: string) => {
     const history = operationHistories.find((history) => history.id === id);
     if (!history) return;
+    const zip = new JSZip();
+    const response = await fetch(history.contentUrl);
+    const imageBlob = await response.blob();
+    const fileName = `${history.operation}-${history.file.name}`;
+    zip.file(fileName, imageBlob);
+    if (history.operation === EditorMenu.crop && history.croppedArea) {
+      const croppedAreaJson = {
+        cropped_area: {
+          left: history.croppedArea[0],
+          top: history.croppedArea[1],
+          right: history.croppedArea[2],
+          bottom: history.croppedArea[3],
+        },
+      };
+      const jsonString = JSON.stringify(croppedAreaJson, null, 2);
+      zip.file(CONFIG_FILE_NAME, jsonString);
+    } else if (history.operation === EditorMenu.generate || history.operation === EditorMenu.faceInpaint) {
+      const config = history.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        zip.file(CONFIG_FILE_NAME, jsonString);
+      }
+    }
+    const zipBlob = await zip.generateAsync({ type: "blob" });
     const link = document.createElement("a");
-    link.href = history.contentUrl;
-    link.download = `${DateUtil.toDateTime(new Date().toISOString())}-${history.operation}-${history.file.name}`;
+    link.href = URL.createObjectURL(zipBlob);
+    link.download = `${DateUtil.toDateTime(new Date().toISOString())}.zip`; // ダウンロードするファイル名
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(link.href); // メモリ解放
   };
 
   return (
