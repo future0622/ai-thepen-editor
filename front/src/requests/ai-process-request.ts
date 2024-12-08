@@ -52,7 +52,7 @@ export const AIProcessRequest = {
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : "";
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")}, ` : ", ";
     const prompts = oftenUsePrompts + requestParams.prompt;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
@@ -84,7 +84,7 @@ export const AIProcessRequest = {
   ): Promise<{ images: Blob[]; config: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : ", ";
     const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
@@ -128,7 +128,7 @@ export const AIProcessRequest = {
   ): Promise<{ images: Blob[]; config: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : "";
+      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : ", ";
     const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
