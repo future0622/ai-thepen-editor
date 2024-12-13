@@ -313,21 +313,22 @@ const InputImageCanvas: React.FC<{
         imageNode.scale({ x: 1, y: 1 });
         imageNode.position({ x: 0, y: 0 });
       }
-      const scaledPoints = currentLineRemoveTargetLines.map(
-        (point, index) =>
-          index % 2 === 0
-            ? point / imageScale.x - position.x / imageScale.x // X座標
-            : point / imageScale.y - position.y / imageScale.y, // Y座標
-      );
-
-      const lineNode = new Konva.Line({
-        points: scaledPoints,
-        stroke: "white",
-        strokeWidth: lineRemoveParams.currentLineWidth / imageScale.x, // ストローク幅もスケール変換
-        lineCap: "round",
-        lineJoin: "round",
-      });
-      clonedLayer.add(lineNode);
+      for (const line of newLineRemoveTargetLines) {
+        const scaledPoints = line.points.map(
+          (point, index) =>
+            index % 2 === 0
+              ? point / imageScale.x - position.x / imageScale.x // X座標
+              : point / imageScale.y - position.y / imageScale.y, // Y座標
+        );
+        const lineNode = new Konva.Line({
+          points: scaledPoints,
+          stroke: "white",
+          strokeWidth: line.lineWidth / imageScale.x,
+          lineCap: "round",
+          lineJoin: "round",
+        });
+        clonedLayer.add(lineNode);
+      }
       tempStage.add(clonedLayer);
       const dataURL = tempStage.toDataURL();
       if (!setStageUrl) return;
