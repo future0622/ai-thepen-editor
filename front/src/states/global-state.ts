@@ -14,6 +14,7 @@ import type {
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
+  LineRemoveParams,
   TaggingRequestParams,
   UpscaleRequestParams,
 } from "../types/requestParams";
@@ -54,6 +55,14 @@ export const taggingProcessState = atom<OperationProcessVO>({
 
 export const fixingProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.FIXING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const lineRemoveProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.LINE_REMOVE_PROCESS,
   default: {
     isSubmitting: false,
     progress: 0,
@@ -160,6 +169,14 @@ export const fixingParamsState = atom<FixingRequestParams>({
     fixPointsWithLineWidth: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
+  },
+});
+
+export const lineRemoveParamsState = atom<LineRemoveParams>({
+  key: RECOIL_ATOM_KEYS.LINE_REMOVE_PARAMS,
+  default: {
+    currentLineWidth: DEFAULT_PEN_THICKNESS,
+    cache: [],
   },
 });
 

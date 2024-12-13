@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Circle, Image, Layer, Line, Rect, Stage } from "react-konva";
@@ -10,6 +11,7 @@ import {
   faceInpaintParamsState,
   fixingParamsState,
   leftSideMenuState,
+  lineRemoveParamsState,
   mainContentWidthState,
   rightSideMenuState,
 } from "../../states/global-state";
@@ -39,6 +41,9 @@ const InputImageCanvas: React.FC<{
   setConfirmedFillTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
   confirmedFaceInpaintTargetLines?: { lineWidth: number; points: number[] }[];
   setConfirmedFaceInpaintTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
+  confirmedLineRemoveTargetLines?: { lineWidth: number; points: number[] }[];
+  setConfirmedLineRemoveTargetLines?: React.Dispatch<React.SetStateAction<{ lineWidth: number; points: number[] }[]>>;
+  setStageUrl?: React.Dispatch<React.SetStateAction<string | undefined>>;
 }> = ({
   url,
   editorMenu,
@@ -48,12 +53,17 @@ const InputImageCanvas: React.FC<{
   setConfirmedFillTargetLines,
   confirmedFaceInpaintTargetLines,
   setConfirmedFaceInpaintTargetLines,
+  confirmedLineRemoveTargetLines,
+  setConfirmedLineRemoveTargetLines,
+  setStageUrl,
 }) => {
   const BLUE_RGBA = [0, 0, 255, 1];
   const RED_RGBA = [255, 0, 0, 1];
   const GREEN_RGBA = [0, 255, 0, 1];
 
-  const stageRef = useRef(null);
+  const stageRef = useRef<Konva.Stage>(null);
+  const layerRef = useRef<Konva.Layer>(null);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
@@ -62,6 +72,8 @@ const InputImageCanvas: React.FC<{
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
+  const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
+  const [currentLineRemoveTargetLines, setCurrentLineRemoveTargetLines] = useState<number[]>([]); // [x,y]
 
   const setCropParams = useSetRecoilState(cropParamsState);
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
@@ -148,6 +160,8 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      setCurrentLineRemoveTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     }
     setIsDrawing(true);
   };
@@ -173,6 +187,8 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      setCurrentLineRemoveTargetLines([...currentLineRemoveTargetLines, pos.x, pos.y]);
     }
   };
 
@@ -260,6 +276,63 @@ const InputImageCanvas: React.FC<{
           { points: scaledFaceInpaintTargetPoints, lineWidth: scaledLineWidth },
         ],
       }));
+    } else if (editorMenu === EditorMenu.lineRemove) {
+      if (!setConfirmedLineRemoveTargetLines) return;
+      if (confirmedLineRemoveTargetLines === undefined) return;
+      const currentPoints = currentLineRemoveTargetLines.flat();
+      const newLineRemoveTargetLines = [
+        ...confirmedLineRemoveTargetLines,
+        { points: currentPoints, lineWidth: lineRemoveParams.currentLineWidth },
+      ];
+      setConfirmedLineRemoveTargetLines(newLineRemoveTargetLines);
+      setCurrentLineRemoveTargetLines([]);
+
+      setLineRemoveParams((prev) => ({
+        ...prev,
+        cache: [...prev.cache, currentLineRemoveTargetLines],
+      }));
+
+      if (!stageRef.current || !layerRef.current) return;
+      const img = new window.Image();
+      img.src = url;
+      const originalImageWidth = img.width;
+      const originalImageHeight = img.height;
+
+      const hiddenContainer = document.createElement("div");
+      hiddenContainer.style.display = "none";
+      document.body.appendChild(hiddenContainer);
+      const tempStage = new Konva.Stage({
+        width: originalImageWidth,
+        height: originalImageHeight,
+        container: hiddenContainer,
+      });
+      const originalLayer = layerRef.current;
+      const clonedLayer = originalLayer.clone();
+      const imageNode = clonedLayer.findOne("#image-node");
+      if (imageNode) {
+        imageNode.scale({ x: 1, y: 1 });
+        imageNode.position({ x: 0, y: 0 });
+      }
+      for (const line of newLineRemoveTargetLines) {
+        const scaledPoints = line.points.map(
+          (point, index) =>
+            index % 2 === 0
+              ? point / imageScale.x - position.x / imageScale.x // X座標
+              : point / imageScale.y - position.y / imageScale.y, // Y座標
+        );
+        const lineNode = new Konva.Line({
+          points: scaledPoints,
+          stroke: "white",
+          strokeWidth: line.lineWidth / imageScale.x,
+          lineCap: "round",
+          lineJoin: "round",
+        });
+        clonedLayer.add(lineNode);
+      }
+      tempStage.add(clonedLayer);
+      const dataURL = tempStage.toDataURL();
+      if (!setStageUrl) return;
+      setStageUrl(dataURL);
     }
   };
 
@@ -296,63 +369,137 @@ const InputImageCanvas: React.FC<{
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
+          {editorMenu === EditorMenu.crop ? (
+            <Layer ref={layerRef}>
+              <Image
+                id="image-node"
+                image={image}
+                x={position.x}
+                y={position.y}
+                scaleX={imageScale.x}
+                scaleY={imageScale.y}
+              />
+              {cropTargetRect && (
+                <Rect
+                  x={cropTargetRect.x}
+                  y={cropTargetRect.y}
+                  width={cropTargetRect.width}
+                  height={cropTargetRect.height}
+                  stroke={`rgba(${BLUE_RGBA.join(",")})`}
+                  fill={getOpacifiedColor(BLUE_RGBA, 0.3)}
+                  strokeWidth={2}
+                />
+              )}
+            </Layer>
+          ) : editorMenu === EditorMenu.lineRemove ? (
+            <Layer ref={layerRef}>
+              <Image
+                id="image-node"
+                image={image}
+                x={position.x}
+                y={position.y}
+                scaleX={imageScale.x}
+                scaleY={imageScale.y}
+              />
+              {currentLineRemoveTargetLines.length > 0 && (
+                <Line
+                  points={currentLineRemoveTargetLines}
+                  stroke={"white"}
+                  strokeWidth={lineRemoveParams.currentLineWidth}
+                  lineCap="round"
+                  lineJoin="round"
+                />
+              )}
+
+              {!!confirmedLineRemoveTargetLines &&
+                confirmedLineRemoveTargetLines.map((confirmedLineRemoveTargetLine, index) => (
+                  <Line
+                    key={index}
+                    points={confirmedLineRemoveTargetLine.points}
+                    stroke={"white"}
+                    strokeWidth={confirmedLineRemoveTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+            </Layer>
+          ) : editorMenu === EditorMenu.fill ? (
+            <Layer ref={layerRef}>
+              <Image
+                id="image-node"
+                image={image}
+                x={position.x}
+                y={position.y}
+                scaleX={imageScale.x}
+                scaleY={imageScale.y}
+              />
+              {currentFillTargetLines.length > 0 && (
+                <Line
+                  points={currentFillTargetLines.flat()}
+                  stroke={getOpacifiedColor(RED_RGBA, 0.3)}
+                  strokeWidth={fixingParams.currentLineWidth}
+                  lineJoin="round"
+                  lineCap="round"
+                />
+              )}
+              {!!confirmedFillTargetLines &&
+                confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
+                  <Line
+                    key={index}
+                    points={confirmedFillTargetLine.points}
+                    stroke={getOpacifiedColor(RED_RGBA, 0.5)}
+                    strokeWidth={confirmedFillTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+            </Layer>
+          ) : editorMenu === EditorMenu.faceInpaint ? (
+            <Layer ref={layerRef}>
+              <Image
+                id="image-node"
+                image={image}
+                x={position.x}
+                y={position.y}
+                scaleX={imageScale.x}
+                scaleY={imageScale.y}
+              />
+              {currentFaceInpaintTargetLines.length > 0 && (
+                <Line
+                  points={currentFaceInpaintTargetLines}
+                  stroke={getOpacifiedColor(GREEN_RGBA, 0.3)}
+                  strokeWidth={faceInpaintParams.currentLineWidth}
+                  lineJoin="round"
+                  lineCap="round"
+                />
+              )}
+
+              {!!confirmedFaceInpaintTargetLines &&
+                confirmedFaceInpaintTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
+                  <Line
+                    key={index}
+                    points={confirmedFaceInpaintTargetLine.points}
+                    stroke={getOpacifiedColor(GREEN_RGBA, 0.5)}
+                    strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+            </Layer>
+          ) : (
+            <Layer ref={layerRef}>
+              <Image
+                id="image-node"
+                image={image}
+                x={position.x}
+                y={position.y}
+                scaleX={imageScale.x}
+                scaleY={imageScale.y}
+              />
+            </Layer>
+          )}
+          {/* Hover Layer */}
           <Layer>
-            <Image image={image} x={position.x} y={position.y} scaleX={imageScale.x} scaleY={imageScale.y} />
-            {cropTargetRect && (
-              <Rect
-                x={cropTargetRect.x}
-                y={cropTargetRect.y}
-                width={cropTargetRect.width}
-                height={cropTargetRect.height}
-                stroke={`rgba(${BLUE_RGBA.join(",")})`}
-                fill={getOpacifiedColor(BLUE_RGBA, 0.3)}
-                strokeWidth={2}
-              />
-            )}
-
-            {currentFillTargetLines.length > 0 && (
-              <Line
-                points={currentFillTargetLines.flat()}
-                stroke={getOpacifiedColor(RED_RGBA, 0.3)}
-                strokeWidth={fixingParams.currentLineWidth}
-                lineJoin="round"
-                lineCap="round"
-              />
-            )}
-
-            {currentFaceInpaintTargetLines.length > 0 && (
-              <Line
-                points={currentFaceInpaintTargetLines}
-                stroke={getOpacifiedColor(GREEN_RGBA, 0.3)}
-                strokeWidth={faceInpaintParams.currentLineWidth}
-                lineJoin="round"
-                lineCap="round"
-              />
-            )}
-
-            {!!confirmedFillTargetLines &&
-              confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
-                <Line
-                  key={index}
-                  points={confirmedFillTargetLine.points}
-                  stroke={getOpacifiedColor(RED_RGBA, 0.5)}
-                  strokeWidth={confirmedFillTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
-
-            {!!confirmedFaceInpaintTargetLines &&
-              confirmedFaceInpaintTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
-                <Line
-                  key={index}
-                  points={confirmedFaceInpaintTargetLine.points}
-                  stroke={getOpacifiedColor(GREEN_RGBA, 0.5)}
-                  strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
             {isHovering && editorMenu === EditorMenu.faceInpaint && (
               <Circle
                 x={cursorPosition.x}
@@ -367,6 +514,15 @@ const InputImageCanvas: React.FC<{
                 x={cursorPosition.x}
                 y={cursorPosition.y}
                 radius={fixingParams.currentLineWidth / 2}
+                stroke="black"
+                strokeWidth={1}
+              />
+            )}
+            {isHovering && editorMenu === EditorMenu.lineRemove && (
+              <Circle
+                x={cursorPosition.x}
+                y={cursorPosition.y}
+                radius={lineRemoveParams.currentLineWidth / 2}
                 stroke="black"
                 strokeWidth={1}
               />
