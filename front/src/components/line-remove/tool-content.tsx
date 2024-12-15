@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
+import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
   currentInputImageState,
   currentOutputImageState,
@@ -35,8 +36,21 @@ const LineRemoveToolContent = () => {
   const [stageUrl, setStageUrl] = useState<string | undefined>(undefined);
   const [currentLineRemoveTargetLines, setCurrentLineRemoveTargetLines] = useState<number[]>([]); // [x,y]
   const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
-
   const isCanceledRef = useRef(false);
+
+  useKeyDownListener(["Meta", "z"], () => {
+    undo();
+  });
+
+  const undo = () => {
+    if (confirmedLineRemoveTargetLines.length === 0) return;
+    const lastConfirmedLineRemoveTargetLines = confirmedLineRemoveTargetLines.slice(0, -1);
+    setConfirmedLineRemoveTargetLines(lastConfirmedLineRemoveTargetLines);
+    setLineRemoveParams((prev) => ({
+      ...prev,
+      cache: prev.cache.slice(0, -1),
+    }));
+  };
 
   const handleOperateLineRemove = async () => {
     if (!currentInputImage?.file) return;
