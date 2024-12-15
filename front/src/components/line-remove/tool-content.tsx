@@ -39,7 +39,6 @@ const LineRemoveToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateLineRemove = async () => {
-    console.log(stageUrl);
     if (!currentInputImage?.file) return;
     setLineRemoveProcess((prev) => ({
       ...prev,
@@ -117,10 +116,6 @@ const LineRemoveToolContent = () => {
     layerRef?: React.RefObject<Layer>,
     imageUrl?: string,
   ) => {
-    console.log("confirmOnMouseUp");
-    console.log(stageRef);
-    console.log(layerRef);
-    console.log(imageUrl);
     if (!stageRef || !layerRef || !imageUrl) return;
     const currentPoints = currentLineRemoveTargetLines.flat();
     const newLineRemoveTargetLines = [
@@ -155,6 +150,11 @@ const LineRemoveToolContent = () => {
     if (imageNode) {
       imageNode.scale({ x: 1, y: 1 });
       imageNode.position({ x: 0, y: 0 });
+    }
+    // clonedLayerからScale元のLine Layerを削除
+    const lineNodes = clonedLayer.find("Line");
+    for (const lineNode of lineNodes) {
+      lineNode.destroy();
     }
     for (const line of newLineRemoveTargetLines) {
       const scaledPoints = line.points.map(
