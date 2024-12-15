@@ -25,8 +25,17 @@ const InputImageCanvas: React.FC<{
   children?: React.ReactNode;
   useHoverCircle?: boolean;
   lineWidth?: number;
-  isLineRemove?: boolean;
-}> = ({ imageUrl, mouseDownAction, mouseMoveAction, mouseUpAction, children, useHoverCircle, lineWidth }) => {
+  isPenMode?: boolean;
+}> = ({
+  imageUrl,
+  mouseDownAction,
+  mouseMoveAction,
+  mouseUpAction,
+  children,
+  useHoverCircle,
+  lineWidth,
+  isPenMode,
+}) => {
   const stageRef = useRef<Konva.Stage>(null);
   const layerRef = useRef<Konva.Layer>(null);
 
@@ -152,7 +161,14 @@ const InputImageCanvas: React.FC<{
           {/* Hover Layer */}
           <Layer>
             {isHovering && useHoverCircle && lineWidth && (
-              <Circle x={cursorPosition.x} y={cursorPosition.y} radius={lineWidth / 2} stroke="black" strokeWidth={1} />
+              <Circle
+                x={cursorPosition.x}
+                y={cursorPosition.y}
+                radius={lineWidth / 2}
+                stroke="black"
+                fill={isPenMode ? "black" : undefined}
+                strokeWidth={1}
+              />
             )}
           </Layer>
         </Stage>

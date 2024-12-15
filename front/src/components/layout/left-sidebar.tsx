@@ -9,7 +9,7 @@ import CropParamPanel from "../crop/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
 import FixingParamPanel from "../fixing/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
-import LineRemoveParamPanel from "../line-remove/param-panel";
+import LineRemoveParamPanel from "../minor-adjust/param-panel";
 import PlacingParamPanel from "../placing/param-panel";
 import TaggingParamPanel from "../tagging/param-panel";
 import TransparentParamPanel from "../transparent/param-panel";
@@ -40,7 +40,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
       <Box px={3} pb={4}>
         {EditorMenu.crop === type ? (
           <CropParamPanel />
-        ) : EditorMenu.lineRemove === type ? (
+        ) : EditorMenu.minorAdjust === type ? (
           <LineRemoveParamPanel />
         ) : EditorMenu.tag === type ? (
           <TaggingParamPanel />

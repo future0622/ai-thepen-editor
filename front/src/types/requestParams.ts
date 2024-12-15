@@ -2,6 +2,7 @@ import type {
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
+  MinorAdjustMode,
   TaggingModelOptions,
   UpscaleScaleOptions,
 } from "./const";
@@ -29,9 +30,9 @@ export type FixingRequestParams = {
   oftenUsePrompts: string[];
 };
 
-export type LineRemoveParams = {
-  currentLineWidth: number; // 10-80
-  cache: number[][];
+export type MinorAdjustParams = {
+  currentLineWidth: number; // 1-80
+  mode: MinorAdjustMode;
 };
 
 export type GeneratingRequestParams = {

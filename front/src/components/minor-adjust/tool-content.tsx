@@ -13,48 +13,50 @@ import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
   currentInputImageState,
   currentOutputImageState,
-  lineRemoveParamsState,
-  lineRemoveProcessState,
+  minorAdjustParamsState,
+  minorAdjustProcessState,
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
+import { DrawUtil } from "../../utils/draw-util";
 import { FileUtil } from "../../utils/file-util";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
-const LineRemoveToolContent = () => {
+const MinorAdjustToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
-  const [lineRemoveProcess, setLineRemoveProcess] = useRecoilState(lineRemoveProcessState);
-  const [confirmedLineRemoveTargetLines, setConfirmedLineRemoveTargetLines] = useState<
-    { points: number[]; lineWidth: number }[]
-  >([]); // points: [x1,y1,x2,y2...]
+  const [minorAdjustProcess, setMinorAdjustProcess] = useRecoilState(minorAdjustProcessState);
   const [stageUrl, setStageUrl] = useState<string | undefined>(undefined);
-  const [currentLineRemoveTargetLines, setCurrentLineRemoveTargetLines] = useState<number[]>([]); // [x,y]
-  const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
-  const isCanceledRef = useRef(false);
+  const minorAdjustParams = useRecoilValue(minorAdjustParamsState);
 
+  const [currentMinorAdjustEraserTargetLines, setCurrentMinorAdjustEraserTargetLines] = useState<number[]>([]); // [x,y]
+  const [currentMinorAdjustPenTargetLines, setCurrentMinorAdjustPenTargetLines] = useState<number[]>([]); // [x,y]
+
+  const [confirmedMinorAdjustTargetLines, setConfirmedMinorAdjustTargetLines] = useState<
+    { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]
+  >([]); // points: [x1,y1,x2,y2...]
+
+  const isCanceledRef = useRef(false);
   useKeyDownListener(["Meta", "z"], () => {
     undo();
   });
 
   const undo = () => {
-    if (confirmedLineRemoveTargetLines.length === 0) return;
-    const lastConfirmedLineRemoveTargetLines = confirmedLineRemoveTargetLines.slice(0, -1);
-    setConfirmedLineRemoveTargetLines(lastConfirmedLineRemoveTargetLines);
-    setLineRemoveParams((prev) => ({
-      ...prev,
-      cache: prev.cache.slice(0, -1),
-    }));
+    if (confirmedMinorAdjustTargetLines.length === 0) return;
+
+    const newConfirmedMinorAdjustTargetLines = [...confirmedMinorAdjustTargetLines];
+    newConfirmedMinorAdjustTargetLines.pop();
+    setConfirmedMinorAdjustTargetLines(newConfirmedMinorAdjustTargetLines);
   };
 
-  const handleOperateLineRemove = async () => {
+  const handleOperateMinorAdjust = async () => {
     if (!currentInputImage?.file) return;
-    setLineRemoveProcess((prev) => ({
+    setMinorAdjustProcess((prev) => ({
       ...prev,
       progress: 0,
       isSubmitting: true,
@@ -71,14 +73,14 @@ const LineRemoveToolContent = () => {
           contentUrl: stageUrl,
           isSelecting: false,
           file: file,
-          operation: EditorMenu.lineRemove,
+          operation: EditorMenu.minorAdjust,
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
           config: null,
         },
         ...prev.map((history) => history),
       ]);
-      setConfirmedLineRemoveTargetLines([]);
+      setConfirmedMinorAdjustTargetLines([]);
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
@@ -86,24 +88,20 @@ const LineRemoveToolContent = () => {
         alert("線消し処理に失敗しました。");
       }
     }
-    setLineRemoveProcess((prev) => ({
+    setMinorAdjustProcess((prev) => ({
       ...prev,
       isSubmitting: false,
     }));
-    setLineRemoveParams((prev) => ({
-      ...prev,
-      cache: [],
-    }));
   };
   const setProgress = (nextProgress: number) => {
-    setLineRemoveProcess((prev) => ({
+    setMinorAdjustProcess((prev) => ({
       ...prev,
       progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
     isCanceledRef.current = true;
-    setLineRemoveProcess((prev) => ({
+    setMinorAdjustProcess((prev) => ({
       ...prev,
       isSubmitting: false,
     }));
@@ -114,14 +112,22 @@ const LineRemoveToolContent = () => {
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    setCurrentLineRemoveTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+    if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
+      setCurrentMinorAdjustEraserTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+    } else {
+      setCurrentMinorAdjustPenTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+    }
   };
   const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    setCurrentLineRemoveTargetLines([...currentLineRemoveTargetLines, pos.x, pos.y]);
+    if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
+      setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, pos.x, pos.y]);
+    } else {
+      setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, pos.x, pos.y]);
+    }
   };
   const confirmOnMouseUp = (
     imagePosition: { x: number; y: number },
@@ -131,18 +137,18 @@ const LineRemoveToolContent = () => {
     imageUrl?: string,
   ) => {
     if (!stageRef || !layerRef || !imageUrl) return;
-    const currentPoints = currentLineRemoveTargetLines.flat();
-    const newLineRemoveTargetLines = [
-      ...confirmedLineRemoveTargetLines,
-      { points: currentPoints, lineWidth: lineRemoveParams.currentLineWidth },
+    const currentMinorAdustPoints =
+      minorAdjustParams.mode === MinorAdjustMode.eraser
+        ? currentMinorAdjustEraserTargetLines
+        : currentMinorAdjustPenTargetLines;
+    const newMinorAdjustTargetLines = [
+      ...confirmedMinorAdjustTargetLines,
+      { points: currentMinorAdustPoints, lineWidth: minorAdjustParams.currentLineWidth, mode: minorAdjustParams.mode },
     ];
-    setConfirmedLineRemoveTargetLines(newLineRemoveTargetLines);
-    setCurrentLineRemoveTargetLines([]);
+    setConfirmedMinorAdjustTargetLines(newMinorAdjustTargetLines);
 
-    setLineRemoveParams((prev) => ({
-      ...prev,
-      cache: [...prev.cache, currentLineRemoveTargetLines],
-    }));
+    setCurrentMinorAdjustPenTargetLines([]);
+    setCurrentMinorAdjustEraserTargetLines([]);
 
     if (!stageRef.current || !layerRef.current) return;
     const img = new window.Image();
@@ -170,16 +176,11 @@ const LineRemoveToolContent = () => {
     for (const lineNode of lineNodes) {
       lineNode.destroy();
     }
-    for (const line of newLineRemoveTargetLines) {
-      const scaledPoints = line.points.map(
-        (point, index) =>
-          index % 2 === 0
-            ? point / imageScale.x - imagePosition.x / imageScale.x // X座標
-            : point / imageScale.y - imagePosition.y / imageScale.y, // Y座標
-      );
+    for (const line of newMinorAdjustTargetLines) {
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, imagePosition, imageScale);
       const lineNode = new Konva.Line({
         points: scaledPoints,
-        stroke: "white",
+        stroke: line.mode === MinorAdjustMode.pen ? "black" : "white",
         strokeWidth: line.lineWidth / imageScale.x,
         lineCap: "round",
         lineJoin: "round",
@@ -200,16 +201,16 @@ const LineRemoveToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {lineRemoveProcess.isSubmitting ? (
+          {minorAdjustProcess.isSubmitting ? (
             <LinerProgressBar
-              currentProgress={lineRemoveProcess.progress}
+              currentProgress={minorAdjustProcess.progress}
               maxProgress={DEFAULT_MAX_PROGRESS}
               progressMilSec={1000}
               cancelProcess={cancelProcess}
               setProgress={setProgress}
             />
           ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateLineRemove} variant="contained" color="primary" tabIndex={-1}>
+            <Button sx={{ mx: 1 }} onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
               線消し処理を実行
             </Button>
           )}
@@ -224,24 +225,34 @@ const LineRemoveToolContent = () => {
               mouseMoveAction={drawOnMouseMove}
               mouseUpAction={confirmOnMouseUp}
               useHoverCircle
-              lineWidth={lineRemoveParams.currentLineWidth}
+              lineWidth={minorAdjustParams.currentLineWidth}
+              isPenMode={minorAdjustParams.mode === "pen"}
             >
-              {currentLineRemoveTargetLines.length > 0 && (
+              {currentMinorAdjustEraserTargetLines.length > 0 && (
                 <Line
-                  points={currentLineRemoveTargetLines}
+                  points={currentMinorAdjustEraserTargetLines}
                   stroke={"white"}
-                  strokeWidth={lineRemoveParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.currentLineWidth}
+                  lineCap="round"
+                  lineJoin="round"
+                />
+              )}
+              {currentMinorAdjustPenTargetLines.length > 0 && (
+                <Line
+                  points={currentMinorAdjustPenTargetLines}
+                  stroke={"black"}
+                  strokeWidth={minorAdjustParams.currentLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
               )}
 
-              {confirmedLineRemoveTargetLines.map((confirmedLineRemoveTargetLine, index) => (
+              {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
                 <Line
-                  key={`${confirmedLineRemoveTargetLine.points[0] + confirmedLineRemoveTargetLine.points[1]}-${index}`}
-                  points={confirmedLineRemoveTargetLine.points}
-                  stroke={"white"}
-                  strokeWidth={confirmedLineRemoveTargetLine.lineWidth}
+                  key={`${confirmedMinorAdjustPenTargetLine.points[0] + confirmedMinorAdjustPenTargetLine.points[1]}-${index}`}
+                  points={confirmedMinorAdjustPenTargetLine.points}
+                  stroke={confirmedMinorAdjustPenTargetLine.mode === MinorAdjustMode.pen ? "black" : "white"}
+                  strokeWidth={confirmedMinorAdjustPenTargetLine.lineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
@@ -257,4 +268,4 @@ const LineRemoveToolContent = () => {
   );
 };
 
-export default LineRemoveToolContent;
+export default MinorAdjustToolContent;

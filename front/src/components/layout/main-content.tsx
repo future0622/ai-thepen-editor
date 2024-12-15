@@ -18,7 +18,7 @@ import CropToolContent from "../crop/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
-import LineRemoveToolContent from "../line-remove/tool-content";
+import LineRemoveToolContent from "../minor-adjust/tool-content";
 import PlacingToolContent from "../placing/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
@@ -103,7 +103,7 @@ const MainContent: React.FC<{
           aria-label="basic tabs example"
         >
           <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
-          <Tab value={EditorMenu.lineRemove} label={EditorMenuLabel.get(EditorMenu.lineRemove)} />
+          <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
           <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
           <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
           <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
@@ -120,7 +120,7 @@ const MainContent: React.FC<{
           <Box p={2}>
             <CropToolContent />
           </Box>
-        ) : EditorMenu.lineRemove === tab ? (
+        ) : EditorMenu.minorAdjust === tab ? (
           <Box p={2}>
             <LineRemoveToolContent />
           </Box>

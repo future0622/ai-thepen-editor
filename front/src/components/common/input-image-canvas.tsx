@@ -11,11 +11,12 @@ import {
   faceInpaintParamsState,
   fixingParamsState,
   leftSideMenuState,
-  lineRemoveParamsState,
   mainContentWidthState,
+  minorAdjustParamsState,
   rightSideMenuState,
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, EditorMenu } from "../../types/const";
+import { DrawUtil } from "../../utils/draw-util";
 
 const InputImageCanvas: React.FC<{
   url: string;
@@ -72,7 +73,7 @@ const InputImageCanvas: React.FC<{
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
-  const [lineRemoveParams, setLineRemoveParams] = useRecoilState(lineRemoveParamsState);
+  const minorAdjustParams = useRecoilValue(minorAdjustParamsState);
   const [currentLineRemoveTargetLines, setCurrentLineRemoveTargetLines] = useState<number[]>([]); // [x,y]
 
   const setCropParams = useSetRecoilState(cropParamsState);
@@ -160,7 +161,7 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
-    } else if (editorMenu === EditorMenu.lineRemove) {
+    } else if (editorMenu === EditorMenu.minorAdjust) {
       setCurrentLineRemoveTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
     }
     setIsDrawing(true);
@@ -187,7 +188,7 @@ const InputImageCanvas: React.FC<{
       setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
     } else if (editorMenu === EditorMenu.faceInpaint) {
       setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
-    } else if (editorMenu === EditorMenu.lineRemove) {
+    } else if (editorMenu === EditorMenu.minorAdjust) {
       setCurrentLineRemoveTargetLines([...currentLineRemoveTargetLines, pos.x, pos.y]);
     }
   };
@@ -276,21 +277,16 @@ const InputImageCanvas: React.FC<{
           { points: scaledFaceInpaintTargetPoints, lineWidth: scaledLineWidth },
         ],
       }));
-    } else if (editorMenu === EditorMenu.lineRemove) {
+    } else if (editorMenu === EditorMenu.minorAdjust) {
       if (!setConfirmedLineRemoveTargetLines) return;
       if (confirmedLineRemoveTargetLines === undefined) return;
       const currentPoints = currentLineRemoveTargetLines.flat();
       const newLineRemoveTargetLines = [
         ...confirmedLineRemoveTargetLines,
-        { points: currentPoints, lineWidth: lineRemoveParams.currentLineWidth },
+        { points: currentPoints, lineWidth: minorAdjustParams.currentLineWidth },
       ];
       setConfirmedLineRemoveTargetLines(newLineRemoveTargetLines);
       setCurrentLineRemoveTargetLines([]);
-
-      setLineRemoveParams((prev) => ({
-        ...prev,
-        cache: [...prev.cache, currentLineRemoveTargetLines],
-      }));
 
       if (!stageRef.current || !layerRef.current) return;
       const img = new window.Image();
@@ -314,7 +310,9 @@ const InputImageCanvas: React.FC<{
         imageNode.position({ x: 0, y: 0 });
       }
       for (const line of newLineRemoveTargetLines) {
-        const scaledPoints = line.points.map(
+        const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, position, imageScale);
+
+        line.points.map(
           (point, index) =>
             index % 2 === 0
               ? point / imageScale.x - position.x / imageScale.x // X座標
@@ -391,7 +389,7 @@ const InputImageCanvas: React.FC<{
                 />
               )}
             </Layer>
-          ) : editorMenu === EditorMenu.lineRemove ? (
+          ) : editorMenu === EditorMenu.minorAdjust ? (
             <Layer ref={layerRef}>
               <Image
                 id="image-node"
@@ -405,7 +403,7 @@ const InputImageCanvas: React.FC<{
                 <Line
                   points={currentLineRemoveTargetLines}
                   stroke={"white"}
-                  strokeWidth={lineRemoveParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.currentLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
@@ -518,11 +516,11 @@ const InputImageCanvas: React.FC<{
                 strokeWidth={1}
               />
             )}
-            {isHovering && editorMenu === EditorMenu.lineRemove && (
+            {isHovering && editorMenu === EditorMenu.minorAdjust && (
               <Circle
                 x={cursorPosition.x}
                 y={cursorPosition.y}
-                radius={lineRemoveParams.currentLineWidth / 2}
+                radius={minorAdjustParams.currentLineWidth / 2}
                 stroke="black"
                 strokeWidth={1}
               />
