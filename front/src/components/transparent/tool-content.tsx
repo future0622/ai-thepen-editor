@@ -14,7 +14,7 @@ import {
   transparentProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import ImageCanvas from "../common/input-image-canvas";
+import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -117,7 +117,14 @@ const TransparentToolContent = () => {
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
-          {currentInputImage?.url && <ImageCanvas editorMenu={EditorMenu.transparent} url={currentInputImage.url} />}
+          {currentInputImage?.url && (
+            <ImageCanvas
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+              imageUrl={currentInputImage.url}
+            />
+          )}
         </Grid>
         <Grid item xs={6}>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
