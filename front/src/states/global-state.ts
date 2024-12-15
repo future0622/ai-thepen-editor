@@ -7,6 +7,7 @@ import {
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
+  MinorAdjustMode,
   TaggingModelOptions,
 } from "../types/const";
 import type {
@@ -14,7 +15,7 @@ import type {
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
-  LineRemoveParams,
+  MinorAdjustParams,
   TaggingRequestParams,
   UpscaleRequestParams,
 } from "../types/requestParams";
@@ -61,8 +62,8 @@ export const fixingProcessState = atom<OperationProcessVO>({
   },
 });
 
-export const lineRemoveProcessState = atom<OperationProcessVO>({
-  key: RECOIL_ATOM_KEYS.LINE_REMOVE_PROCESS,
+export const minorAdjustProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.MINOR_ADJUST_PROCESS,
   default: {
     isSubmitting: false,
     progress: 0,
@@ -172,11 +173,11 @@ export const fixingParamsState = atom<FixingRequestParams>({
   },
 });
 
-export const lineRemoveParamsState = atom<LineRemoveParams>({
-  key: RECOIL_ATOM_KEYS.LINE_REMOVE_PARAMS,
+export const minorAdjustParamsState = atom<MinorAdjustParams>({
+  key: RECOIL_ATOM_KEYS.MINOR_ADJUST_PARAMS,
   default: {
     currentLineWidth: DEFAULT_PEN_THICKNESS,
-    cache: [],
+    mode: MinorAdjustMode.eraser,
   },
 });
 

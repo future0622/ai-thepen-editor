@@ -19,7 +19,7 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import ImageCanvas from "../common/input-image-canvas";
+import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -139,7 +139,14 @@ const GeneratingToolContent = () => {
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
-          {currentInputImage?.url && <ImageCanvas editorMenu={EditorMenu.generate} url={currentInputImage.url} />}
+          {currentInputImage?.url && (
+            <ImageCanvas
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+              imageUrl={currentInputImage.url}
+            />
+          )}
         </Grid>
         <Grid item xs={6}>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
@@ -158,16 +165,19 @@ const GeneratingToolContent = () => {
             画像をダブルクリックして選択してください。
           </Typography>
           <Grid container spacing={2}>
-            {outputImages.map((image, idx) => (
-              <Grid item key={idx} xs={6}>
-                <img
-                  onDoubleClick={() => handleConfirmOutputImage(image)}
-                  src={URL.createObjectURL(image)}
-                  alt="Preview"
-                  style={{ maxWidth: "100%", border: "1px solid lightgray" }}
-                />
-              </Grid>
-            ))}
+            {outputImages.map((image) => {
+              const imageUrl = URL.createObjectURL(image);
+              return (
+                <Grid item key={imageUrl} xs={6}>
+                  <img
+                    onDoubleClick={() => handleConfirmOutputImage(image)}
+                    src={imageUrl}
+                    alt="Preview"
+                    style={{ maxWidth: "100%", border: "1px solid lightgray" }}
+                  />
+                </Grid>
+              );
+            })}
           </Grid>
         </DialogContent>
         <DialogActions>

@@ -13,7 +13,7 @@ export enum APISecurity {
 export enum EditorMenu {
   upload = "upload",
   crop = "crop",
-  lineRemove = "lineRemove",
+  minorAdjust = "minorAdjust",
   tag = "tag",
   fill = "fill",
   generate = "generate",
@@ -26,7 +26,7 @@ export enum EditorMenu {
 export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.upload, "アップロード"],
   [EditorMenu.crop, "切り抜き"],
-  [EditorMenu.lineRemove, "線消し"],
+  [EditorMenu.minorAdjust, "マニュアル調整"],
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.fill, "ラフ修正"],
   [EditorMenu.generate, "ペン入れ"],
@@ -147,3 +147,8 @@ export const DEFAULT_NEGATIVE_PROMPT = [
 export const DEFAULT_MAX_PROGRESS = 90;
 export const DEFAULT_SEED_VALUE = 1000000000;
 export const CONFIG_FILE_NAME = "config.json";
+
+export enum MinorAdjustMode {
+  eraser = "eraser",
+  pen = "pen",
+}

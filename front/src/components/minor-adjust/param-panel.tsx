@@ -1,0 +1,69 @@
+import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup } from "@mui/material";
+import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
+import Slider from "@mui/material/Slider";
+import Typography from "@mui/material/Typography";
+import { Fragment } from "react/jsx-runtime";
+import { useRecoilState } from "recoil";
+import { minorAdjustParamsState } from "../../states/global-state";
+import { EditorMenu, EditorMenuLabel, type MinorAdjustMode } from "../../types/const";
+import BaseImageUploadButton from "../common/base-image-upload-button";
+
+const MinorAdjustParamPanel = () => {
+  const [minorAdjustParams, setMinorAdjustParams] = useRecoilState(minorAdjustParamsState);
+  const handleInputChange = (event: React.ChangeEvent | Event) => {
+    const target = event.target as HTMLInputElement;
+    const value = target.value;
+    const name = target.name;
+    setMinorAdjustParams((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleModeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const mode = event.target.value as MinorAdjustMode;
+    setMinorAdjustParams({ ...minorAdjustParams, mode: mode });
+  };
+
+  return (
+    <Fragment>
+      <Typography mt={4} width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.minorAdjust)}ツール
+      </Typography>
+      <Box mt={3}>
+        <BaseImageUploadButton />
+      </Box>
+      <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+        <Grid item width={"100%"} mt={2}>
+          <FormControl>
+            <FormLabel id="radio-buttons-group-label">モード</FormLabel>
+            <RadioGroup
+              row
+              aria-labelledby="radio-buttons-group-label"
+              value={minorAdjustParams.mode}
+              name="radio-buttons-group"
+              onChange={handleModeChange}
+            >
+              <FormControlLabel value="eraser" control={<Radio />} label="消しゴム" />
+              <FormControlLabel value="pen" control={<Radio />} label="ペン" />
+            </RadioGroup>
+          </FormControl>
+        </Grid>
+        <Grid item xs={12} px={1} margin={"0 auto"}>
+          <Typography>ペンの太さ {minorAdjustParams.currentLineWidth}px</Typography>
+          <Slider
+            name={"currentLineWidth"}
+            onChange={handleInputChange}
+            step={1}
+            min={1}
+            max={80}
+            value={minorAdjustParams.currentLineWidth}
+            marks={[
+              { value: 1, label: "1" },
+              { value: 80, label: "80" },
+            ]}
+          />
+        </Grid>
+      </Grid>
+    </Fragment>
+  );
+};
+export default MinorAdjustParamPanel;

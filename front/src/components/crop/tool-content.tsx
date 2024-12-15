@@ -1,7 +1,9 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
+import { Rect } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -15,9 +17,12 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
-import InputImageCanvas from "../common/input-image-canvas";
+import { DrawUtil } from "../../utils/draw-util";
+import InputImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+
+const BLUE_RGBA = [0, 0, 255, 1];
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -28,8 +33,8 @@ const CropToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [cropTargetRect, setCropTargetRect] = useState<
     | {
-        x: number; // first x coordinate
-        y: number; // first y coordinate
+        x: number;
+        y: number;
         width: number;
         height: number;
       }
@@ -100,6 +105,50 @@ const CropToolContent = () => {
     }));
   };
 
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
+    setCropTargetRect({ x: pos.x, y: pos.y, width: 0, height: 0 });
+  };
+
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
+    if (!cropTargetRect) return;
+    const width = pos.x - cropTargetRect.x;
+    const height = pos.y - cropTargetRect.y;
+    setCropTargetRect({
+      ...cropTargetRect,
+      width,
+      height,
+    });
+  };
+
+  const confirmOnMouseUp = (imagePosition: { x: number; y: number }, imageScale: { x: number; y: number }) => {
+    const rect = cropTargetRect
+      ? [
+          (cropTargetRect.x - imagePosition.x) / imageScale.x,
+          (cropTargetRect.y - imagePosition.y) / imageScale.y,
+          cropTargetRect.width / imageScale.x,
+          cropTargetRect.height / imageScale.y,
+        ]
+      : null;
+    const startX = rect ? rect[0] : 0;
+    const startY = rect ? rect[1] : 0;
+    const width = rect ? rect[2] : 0;
+    const height = rect ? rect[3] : 0;
+    const left = Math.min(startX, startX + width);
+    const upper = Math.min(startY, startY + height);
+    const right = Math.max(startX, startX + width);
+    const lower = Math.max(startY, startY + height);
+    const formatRect: [number, number, number, number] | null = rect ? [left, upper, right, lower] : null;
+    setCropRequestParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -127,11 +176,23 @@ const CropToolContent = () => {
         <Grid item xs={6}>
           {currentInputImage?.url && (
             <InputImageCanvas
-              editorMenu={EditorMenu.crop}
-              url={currentInputImage.url}
-              cropTargetRect={cropTargetRect}
-              setCropTargetRect={setCropTargetRect}
-            />
+              imageUrl={currentInputImage.url}
+              mouseDownAction={pointOnMouseDown}
+              mouseMoveAction={drawOnMouseMove}
+              mouseUpAction={confirmOnMouseUp}
+            >
+              {cropTargetRect && (
+                <Rect
+                  x={cropTargetRect.x}
+                  y={cropTargetRect.y}
+                  width={cropTargetRect.width}
+                  height={cropTargetRect.height}
+                  stroke={`rgba(${BLUE_RGBA.join(",")})`}
+                  fill={DrawUtil.getOpacifiedColor(BLUE_RGBA, 0.3)}
+                  strokeWidth={2}
+                />
+              )}
+            </InputImageCanvas>
           )}
         </Grid>
         <Grid item xs={6}>
