@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 
-export const useKeyDownListener = (requiredKeys: string[], callback: () => void) => {
+export const useKeyDownListener = (requiredKeySets: string[][], callback: () => void) => {
   const pressedKeysRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       pressedKeysRef.current.add(event.key);
-      const allKeysPressed = requiredKeys.every((key) => pressedKeysRef.current.has(key));
+      const allKeysPressed = requiredKeySets.some((keySet) => keySet.every((key) => pressedKeysRef.current.has(key)));
       if (allKeysPressed) {
         callback();
         pressedKeysRef.current.delete(event.key);
@@ -23,5 +23,5 @@ export const useKeyDownListener = (requiredKeys: string[], callback: () => void)
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [requiredKeys, callback]);
+  }, [requiredKeySets, callback]);
 };

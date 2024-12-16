@@ -42,9 +42,15 @@ const MinorAdjustToolContent = () => {
   >([]); // points: [x1,y1,x2,y2...]
 
   const isCanceledRef = useRef(false);
-  useKeyDownListener(["Meta", "z"], () => {
-    undo();
-  });
+  useKeyDownListener(
+    [
+      ["Meta", "z"],
+      ["Control", "z"],
+    ],
+    () => {
+      undo();
+    },
+  );
 
   const undo = () => {
     if (confirmedMinorAdjustTargetLines.length === 0) return;
