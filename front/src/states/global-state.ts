@@ -4,6 +4,7 @@ import {
   DEFAULT_NEGATIVE_PROMPT,
   DEFAULT_PEN_THICKNESS,
   DEFAULT_SEED_VALUE,
+  DEFAULT_UPSCALE,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -151,7 +152,7 @@ export const cropParamsState = atom<CropRequestParams>({
 
 export const upscaleParamsState = atom<UpscaleRequestParams>({
   key: RECOIL_ATOM_KEYS.UPSCALE_PARAMS,
-  default: { scale: 4 },
+  default: { scale: DEFAULT_UPSCALE },
 });
 
 export const taggingParamsState = atom<TaggingRequestParams>({
