@@ -152,3 +152,5 @@ export enum MinorAdjustMode {
   eraser = "eraser",
   pen = "pen",
 }
+
+export const DEFAULT_UPSCALE = 2;
