@@ -5,10 +5,12 @@ import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
 import type React from "react";
 import { useEffect, useRef } from "react";
-import { useRecoilValue, useSetRecoilState } from "recoil";
+import { useRecoilValue, useResetRecoilState, useSetRecoilState } from "recoil";
 import {
   currentInputImageState,
   currentOutputImageState,
+  faceInpaintParamsState,
+  fixingParamsState,
   leftSideMenuState,
   mainContentWidthState,
   rightSideMenuState,
@@ -66,6 +68,8 @@ const MainContent: React.FC<{
   const setMainContentWidth = useSetRecoilState(mainContentWidthState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const currentInputImage = useRecoilValue(currentInputImageState);
+  const resetFaceInpaintParams = useResetRecoilState(faceInpaintParamsState);
+  const resetFixingParams = useResetRecoilState(fixingParamsState);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -85,6 +89,8 @@ const MainContent: React.FC<{
 
   const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
     setCurrentOutputImage(undefined);
+    resetFaceInpaintParams();
+    resetFixingParams();
     setTab(newValue);
   };
   return (
