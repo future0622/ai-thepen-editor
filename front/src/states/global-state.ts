@@ -12,6 +12,7 @@ import {
   TaggingModelOptions,
 } from "../types/const";
 import type {
+  CanvasUiStateType,
   CropRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
@@ -215,5 +216,17 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     oftenUsePrompts: [],
     placeInPanel: true,
     boldness: 0,
+  },
+});
+
+export const canvasUiState = atom<CanvasUiStateType>({
+  key: RECOIL_ATOM_KEYS.CANVAS_UI_STATE,
+  default: {
+    stageScale: 1,
+    isPanning: false,
+    dragStartPosition: { x: 0, y: 0 },
+    stagePosition: { x: 0, y: 0 },
+    imagePosition: { x: 0, y: 0 },
+    imageScale: 1,
   },
 });

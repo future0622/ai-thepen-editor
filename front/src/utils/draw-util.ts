@@ -7,13 +7,13 @@ export const DrawUtil = {
   getScaledXYPointsFromImageScale(
     points: number[],
     imagePosition: { x: number; y: number },
-    imageScale: { x: number; y: number },
+    imageScale: number,
   ): number[] {
     return points.map(
       (point, index) =>
         index % 2 === 0
-          ? point / imageScale.x - imagePosition.x / imageScale.x // X座標
-          : point / imageScale.y - imagePosition.y / imageScale.y, // Y座標
+          ? point / imageScale - imagePosition.x / imageScale // X座標
+          : point / imageScale - imagePosition.y / imageScale, // Y座標
     );
   },
   createTempStage(imageWidth: number, imageHeight: number): Konva.Stage {

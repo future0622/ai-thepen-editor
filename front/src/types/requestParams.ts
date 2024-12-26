@@ -64,3 +64,12 @@ export type FaceInpaintRequestParams = {
   currentLineWidth: number;
   refImage: { file: File; url: string } | null;
 };
+
+export type CanvasUiStateType = {
+  stageScale: number;
+  isPanning: boolean;
+  dragStartPosition: { x: number; y: number };
+  stagePosition: { x: number; y: number };
+  imagePosition: { x: number; y: number };
+  imageScale: number;
+};
