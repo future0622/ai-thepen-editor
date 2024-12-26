@@ -6,7 +6,6 @@ from typing import BinaryIO
 import cv2
 import peneditor
 from app.shared.logger import Logger
-from app.shared.utils.points_util import get_thickened_int_points
 from app.shared.utils.time_util import get_elapsed_time
 
 penclient = peneditor.Client()
@@ -23,7 +22,7 @@ class FaceInpaintService:
         file_name: str,
         tmp_folder_path: str,
         num: int,
-        fix_points_with_line_width: list[dict[str, list[int] | int]],
+        points: list[int],
         control_net_model: str,
         control_net_strength: float,
         lora_model: str,
@@ -46,13 +45,6 @@ class FaceInpaintService:
 
         self._logger.info(f"######## Start Face Inpaint ########")
         start = time.time()
-        points = []
-        image = cv2.imread(input_filepath)
-        for fix_points in fix_points_with_line_width:
-            fixed_points = fix_points["points"]
-            line_width = fix_points["lineWidth"]
-            thick_points = get_thickened_int_points(fixed_points, line_width, image)
-            points.extend(thick_points)
 
         self._logger.info(
             f"""

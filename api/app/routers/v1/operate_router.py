@@ -146,12 +146,12 @@ async def operate_fixing(
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
     num: int = Form(...),
-    fix_points_with_line_width_json: str = Form(...),
+    points: str = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fix_points_with_line_width: list[dict[str, list[int] | int]] = json.loads(fix_points_with_line_width_json)
+    int_points: list[int] = json.loads(points)
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
@@ -160,7 +160,7 @@ async def operate_fixing(
             upload_file.filename,
             tmp_folder_path,
             num,
-            fix_points_with_line_width,
+            int_points,
             control_net_model,
             control_net_strength,
             prompt_tags,
@@ -248,11 +248,11 @@ async def operate_face_inpaint(
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
     boldness: int = Form(...),
-    fix_points_with_line_width_json: str = Form(...),
+    points: str = Form(...),
     ref_image: Optional[UploadFile] = File(None),
 ):
     tmp_folder_path = await create_tmp_folder()
-    fix_points_with_line_width: list[dict[str, list[int] | int]] = json.loads(fix_points_with_line_width_json)
+    int_points: list[int] = json.loads(points)
     prompt_tags = prompt.split(",") if prompt is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
 
@@ -265,7 +265,7 @@ async def operate_face_inpaint(
             upload_file.filename,
             tmp_folder_path,
             num,
-            fix_points_with_line_width,
+            int_points,
             control_net_model,
             control_net_strength,
             lora_model,

@@ -26,7 +26,7 @@ export type FixingRequestParams = {
   currentLineWidth: number; // 10-80
   prompt: string;
   negativePrompt: string;
-  fixPointsWithLineWidth: { points: number[]; lineWidth: number }[];
+  points: number[];
   oftenUsePrompts: string[];
 };
 
@@ -60,7 +60,7 @@ export type FaceInpaintRequestParams = {
   negativePrompt: string;
   oftenUsePrompts: string[];
   boldness: number; // -10~10
-  fixPointsWithLineWidth: { points: number[]; lineWidth: number }[];
+  points: number[];
   currentLineWidth: number;
   refImage: { file: File; url: string } | null;
 };

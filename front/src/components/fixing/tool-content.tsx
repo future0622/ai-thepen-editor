@@ -5,7 +5,10 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
+import Konva from "konva";
+import type { Layer } from "konva/lib/Layer";
 import type { KonvaEventObject } from "konva/lib/Node";
+import type { Stage } from "konva/lib/Stage";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -45,7 +48,7 @@ const FixingToolContent = () => {
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
-    if (fixingRequestParams.fixPointsWithLineWidth.length === 0) {
+    if (fixingRequestParams.points.length === 0) {
       alert("塗りつぶし対象が選択されていません。");
       return;
     }
@@ -81,7 +84,7 @@ const FixingToolContent = () => {
     }));
     setFixingRequestParams((prev) => ({
       ...prev,
-      fixPointsWithLineWidth: [],
+      points: [],
     }));
     setConfirmedFillTargetLines([]);
   };
@@ -136,7 +139,13 @@ const FixingToolContent = () => {
     if (!pos) return;
     setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
   };
-  const confirmOnMouseUp = (imagePosition: { x: number; y: number }, imageScale: { x: number; y: number }) => {
+  const confirmOnMouseUp = (
+    imagePosition: { x: number; y: number },
+    imageScale: { x: number; y: number },
+    stageRef?: React.RefObject<Stage>,
+    layerRef?: React.RefObject<Layer>,
+  ) => {
+    if (!currentInputImage) return;
     const currentPoints = currentFillTargetLines.flat();
     const newFillTargetLines = [
       ...confirmedFillTargetLines,
@@ -145,23 +154,44 @@ const FixingToolContent = () => {
     setConfirmedFillTargetLines(newFillTargetLines);
     setCurrentFillTargetLines([]);
 
-    // キャンバスの座標を画像の座標に変換
-    const konvaObjectPixelCoordinate = currentPoints;
-    // キャンバスの座標を画像の座標に変換
-    const scaledFillTargetPoints = konvaObjectPixelCoordinate.map((point, index) => {
-      if (index % 2 === 0) {
-        return (point - imagePosition.x) / imageScale.x;
-      }
-      return (point - imagePosition.y) / imageScale.y;
-    });
-    const scaledLineWidth = Math.floor(fixingRequestParams.currentLineWidth / ((imageScale.x + imageScale.y) / 2));
+    if (!stageRef || !layerRef) return;
+    if (!stageRef.current || !layerRef.current) return;
+    const img = new window.Image();
+    img.src = currentInputImage.url;
+    const tempStage = DrawUtil.createTempStage(img.width, img.height);
 
+    const originalLayer = layerRef.current;
+    const clonedLayer = originalLayer.clone();
+    const lineNodes = clonedLayer.find("Line");
+    for (const lineNode of lineNodes) {
+      lineNode.destroy();
+    }
+    const imageNode = clonedLayer.findOne("#image-node");
+    imageNode?.destroy();
+
+    for (const line of newFillTargetLines) {
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, imagePosition, imageScale);
+      const lineNode = new Konva.Line({
+        points: scaledPoints,
+        stroke: "black",
+        strokeWidth: line.lineWidth / imageScale.x,
+        lineCap: "round",
+        lineJoin: "round",
+      });
+      clonedLayer.add(lineNode);
+    }
+    tempStage.add(clonedLayer);
+
+    const canvas = tempStage.toCanvas();
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+
+    const pixelCoordinates = DrawUtil.getAlphaCoordinates(canvas, imageData);
     setFixingRequestParams((prev) => ({
       ...prev,
-      fixPointsWithLineWidth: [
-        ...prev.fixPointsWithLineWidth,
-        { points: scaledFillTargetPoints, lineWidth: scaledLineWidth },
-      ],
+      points: pixelCoordinates,
     }));
   };
 

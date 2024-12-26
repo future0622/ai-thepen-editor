@@ -61,7 +61,7 @@ export const AIProcessRequest = {
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
-    formData.append("fix_points_with_line_width_json", JSON.stringify(requestParams.fixPointsWithLineWidth));
+    formData.append("points", JSON.stringify(requestParams.points));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });
@@ -141,7 +141,7 @@ export const AIProcessRequest = {
     formData.append("prompt", prompts);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("boldness", requestParams.boldness.toString());
-    formData.append("fix_points_with_line_width_json", JSON.stringify(requestParams.fixPointsWithLineWidth));
+    formData.append("points", JSON.stringify(requestParams.points));
     formData.append("ref_image", requestParams.refImage?.file ?? "");
     const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {
       throw new Error("Failed to face-inpaint");

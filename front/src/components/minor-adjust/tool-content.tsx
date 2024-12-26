@@ -140,9 +140,8 @@ const MinorAdjustToolContent = () => {
     imageScale: { x: number; y: number },
     stageRef?: React.RefObject<Stage>,
     layerRef?: React.RefObject<Layer>,
-    imageUrl?: string,
   ) => {
-    if (!stageRef || !layerRef || !imageUrl) return;
+    if (!stageRef || !layerRef || !currentInputImage) return;
     const currentMinorAdustPoints =
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
@@ -158,18 +157,9 @@ const MinorAdjustToolContent = () => {
 
     if (!stageRef.current || !layerRef.current) return;
     const img = new window.Image();
-    img.src = imageUrl;
-    const originalImageWidth = img.width;
-    const originalImageHeight = img.height;
+    img.src = currentInputImage.url;
+    const tempStage = DrawUtil.createTempStage(img.width, img.height);
 
-    const hiddenContainer = document.createElement("div");
-    hiddenContainer.style.display = "none";
-    document.body.appendChild(hiddenContainer);
-    const tempStage = new Konva.Stage({
-      width: originalImageWidth,
-      height: originalImageHeight,
-      container: hiddenContainer,
-    });
     const originalLayer = layerRef.current;
     const clonedLayer = originalLayer.clone();
     const imageNode = clonedLayer.findOne("#image-node");
