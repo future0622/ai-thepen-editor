@@ -17,9 +17,7 @@ const MainPage = () => {
   const [tab, setTab] = React.useState(EditorMenu.crop);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
-  React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, currentUser]);
+  React.useEffect(() => {}, [isAuthenticated, currentUser]);
 
   return (
     <DefaultLayout>

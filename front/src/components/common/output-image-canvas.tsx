@@ -40,6 +40,8 @@ const OutputImageCanvas: React.FC<{
     if (stageSize.width && stageSize.height) {
       loadImage();
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stageSize]);
 
   useEffect(() => {
@@ -52,12 +54,12 @@ const OutputImageCanvas: React.FC<{
         });
       }
     };
-    const resizeObserver = new ResizeObserver(updateStageSize); // ResizeObserver を使用
+    const resizeObserver = new ResizeObserver(updateStageSize);
     if (containerRef.current) {
-      resizeObserver.observe(containerRef.current); // コンテナの変更を監視
+      resizeObserver.observe(containerRef.current);
     }
     return () => {
-      resizeObserver.disconnect(); // クリーンアップ
+      resizeObserver.disconnect();
     };
   }, []);
 

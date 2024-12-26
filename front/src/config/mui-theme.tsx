@@ -74,4 +74,6 @@ const themeOptions: ThemeOptions = {
   },
 };
 
-export default createTheme(themeOptions);
+const theme = createTheme(themeOptions);
+
+export default theme;

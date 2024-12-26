@@ -16,6 +16,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
+  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   faceInpaintParamsState,
@@ -46,6 +47,7 @@ const FaceInpaintToolContent = () => {
   const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const isCanceledRef = useRef(false);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
+  const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
     if (!currentInputImage?.file) return;
@@ -146,12 +148,7 @@ const FaceInpaintToolContent = () => {
     if (!pos) return;
     setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
   };
-  const confirmOnMouseUp = (
-    imagePosition: { x: number; y: number },
-    imageScale: { x: number; y: number },
-    stageRef?: React.RefObject<Stage>,
-    layerRef?: React.RefObject<Layer>,
-  ) => {
+  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
     if (!currentInputImage) return;
     const currentPoints = currentFaceInpaintTargetLines.flat();
     const newFaceInpaintTargetLines = [
@@ -176,11 +173,15 @@ const FaceInpaintToolContent = () => {
     imageNode?.destroy();
 
     for (const line of newFaceInpaintTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, imagePosition, imageScale);
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
+        line.points,
+        canvasStateValue.imagePosition,
+        canvasStateValue.imageScale,
+      );
       const lineNode = new Konva.Line({
         points: scaledPoints,
         stroke: "black",
-        strokeWidth: line.lineWidth / imageScale.x,
+        strokeWidth: line.lineWidth / canvasStateValue.imageScale,
         lineCap: "round",
         lineJoin: "round",
       });

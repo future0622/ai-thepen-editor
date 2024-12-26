@@ -16,6 +16,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
+  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   fixingParamsState,
@@ -45,6 +46,7 @@ const FixingToolContent = () => {
   const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
   const isCanceledRef = useRef(false);
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
+  const canvasState = useRecoilValue(canvasUiState);
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
@@ -139,12 +141,7 @@ const FixingToolContent = () => {
     if (!pos) return;
     setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
   };
-  const confirmOnMouseUp = (
-    imagePosition: { x: number; y: number },
-    imageScale: { x: number; y: number },
-    stageRef?: React.RefObject<Stage>,
-    layerRef?: React.RefObject<Layer>,
-  ) => {
+  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
     if (!currentInputImage) return;
     const currentPoints = currentFillTargetLines.flat();
     const newFillTargetLines = [
@@ -170,11 +167,15 @@ const FixingToolContent = () => {
     imageNode?.destroy();
 
     for (const line of newFillTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, imagePosition, imageScale);
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
+        line.points,
+        canvasState.imagePosition,
+        canvasState.imageScale,
+      );
       const lineNode = new Konva.Line({
         points: scaledPoints,
         stroke: "black",
-        strokeWidth: line.lineWidth / imageScale.x,
+        strokeWidth: line.lineWidth / canvasState.imageScale,
         lineCap: "round",
         lineJoin: "round",
       });

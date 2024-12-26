@@ -164,8 +164,6 @@ const MinorAdjustToolContent = () => {
     }
   };
   const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
-    console.log(canvasState.imageScale);
-    console.log(canvasState.imagePosition);
     if (canvasState.isPanning) {
       return;
     }
