@@ -12,6 +12,7 @@ import {
   TaggingModelOptions,
 } from "../types/const";
 import type {
+  CanvasUiStateType,
   CropRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
@@ -168,7 +169,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
-    fixPointsWithLineWidth: [],
+    points: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
   },
@@ -192,7 +193,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     prompt: "",
-    fixPointsWithLineWidth: [],
+    points: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
     boldness: 0,
@@ -215,5 +216,17 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     oftenUsePrompts: [],
     placeInPanel: true,
     boldness: 0,
+  },
+});
+
+export const canvasUiState = atom<CanvasUiStateType>({
+  key: RECOIL_ATOM_KEYS.CANVAS_UI_STATE,
+  default: {
+    stageScale: 1,
+    isPanning: false,
+    dragStartPosition: { x: 0, y: 0 },
+    stagePosition: { x: 0, y: 0 },
+    imagePosition: { x: 0, y: 0 },
+    imageScale: 1,
   },
 });

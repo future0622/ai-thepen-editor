@@ -2,9 +2,7 @@ import Box from "@mui/material/Box";
 import { useEffect, useRef, useState } from "react";
 import { Image, Layer, Stage } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilValue } from "recoil";
 import useImage from "use-image";
-import { leftSideMenuState, mainContentWidthState, rightSideMenuState } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
 
 const OutputImageCanvas: React.FC<{
@@ -12,26 +10,12 @@ const OutputImageCanvas: React.FC<{
 }> = ({ url }) => {
   const stageRef = useRef(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
-  const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
-  const mainContentWidthValue = useRecoilValue(mainContentWidthState);
   const [imageScale, setImageScale] = useState({ x: 1, y: 1 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [image] = useImage(url);
 
-  const updateStageSize = () => {
-    if (containerRef.current) {
-      const targetImageCanvasWidth = mainContentWidthValue / 2.2;
-      const height = containerRef.current.offsetHeight;
-      setStageSize({ width: targetImageCanvasWidth, height });
-    }
-  };
-
-  useEffect(() => {
-    updateStageSize();
-  }, [isOpenLeftSideMenu, isOpenRightSideMenu]);
-
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     const loadImage = () => {
       const img = new window.Image();
@@ -42,12 +26,10 @@ const OutputImageCanvas: React.FC<{
           const stageHeight = stageSize.height;
           const imgWidth = img.width;
           const imgHeight = img.height;
-          // 画像がStage内に収まるようにスケールを計算
           const imageScaleX = (stageWidth / imgWidth) * 0.9;
           const imageScaleY = (stageHeight / imgHeight) * 0.9;
           const imageScale = Math.min(imageScaleX, imageScaleY);
           setImageScale({ x: imageScale, y: imageScale });
-          // 画像をCanvasの真ん中に配置
           const x = (stageWidth - imgWidth * imageScale) / 2;
           const y = (stageHeight - imgHeight * imageScale) / 2;
           setPosition({ x, y });
@@ -58,7 +40,28 @@ const OutputImageCanvas: React.FC<{
     if (stageSize.width && stageSize.height) {
       loadImage();
     }
-  }, [stageRef.current, stageSize, url]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stageSize]);
+
+  useEffect(() => {
+    const updateStageSize = () => {
+      if (containerRef.current) {
+        const { clientWidth, clientHeight } = containerRef.current;
+        setStageSize({
+          width: clientWidth,
+          height: clientHeight,
+        });
+      }
+    };
+    const resizeObserver = new ResizeObserver(updateStageSize);
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   return (
     <Fragment>

@@ -154,3 +154,4 @@ export enum MinorAdjustMode {
 }
 
 export const DEFAULT_UPSCALE = 2;
+export const ZOOM_RATE = 1.2;

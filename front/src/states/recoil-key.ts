@@ -27,6 +27,7 @@ export const RECOIL_ATOM_KEYS = {
   FACE_INPAINT_PARAMS: `${ATOM}face-inpaint-params`,
   GENERATING_PARAMS: `${ATOM}generating-params`,
   TAGS: `${ATOM}tags`,
+  CANVAS_UI_STATE: `${ATOM}canvas-ui-state`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

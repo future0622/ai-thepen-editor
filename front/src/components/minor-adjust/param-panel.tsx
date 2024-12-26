@@ -4,13 +4,15 @@ import Grid from "@mui/material/Grid";
 import Slider from "@mui/material/Slider";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilState } from "recoil";
-import { minorAdjustParamsState } from "../../states/global-state";
+import { useRecoilState, useSetRecoilState } from "recoil";
+import { canvasUiState, minorAdjustParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, type MinorAdjustMode } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const MinorAdjustParamPanel = () => {
   const [minorAdjustParams, setMinorAdjustParams] = useRecoilState(minorAdjustParamsState);
+  const setCanvasState = useSetRecoilState(canvasUiState);
+
   const handleInputChange = (event: React.ChangeEvent | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -20,6 +22,7 @@ const MinorAdjustParamPanel = () => {
 
   const handleModeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const mode = event.target.value as MinorAdjustMode;
+    setCanvasState((prev) => ({ ...prev, isPanning: false }));
     setMinorAdjustParams({ ...minorAdjustParams, mode: mode });
   };
 

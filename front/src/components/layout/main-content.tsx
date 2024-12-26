@@ -4,15 +4,15 @@ import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useRecoilValue, useResetRecoilState, useSetRecoilState } from "recoil";
 import {
+  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   faceInpaintParamsState,
   fixingParamsState,
   leftSideMenuState,
-  mainContentWidthState,
   rightSideMenuState,
 } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
@@ -65,32 +65,18 @@ const MainContent: React.FC<{
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const containerRef = useRef<HTMLDivElement>(null);
-  const setMainContentWidth = useSetRecoilState(mainContentWidthState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const resetFaceInpaintParams = useResetRecoilState(faceInpaintParamsState);
   const resetFixingParams = useResetRecoilState(fixingParamsState);
-
-  useEffect(() => {
-    const updateWidth = () => {
-      if (containerRef.current) {
-        setMainContentWidth(containerRef.current.offsetWidth);
-      }
-    };
-    // 初期の幅を取得
-    updateWidth();
-    // ウィンドウのリサイズ時に幅を更新
-    window.addEventListener("resize", updateWidth);
-    // クリーンアップ
-    return () => {
-      window.removeEventListener("resize", updateWidth);
-    };
-  }, [isOpenLeftSideMenu, isOpenRightSideMenu]);
+  const resetCanvasUIState = useResetRecoilState(canvasUiState);
 
   const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
     setCurrentOutputImage(undefined);
     resetFaceInpaintParams();
     resetFixingParams();
+    resetCanvasUIState();
+
     setTab(newValue);
   };
   return (

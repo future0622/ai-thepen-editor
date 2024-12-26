@@ -1,5 +1,11 @@
+import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
+import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
+import ZoomOutOutlinedIcon from "@mui/icons-material/ZoomOutOutlined";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
 import type { Layer } from "konva/lib/Layer";
@@ -11,6 +17,7 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
+  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   minorAdjustParamsState,
@@ -18,7 +25,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode, ZOOM_RATE } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import { FileUtil } from "../../utils/file-util";
 import ImageCanvas from "../common/input-image-canvas-v2";
@@ -40,6 +47,7 @@ const MinorAdjustToolContent = () => {
   const [confirmedMinorAdjustTargetLines, setConfirmedMinorAdjustTargetLines] = useState<
     { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]
   >([]); // points: [x1,y1,x2,y2...]
+  const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
 
   const isCanceledRef = useRef(false);
   useKeyDownListener(
@@ -118,10 +126,21 @@ const MinorAdjustToolContent = () => {
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
-      setCurrentMinorAdjustEraserTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+
+    if (canvasState.isPanning) {
+      setCanvasState((prev) => ({
+        ...prev,
+        isPanning: true,
+        dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
+      }));
     } else {
-      setCurrentMinorAdjustPenTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
+        setCurrentMinorAdjustEraserTargetLines([adjustedX, adjustedY, adjustedX + 0.001, adjustedY + 0.001]);
+      } else {
+        setCurrentMinorAdjustPenTargetLines([adjustedX, adjustedY, adjustedX + 0.001, adjustedY + 0.001]);
+      }
     }
   };
   const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
@@ -129,20 +148,26 @@ const MinorAdjustToolContent = () => {
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
-      setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, pos.x, pos.y]);
+    if (canvasState.isPanning) {
+      setCanvasState((prev) => ({
+        ...prev,
+        stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
+      }));
     } else {
-      setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, pos.x, pos.y]);
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
+        setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, adjustedX, adjustedY]);
+      } else {
+        setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, adjustedX, adjustedY]);
+      }
     }
   };
-  const confirmOnMouseUp = (
-    imagePosition: { x: number; y: number },
-    imageScale: { x: number; y: number },
-    stageRef?: React.RefObject<Stage>,
-    layerRef?: React.RefObject<Layer>,
-    imageUrl?: string,
-  ) => {
-    if (!stageRef || !layerRef || !imageUrl) return;
+  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
+    if (canvasState.isPanning) {
+      return;
+    }
+    if (!stageRef || !layerRef || !currentInputImage) return;
     const currentMinorAdustPoints =
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
@@ -158,18 +183,9 @@ const MinorAdjustToolContent = () => {
 
     if (!stageRef.current || !layerRef.current) return;
     const img = new window.Image();
-    img.src = imageUrl;
-    const originalImageWidth = img.width;
-    const originalImageHeight = img.height;
+    img.src = currentInputImage.url;
+    const tempStage = DrawUtil.createTempStage(img.width, img.height);
 
-    const hiddenContainer = document.createElement("div");
-    hiddenContainer.style.display = "none";
-    document.body.appendChild(hiddenContainer);
-    const tempStage = new Konva.Stage({
-      width: originalImageWidth,
-      height: originalImageHeight,
-      container: hiddenContainer,
-    });
     const originalLayer = layerRef.current;
     const clonedLayer = originalLayer.clone();
     const imageNode = clonedLayer.findOne("#image-node");
@@ -183,11 +199,16 @@ const MinorAdjustToolContent = () => {
       lineNode.destroy();
     }
     for (const line of newMinorAdjustTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(line.points, imagePosition, imageScale);
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
+        line.points,
+        canvasState.imagePosition,
+        canvasState.imageScale,
+      );
+
       const lineNode = new Konva.Line({
         points: scaledPoints,
         stroke: line.mode === MinorAdjustMode.pen ? "black" : "white",
-        strokeWidth: line.lineWidth / imageScale.x,
+        strokeWidth: line.lineWidth / canvasState.imageScale,
         lineCap: "round",
         lineJoin: "round",
       });
@@ -197,6 +218,26 @@ const MinorAdjustToolContent = () => {
     const dataURL = tempStage.toDataURL();
     if (!setStageUrl) return;
     setStageUrl(dataURL);
+  };
+
+  const handleZoomOut = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      stageScale: prev.stageScale / ZOOM_RATE,
+    }));
+  };
+  const handleZoomIn = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      stageScale: prev.stageScale * ZOOM_RATE,
+    }));
+  };
+
+  const handlePanning = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      isPanning: !prev.isPanning,
+    }));
   };
 
   return (
@@ -223,6 +264,31 @@ const MinorAdjustToolContent = () => {
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
+        {currentInputImage?.url && (
+          <Grid item xs={12}>
+            <Box display={"flex"} alignItems={"center"} flexDirection={"row"}>
+              <Tooltip title="画像を縮小します">
+                <IconButton size="small" onClick={handleZoomOut}>
+                  <ZoomOutOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+
+              <Typography variant="subtitle2" component="div" align="center">
+                {Math.floor(canvasState.stageScale * 100)}%
+              </Typography>
+              <Tooltip title="画像を拡大します">
+                <IconButton size="small" onClick={handleZoomIn}>
+                  <ZoomInOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="位置を調整します">
+                <IconButton size="small" onClick={handlePanning} color={canvasState.isPanning ? "primary" : "default"}>
+                  <PanToolOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Grid>
+        )}
         <Grid item xs={6}>
           {currentInputImage?.url && (
             <ImageCanvas

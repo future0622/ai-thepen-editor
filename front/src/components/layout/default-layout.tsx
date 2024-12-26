@@ -1,5 +1,5 @@
 import { type User, useAuth0 } from "@auth0/auth0-react";
-import { type FC, Fragment, useEffect, useState } from "react";
+import { type FC, useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { accessTokenState, currentUserState } from "../../states/global-state";
 import Loading from "../common/loading";
@@ -28,7 +28,7 @@ const DefaultLayout: FC<Props> = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return accessToken && currentUser ? <Fragment>{children}</Fragment> : <Loading />;
+  return accessToken && currentUser ? <>{children}</> : <Loading />;
 };
 
 export default DefaultLayout;

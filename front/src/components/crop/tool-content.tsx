@@ -9,6 +9,7 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
+  canvasUiState,
   cropParamsState,
   cropProcessState,
   currentInputImageState,
@@ -41,6 +42,7 @@ const CropToolContent = () => {
     | undefined
   >(undefined);
   const [cropProcess, setCropProcess] = useRecoilState(cropProcessState);
+  const canvasStateValue = useRecoilValue(canvasUiState);
   const isCanceledRef = useRef(false);
 
   const handleOperateCrop = async () => {
@@ -128,13 +130,13 @@ const CropToolContent = () => {
     });
   };
 
-  const confirmOnMouseUp = (imagePosition: { x: number; y: number }, imageScale: { x: number; y: number }) => {
+  const confirmOnMouseUp = () => {
     const rect = cropTargetRect
       ? [
-          (cropTargetRect.x - imagePosition.x) / imageScale.x,
-          (cropTargetRect.y - imagePosition.y) / imageScale.y,
-          cropTargetRect.width / imageScale.x,
-          cropTargetRect.height / imageScale.y,
+          (cropTargetRect.x - canvasStateValue.imagePosition.x) / canvasStateValue.imageScale,
+          (cropTargetRect.y - canvasStateValue.imagePosition.y) / canvasStateValue.imageScale,
+          cropTargetRect.width / canvasStateValue.imageScale,
+          cropTargetRect.height / canvasStateValue.imageScale,
         ]
       : null;
     const startX = rect ? rect[0] : 0;
