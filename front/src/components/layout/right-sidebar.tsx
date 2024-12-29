@@ -17,7 +17,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { CONFIG_FILE_NAME, EditorMenu, EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import { EditorMenu, EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
 import { DateUtil } from "../../utils/date-util";
 
@@ -63,12 +63,18 @@ const RightSidebar: FC = () => {
         },
       };
       const jsonString = JSON.stringify(croppedAreaJson, null, 2);
-      zip.file(CONFIG_FILE_NAME, jsonString);
-    } else if (history.operation === EditorMenu.generate || history.operation === EditorMenu.faceInpaint) {
+      zip.file("config_cropping.json", jsonString);
+    } else if (history.operation === EditorMenu.generate) {
       const config = history.config;
       if (config) {
         const jsonString = JSON.stringify(config, null, 2);
-        zip.file(CONFIG_FILE_NAME, jsonString);
+        zip.file("config_generating.json", jsonString);
+      }
+    } else if (history.operation === EditorMenu.faceInpaint) {
+      const config = history.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        zip.file("config_inpainting.json", jsonString);
       }
     }
     const zipBlob = await zip.generateAsync({ type: "blob" });
@@ -102,24 +108,21 @@ const RightSidebar: FC = () => {
       </Typography>
       <List>
         {operationHistories.map((history, idx) => (
-          <ListItem
-            onClick={() => handleSelectHistory(history)}
-            key={`${history.operation}-${idx}`}
-            disablePadding
-            sx={{ cursor: "pointer" }}
-          >
-            <Box px={2} py={1} width={"100%"}>
-              <Typography>
-                {history.file.name} （{EditorMenuLabel.get(history.operation)}）
-              </Typography>
-              {/* サイズを調整したイメージ表示 */}
-              <img
-                width={240}
-                style={{ border: history.isSelecting ? "4px solid lightgray" : "1px solid lightgray" }}
-                src={history.contentUrl}
-                alt={history.operation}
-              />
-              {/* ダウンロードボタン追加 */}
+          <ListItem key={`${history.operation}-${idx}`} disablePadding sx={{ cursor: "pointer" }}>
+            <Box px={2} mt={2}>
+              <Box onClick={() => handleSelectHistory(history)}>
+                <Typography>
+                  {history.file.name} （{EditorMenuLabel.get(history.operation)}）
+                </Typography>
+                {/* サイズを調整したイメージ表示 */}
+                <img
+                  width={240}
+                  style={{ border: history.isSelecting ? "4px solid lightgray" : "1px solid lightgray" }}
+                  src={history.contentUrl}
+                  alt={history.operation}
+                />
+                {/* ダウンロードボタン追加 */}
+              </Box>
               <Grid container>
                 <Grid item>
                   <Button color="primary" variant="text" onClick={() => handleDownloadHistory(history.id)}>
