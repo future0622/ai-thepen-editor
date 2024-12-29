@@ -66,7 +66,6 @@ const OutputImageCanvas: React.FC<{
   return (
     <Fragment>
       <Box
-        mt={2}
         height={"70vh"}
         style={{
           border: "1px solid lightgray",

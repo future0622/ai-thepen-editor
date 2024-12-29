@@ -31,6 +31,8 @@ class FaceInpaintService:
         prompt_tags: list[str],
         negative_prompt_tags: list[str],
         boldness: int,
+        place_in_panel: bool,
+        cropped_int_area: tuple[int, int, int, int] | None,
         ref_image_file_data: BinaryIO | None = None,
         ref_image_filename: str | None = None,
     ) -> list[str]:
@@ -60,6 +62,8 @@ class FaceInpaintService:
             boldness: {boldness},
             fixed_points: {points[:2]} ... {points[-2:]}
             ref_image_file: {ref_image_filepath}
+            place_in_panel: {place_in_panel}, 
+            cropped_int_area: {cropped_int_area} 
             """
         )
         output_filepaths, filled_filepaths, config_filepath = penclient.face_inpainting(
@@ -76,6 +80,8 @@ class FaceInpaintService:
             seed_value=seed_value,
             boldness=boldness,
             ref_image_filepath=ref_image_filepath,
+            cropped_area=cropped_int_area,
+            place_in_panel=place_in_panel,
         )
         self._logger.info(
             f"""

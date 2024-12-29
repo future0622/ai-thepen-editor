@@ -63,6 +63,7 @@ export type FaceInpaintRequestParams = {
   points: number[];
   currentLineWidth: number;
   refImage: { file: File; url: string } | null;
+  placeInPanel: boolean;
 };
 
 export type CanvasUiStateType = {
