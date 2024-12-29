@@ -199,6 +199,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     boldness: 0,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     refImage: null,
+    placeInPanel: true,
   },
 });
 

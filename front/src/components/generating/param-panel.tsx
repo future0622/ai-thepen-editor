@@ -220,7 +220,7 @@ const GeneratingParamPanel = () => {
           <FormControlLabel
             control={
               <Checkbox
-                disabled={currentInputImage?.croppedArea === null}
+                disabled={!currentInputImage?.croppedArea}
                 onChange={(event) => handleTogglePlaceInPanel(event)}
                 value={generatingParams.placeInPanel}
                 checked={generatingParams.placeInPanel}

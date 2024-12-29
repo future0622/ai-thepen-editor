@@ -250,6 +250,8 @@ async def operate_face_inpaint(
     boldness: int = Form(...),
     points: str = Form(...),
     ref_image: Optional[UploadFile] = File(None),
+    place_in_panel: bool = Form(...),
+    cropped_area_json: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
@@ -259,23 +261,31 @@ async def operate_face_inpaint(
     # ref_image
     ref_image_file_data = ref_image.file if ref_image is not None else None
     ref_image_filename = ref_image.filename if ref_image is not None else None
+
+    if cropped_area_json is not None:
+        cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+        cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+    else:
+        cropped_int_area = None
     try:
         output_filepaths = await face_inpaint_service.face_inpaint(
-            upload_file.file,
-            upload_file.filename,
-            tmp_folder_path,
-            num,
-            int_points,
-            control_net_model,
-            control_net_strength,
-            lora_model,
-            lora_strength,
-            seed_value,
-            prompt_tags,
-            negative_prompt_tags,
-            boldness,
-            ref_image_file_data,
-            ref_image_filename,
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            num=num,
+            points=int_points,
+            control_net_model=control_net_model,
+            control_net_strength=control_net_strength,
+            lora_model=lora_model,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            prompt_tags=prompt_tags,
+            negative_prompt_tags=negative_prompt_tags,
+            boldness=boldness,
+            place_in_panel=place_in_panel,
+            cropped_int_area=cropped_int_area,
+            ref_image_file_data=ref_image_file_data,
+            ref_image_filename=ref_image_filename,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

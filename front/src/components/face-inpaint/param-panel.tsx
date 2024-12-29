@@ -16,8 +16,8 @@ import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilState } from "recoil";
-import { faceInpaintParamsState } from "../../states/global-state";
+import { useRecoilState, useRecoilValue } from "recoil";
+import { currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
@@ -32,6 +32,8 @@ import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -66,6 +68,14 @@ const FaceInpaintParamPanel = () => {
     }
     const previewUrl = URL.createObjectURL(file);
     setFaceInpaintParams((prev) => ({ ...prev, refImage: { file, url: previewUrl } }));
+  };
+
+  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // checkbox
+    setFaceInpaintParams((prev) => ({
+      ...prev,
+      placeInPanel: event.target.checked,
+    }));
   };
 
   return (
@@ -207,13 +217,12 @@ const FaceInpaintParamPanel = () => {
             name="num"
             label="生成枚数"
             type="number"
-            disabled
-            InputProps={{ inputProps: { min: 1, max: 4 } }}
+            InputProps={{ inputProps: { min: 1, max: 2 } }}
             onBlur={() => {
               if (faceInpaintParams.num < 1) {
                 setFaceInpaintParams((prev) => ({ ...prev, num: 1 }));
-              } else if (faceInpaintParams.num > 4) {
-                setFaceInpaintParams((prev) => ({ ...prev, num: 4 }));
+              } else if (faceInpaintParams.num > 2) {
+                setFaceInpaintParams((prev) => ({ ...prev, num: 2 }));
               }
             }}
             value={faceInpaintParams.num}
@@ -273,20 +282,35 @@ const FaceInpaintParamPanel = () => {
           })}
         </Grid>
         <Grid item xs={12}>
-          <Typography>{`線の太さ: ${faceInpaintParams.boldness}`}</Typography>
-          <Slider
-            name={"boldness"}
-            onChange={handleInputChange}
-            step={1}
-            min={-10}
-            max={10}
-            value={faceInpaintParams.boldness}
-            marks={[
-              { value: -10, label: "-10" },
-              { value: 0, label: "0" },
-              { value: 10, label: "10" },
-            ]}
+          <FormControlLabel
+            control={
+              <Checkbox
+                disabled={!currentInputImage?.croppedArea}
+                onChange={(event) => handleTogglePlaceInPanel(event)}
+                value={faceInpaintParams.placeInPanel}
+                checked={faceInpaintParams.placeInPanel}
+              />
+            }
+            label={"切り抜きコマに対応する"}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <Box>
+            <Typography>{`線の太さ: ${faceInpaintParams.boldness}`}</Typography>
+            <Slider
+              name={"boldness"}
+              onChange={handleInputChange}
+              step={1}
+              min={-10}
+              max={10}
+              value={faceInpaintParams.boldness}
+              marks={[
+                { value: -10, label: "-10" },
+                { value: 0, label: "0" },
+                { value: 10, label: "10" },
+              ]}
+            />
+          </Box>
         </Grid>
       </Grid>
     </Fragment>

@@ -52,8 +52,10 @@ export const AIProcessRequest = {
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}, ` : "";
-    const prompts = oftenUsePrompts + requestParams.prompt;
+      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
+    let prompts = "";
+    if (requestParams.prompt) prompts += `${requestParams.prompt},`;
+    if (oftenUsePrompts) prompts += `${oftenUsePrompts}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
@@ -82,10 +84,12 @@ export const AIProcessRequest = {
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
+    let prompts = `${requestParams.loraModel}`;
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : ", ";
-    const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
+      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
+    if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
+    if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
@@ -125,11 +129,14 @@ export const AIProcessRequest = {
     accessToken: string,
     imageFile: File,
     requestParams: FaceInpaintRequestParams,
+    croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `, ${requestParams.oftenUsePrompts.join(",")},` : ", ";
-    const prompts = `${requestParams.loraModel}${oftenUsePrompts}${requestParams.prompt}`;
+      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
+    let prompts = `${requestParams.loraModel}`;
+    if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
+    if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
@@ -143,6 +150,9 @@ export const AIProcessRequest = {
     formData.append("boldness", requestParams.boldness.toString());
     formData.append("points", JSON.stringify(requestParams.points));
     formData.append("ref_image", requestParams.refImage?.file ?? "");
+    formData.append("place_in_panel", requestParams.placeInPanel.toString());
+    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
+
     const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {
       throw new Error("Failed to face-inpaint");
     });

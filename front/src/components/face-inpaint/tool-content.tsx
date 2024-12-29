@@ -65,6 +65,7 @@ const FaceInpaintToolContent = () => {
         accessToken,
         currentInputImage.file,
         faceInpaintRequestParams,
+        currentInputImage.croppedArea,
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
