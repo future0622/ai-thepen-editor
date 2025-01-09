@@ -76,7 +76,7 @@ const InputImageCanvas: React.FC<{
       loadImage();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stageSize]);
+  }, [stageSize, imageUrl]);
 
   useEffect(() => {
     const updateStageSize = () => {
