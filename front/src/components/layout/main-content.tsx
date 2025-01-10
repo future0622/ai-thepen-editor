@@ -75,14 +75,21 @@ const MainContent: React.FC<{
   const containerRef = useRef<HTMLDivElement>(null);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const resetFaceInpaintParams = useResetRecoilState(faceInpaintParamsState);
-  const resetFixingParams = useResetRecoilState(fixingParamsState);
+  const setFaceInpaintParams = useSetRecoilState(faceInpaintParamsState);
+  const setFixingParams = useSetRecoilState(fixingParamsState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
 
   const resetState = () => {
     setCurrentOutputImage(undefined);
-    resetFaceInpaintParams();
-    resetFixingParams();
+    // FIXME: uiとapiリクエストの状態を分ける
+    setFaceInpaintParams((prev) => ({
+      ...prev,
+      points: [],
+    }));
+    setFixingParams((prev) => ({
+      ...prev,
+      points: [],
+    }));
     resetCanvasUIState();
   };
 
