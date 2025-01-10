@@ -1,5 +1,11 @@
+import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
+import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
+import ZoomOutOutlinedIcon from "@mui/icons-material/ZoomOutOutlined";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
@@ -17,7 +23,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { EditorMenu, ZOOM_RATE } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import InputImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
@@ -42,6 +48,7 @@ const CropToolContent = () => {
     | undefined
   >(undefined);
   const [cropProcess, setCropProcess] = useRecoilState(cropProcessState);
+  const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
   const canvasStateValue = useRecoilValue(canvasUiState);
   const isCanceledRef = useRef(false);
 
@@ -112,7 +119,17 @@ const CropToolContent = () => {
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    setCropTargetRect({ x: pos.x, y: pos.y, width: 0, height: 0 });
+    if (canvasState.isPanning) {
+      setCanvasState((prev) => ({
+        ...prev,
+        isPanning: true,
+        dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
+      }));
+    } else {
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      setCropTargetRect({ x: adjustedX, y: adjustedY, width: 0, height: 0 });
+    }
   };
 
   const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
@@ -120,17 +137,29 @@ const CropToolContent = () => {
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
-    if (!cropTargetRect) return;
-    const width = pos.x - cropTargetRect.x;
-    const height = pos.y - cropTargetRect.y;
-    setCropTargetRect({
-      ...cropTargetRect,
-      width,
-      height,
-    });
+    if (canvasState.isPanning) {
+      setCanvasState((prev) => ({
+        ...prev,
+        stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
+      }));
+    } else {
+      if (!cropTargetRect) return;
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      const width = adjustedX - cropTargetRect.x;
+      const height = adjustedY - cropTargetRect.y;
+      setCropTargetRect({
+        ...cropTargetRect,
+        width,
+        height,
+      });
+    }
   };
 
   const confirmOnMouseUp = () => {
+    if (canvasState.isPanning) {
+      return;
+    }
     const rect = cropTargetRect
       ? [
           (cropTargetRect.x - canvasStateValue.imagePosition.x) / canvasStateValue.imageScale,
@@ -149,6 +178,26 @@ const CropToolContent = () => {
     const lower = Math.max(startY, startY + height);
     const formatRect: [number, number, number, number] | null = rect ? [left, upper, right, lower] : null;
     setCropRequestParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
+  };
+
+  const handleZoomOut = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      stageScale: prev.stageScale / ZOOM_RATE,
+    }));
+  };
+  const handleZoomIn = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      stageScale: prev.stageScale * ZOOM_RATE,
+    }));
+  };
+
+  const handlePanning = () => {
+    setCanvasState((prev) => ({
+      ...prev,
+      isPanning: !prev.isPanning,
+    }));
   };
 
   return (
@@ -175,6 +224,31 @@ const CropToolContent = () => {
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
+        {currentInputImage?.url && (
+          <Grid item xs={12}>
+            <Box display={"flex"} alignItems={"center"} flexDirection={"row"}>
+              <Tooltip title="画像を縮小します">
+                <IconButton size="small" onClick={handleZoomOut}>
+                  <ZoomOutOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+
+              <Typography variant="subtitle2" component="div" align="center">
+                {Math.floor(canvasState.stageScale * 100)}%
+              </Typography>
+              <Tooltip title="画像を拡大します">
+                <IconButton size="small" onClick={handleZoomIn}>
+                  <ZoomInOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="位置を調整します">
+                <IconButton size="small" onClick={handlePanning} color={canvasState.isPanning ? "primary" : "default"}>
+                  <PanToolOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Grid>
+        )}
         <Grid item xs={6}>
           {currentInputImage?.url && (
             <InputImageCanvas
