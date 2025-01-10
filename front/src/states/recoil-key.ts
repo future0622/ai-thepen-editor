@@ -28,6 +28,7 @@ export const RECOIL_ATOM_KEYS = {
   GENERATING_PARAMS: `${ATOM}generating-params`,
   TAGS: `${ATOM}tags`,
   CANVAS_UI_STATE: `${ATOM}canvas-ui-state`,
+  FACE_EXPRESSION_PARAMS: `${ATOM}face-expression-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

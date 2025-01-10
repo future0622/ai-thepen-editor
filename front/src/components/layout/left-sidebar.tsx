@@ -6,6 +6,7 @@ import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CropParamPanel from "../crop/param-panel";
+import FaceExpressionParamPanel from "../face-expression/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
 import FixingParamPanel from "../fixing/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
@@ -56,6 +57,8 @@ const LeftSidebar: FC<Props> = ({ type }) => {
           <TransparentParamPanel />
         ) : EditorMenu.placing === type ? (
           <PlacingParamPanel />
+        ) : EditorMenu.faceExpression === type ? (
+          <FaceExpressionParamPanel />
         ) : (
           <></>
         )}
