@@ -8,6 +8,7 @@ from typing import Optional
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
+from app.services.face_expression_service import FaceExpressionService
 from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
@@ -29,6 +30,7 @@ fixing_service = FixingService()
 generating_service = GeneratingService()
 face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
+face_expression_service = FaceExpressionService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -316,6 +318,59 @@ async def operate_placing(
         )
         response = FileResponse(path=output_filepath)
         return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/face-expression")
+async def operate_face_expression(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    rotate_pitch: float = Form(...),
+    rotate_yaw: float = Form(...),
+    rotate_roll: float = Form(...),
+    eyebrow: float = Form(...),
+    blink: float = Form(...),
+    wink: float = Form(...),
+    pupil_x: float = Form(...),
+    pupil_y: float = Form(...),
+    aaa: float = Form(...),
+    eee: float = Form(...),
+    woo: float = Form(...),
+    smile: float = Form(...),
+    src_ratio: float = Form(...),
+    sample_ratio: float = Form(...),
+    crop_factor: float = Form(...),
+    output_quality: float = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepath = await face_expression_service.face_expression(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            rotate_pitch,
+            rotate_yaw,
+            rotate_roll,
+            eyebrow,
+            blink,
+            wink,
+            pupil_x,
+            pupil_y,
+            aaa,
+            eee,
+            woo,
+            smile,
+            src_ratio,
+            sample_ratio,
+            crop_factor,
+            output_quality,
+        )
+        # response = FileResponse(path=output_filepath)
+        return "todo"
     except Exception as e:
         raise e
     finally:

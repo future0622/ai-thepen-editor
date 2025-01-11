@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import type {
   CropRequestParams,
+  FaceExpressionRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
@@ -183,6 +184,36 @@ export const AIProcessRequest = {
     formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/placing", formData).catch(() => {
       throw new Error("Failed to placing");
+    });
+    return response.data;
+  },
+  async faceExpression(
+    accessToken: string,
+    imageFile: File,
+    requestParams: FaceExpressionRequestParams,
+  ): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("rotate_pitch", requestParams.head.rotatePitch.toString());
+    formData.append("rotate_yaw", requestParams.head.rotateYaw.toString());
+    formData.append("rotate_roll", requestParams.head.rotateRoll.toString());
+    formData.append("eyebrow", requestParams.eyes.eyebrow.toString());
+    formData.append("blink", requestParams.eyes.blink.toString());
+    formData.append("wink", requestParams.eyes.wink.toString());
+    formData.append("pupil_x", requestParams.eyes.pupilX.toString());
+    formData.append("pupil_y", requestParams.eyes.pupilY.toString());
+    formData.append("aaa", requestParams.mouth.aaa.toString());
+    formData.append("eee", requestParams.mouth.eee.toString());
+    formData.append("woo", requestParams.mouth.woo.toString());
+    formData.append("smile", requestParams.mouth.smile.toString());
+    formData.append("src_ratio", requestParams.settings.srcRatio.toString());
+    formData.append("sample_ratio", requestParams.settings.sampleRatio.toString());
+    formData.append("crop_factor", requestParams.settings.cropFactor.toString());
+    formData.append("output_quality", requestParams.settings.outputQuality.toString());
+
+    const response = await axios.post<Blob>("/operate/face-expression", formData).catch(() => {
+      throw new Error("Failed to crop");
     });
     return response.data;
   },

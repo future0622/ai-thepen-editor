@@ -167,3 +167,17 @@ export enum MinorAdjustMode {
 
 export const DEFAULT_UPSCALE = 2;
 export const ZOOM_RATE = 1.2;
+
+export enum FaceExpressionTab {
+  head = "head",
+  eyes = "eyes",
+  mouth = "mouth",
+  settings = "settings",
+}
+
+export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
+  [FaceExpressionTab.head, "頭"],
+  [FaceExpressionTab.eyes, "目"],
+  [FaceExpressionTab.mouth, "口"],
+  [FaceExpressionTab.settings, "その他設定"],
+]);

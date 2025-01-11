@@ -1,102 +1,66 @@
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import Konva from "konva";
-import type { Layer } from "konva/lib/Layer";
-import type { KonvaEventObject } from "konva/lib/Node";
-import type { Stage } from "konva/lib/Stage";
-import { useRef, useState } from "react";
-import { Line } from "react-konva";
+import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
-  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
-  faceInpaintParamsState,
-  faceInpaintProcessState,
+  faceExpressionParamsState,
+  faceExpressionProcessState,
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import { DrawUtil } from "../../utils/draw-util";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
-const GREEN_RGBA = [0, 255, 0, 1];
 const FaceExpressionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
-  const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [outputConfig, setOutputConfig] = useState<string>("");
-  const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
-  const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
-    { points: number[]; lineWidth: number }[]
-  >([]); // points: [x1,y1,x2,y2...]
-  const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
+  const faceExpressionRequestParams = useRecoilValue(faceExpressionParamsState);
+  const [faceExpressionProcess, setFaceExpressionProcess] = useRecoilState(faceExpressionProcessState);
   const isCanceledRef = useRef(false);
-  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
-  const canvasStateValue = useRecoilValue(canvasUiState);
 
-  const handleOperateFaceInpaint = async () => {
+  const handleOperateFaceExpression = async () => {
     if (!currentInputImage?.file) return;
-    if (faceInpaintRequestParams.points.length === 0) {
-      alert("部分修正対象が選択されていません。");
-      return;
-    }
-    setFaceInpaintProcess((prev) => ({
+    setFaceExpressionProcess((prev) => ({
       ...prev,
       progress: 0,
       isSubmitting: true,
     }));
     try {
-      const generatedOutputs = await AIProcessRequest.faceInpaint(
+      const outputImage = await AIProcessRequest.faceExpression(
         accessToken,
         currentInputImage.file,
-        faceInpaintRequestParams,
-        currentInputImage.croppedArea,
+        faceExpressionRequestParams,
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
-        setFaceInpaintProcess((prev) => ({
+        setFaceExpressionProcess((prev) => ({
           ...prev,
           isSubmitting: false,
         }));
         return;
       }
-      const fixedImages = generatedOutputs.images;
-      if (fixedImages.length === 0) {
-        throw Error;
-      }
-      setOutputImages(fixedImages);
-      setOutputConfig(generatedOutputs.config);
-      setIsOpenConfirmOutputImageDialog(true);
+      handleConfirmOutputImage(outputImage);
     } catch (error) {
       console.error(error);
       if (isCanceledRef.current === false) {
-        alert("部分修正処理に失敗しました。");
+        alert("表情調整処理に失敗しました。");
       }
     }
-    setFaceInpaintProcess((prev) => ({
+    setFaceExpressionProcess((prev) => ({
       ...prev,
       isSubmitting: false,
     }));
-    setFaceInpaintRequestParams((prev) => ({
-      ...prev,
-      points: [],
-    }));
-    setConfirmedFaceInpaintTargetLines([]);
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
@@ -109,97 +73,28 @@ const FaceExpressionToolContent = () => {
         contentUrl: imageUrl,
         file: file,
         isSelecting: false,
-        operation: EditorMenu.faceInpaint,
+        operation: EditorMenu.faceExpression,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
-        config: outputConfig,
+        config: null,
       },
       ...prev.map((history) => history),
     ]);
     setCurrentOutputImage({ file, url: imageUrl });
     setIsOpenRightSideMenu(true);
-    setIsOpenConfirmOutputImageDialog(false);
   };
 
   const setProgress = (nextProgress: number) => {
-    setFaceInpaintProcess((prev) => ({
+    setFaceExpressionProcess((prev) => ({
       ...prev,
       progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
     isCanceledRef.current = true;
-    setFaceInpaintProcess((prev) => ({
+    setFaceExpressionProcess((prev) => ({
       ...prev,
       isSubmitting: false,
-    }));
-  };
-
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
-  };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
-  };
-  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
-    if (!currentInputImage) return;
-    const currentPoints = currentFaceInpaintTargetLines.flat();
-    const newFaceInpaintTargetLines = [
-      ...confirmedFaceInpaintTargetLines,
-      { points: currentPoints, lineWidth: faceInpaintRequestParams.currentLineWidth },
-    ];
-    setConfirmedFaceInpaintTargetLines(newFaceInpaintTargetLines);
-    setCurrentFaceInpaintTargetLines([]);
-    if (!stageRef || !layerRef) return;
-    if (!stageRef.current || !layerRef.current) return;
-    const img = new window.Image();
-    img.src = currentInputImage.url;
-    const tempStage = DrawUtil.createTempStage(img.width, img.height);
-
-    const originalLayer = layerRef.current;
-    const clonedLayer = originalLayer.clone();
-    const lineNodes = clonedLayer.find("Line");
-    for (const lineNode of lineNodes) {
-      lineNode.destroy();
-    }
-    const imageNode = clonedLayer.findOne("#image-node");
-    imageNode?.destroy();
-
-    for (const line of newFaceInpaintTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
-        line.points,
-        canvasStateValue.imagePosition,
-        canvasStateValue.imageScale,
-      );
-      const lineNode = new Konva.Line({
-        points: scaledPoints,
-        stroke: "black",
-        strokeWidth: line.lineWidth / canvasStateValue.imageScale,
-        lineCap: "round",
-        lineJoin: "round",
-      });
-      clonedLayer.add(lineNode);
-    }
-    tempStage.add(clonedLayer);
-
-    const canvas = tempStage.toCanvas();
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-    const pixelCoordinates = DrawUtil.getAlphaCoordinates(canvas, imageData);
-
-    setFaceInpaintRequestParams((prev) => ({
-      ...prev,
-      points: pixelCoordinates,
     }));
   };
 
@@ -207,21 +102,27 @@ const FaceExpressionToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>部分修正を行います</Typography>
+          <Typography width={"100%"}>表情調整を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {faceInpaintProcess.isSubmitting ? (
+          {faceExpressionProcess.isSubmitting ? (
             <LinerProgressBar
-              currentProgress={faceInpaintProcess.progress}
+              currentProgress={faceExpressionProcess.progress}
               maxProgress={DEFAULT_MAX_PROGRESS}
               progressMilSec={1000}
               cancelProcess={cancelProcess}
               setProgress={setProgress}
             />
           ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
-              部分修正を実行
+            <Button
+              sx={{ mx: 1 }}
+              onClick={handleOperateFaceExpression}
+              variant="contained"
+              color="primary"
+              tabIndex={-1}
+            >
+              表情調整を実行
             </Button>
           )}
         </Grid>
@@ -232,78 +133,17 @@ const FaceExpressionToolContent = () => {
           {currentInputImage?.url && (
             <ImageCanvas
               imageUrl={currentInputImage.url}
-              mouseDownAction={pointOnMouseDown}
-              mouseMoveAction={drawOnMouseMove}
-              mouseUpAction={confirmOnMouseUp}
-              useHoverCircle
-              lineWidth={faceInpaintRequestParams.currentLineWidth}
-            >
-              {currentFaceInpaintTargetLines.length > 0 && (
-                <Line
-                  points={currentFaceInpaintTargetLines}
-                  stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.3)}
-                  strokeWidth={faceInpaintRequestParams.currentLineWidth}
-                  lineJoin="round"
-                  lineCap="round"
-                />
-              )}
-              {confirmedFaceInpaintTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
-                <Line
-                  key={`${confirmedFaceInpaintTargetLine.points[0] + confirmedFaceInpaintTargetLine.points[1]}-${index}`}
-                  points={confirmedFaceInpaintTargetLine.points}
-                  stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.5)}
-                  strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
-            </ImageCanvas>
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+            />
           )}
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
-        <Grid item xs={6}>
-          <Typography>参照画像</Typography>
-          {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
-        </Grid>
       </Grid>
-
-      {/* CONFIRM DIALOG */}
-      <Dialog
-        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
-        fullWidth
-        maxWidth="md"
-        open={isOpenConfirmOutputImageDialog}
-      >
-        <DialogTitle>画像選択</DialogTitle>
-        <DialogContent>
-          <Typography fontSize={14} variant="caption">
-            画像をダブルクリックして選択してください。
-          </Typography>
-          <Grid container spacing={2}>
-            {outputImages.map((image) => {
-              const imageUrl = URL.createObjectURL(image);
-              return (
-                <Grid item key={imageUrl} xs={6}>
-                  <img
-                    onDoubleClick={() => handleConfirmOutputImage(image)}
-                    src={URL.createObjectURL(image)}
-                    alt="Preview"
-                    style={{ maxWidth: "100%", border: "1px solid lightgray" }}
-                  />
-                </Grid>
-              );
-            })}
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button autoFocus color="inherit" onClick={() => setIsOpenConfirmOutputImageDialog(false)}>
-            キャンセル
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Fragment>
   );
 };

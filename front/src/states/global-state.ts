@@ -113,6 +113,14 @@ export const placingProcessState = atom<OperationProcessVO>({
   },
 });
 
+export const faceExpressionProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.FACE_EXPRESSION_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
 export const rightSideMenuState = atom<boolean>({
   key: RECOIL_ATOM_KEYS.RIGHT_SIDE_MENU,
   default: true,
@@ -255,10 +263,10 @@ export const faceExpressionParamsState = atom<FaceExpressionRequestParams>({
       smile: 0,
     },
     settings: {
-      srcRatio: 0,
-      sampleRatio: 0,
-      cropFactor: 0,
-      outputQuality: 0,
+      srcRatio: 1,
+      sampleRatio: 1,
+      cropFactor: 1.7,
+      outputQuality: 95,
     },
   },
 });

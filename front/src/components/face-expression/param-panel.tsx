@@ -1,318 +1,258 @@
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import Accordion from "@mui/material/Accordion";
-import AccordionDetails from "@mui/material/AccordionDetails";
-import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import Select, { type SelectChangeEvent } from "@mui/material/Select";
+import type { SelectChangeEvent } from "@mui/material/Select";
 import Slider from "@mui/material/Slider";
-import TextField from "@mui/material/TextField";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
+
+import { TextField } from "@mui/material";
+import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilState, useRecoilValue } from "recoil";
-import { currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
+import { useRecoilState } from "recoil";
+import { faceExpressionParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
+  FaceExpressionTab,
+  FaceExpressionTabLabel,
   type LoRaModelOptions,
-  OFTEN_USE_PROMPT_SET,
-  type OftenUsePromptSetKeyType,
-  faceInpaintControlNetModelOptionsLabel,
-  loRaModelOptionsLabel,
 } from "../../types/const";
-import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
-import StrengthSlider from "../common/inputs/strength-slider";
+import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const FaceExpressionParamPanel = () => {
-  const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
-  const currentInputImage = useRecoilValue(currentInputImageState);
+  const [faceExpressionParams, setFaceExpressionParams] = useRecoilState(faceExpressionParamsState);
+  const [tab, setTab] = useState(FaceExpressionTab.head);
+
+  const onChangeTab = (newValue: FaceExpressionTab): void => {
+    setTab(newValue);
+  };
 
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
-    setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const target = event.target;
-    const value = target.value;
-    if (faceInpaintParams.oftenUsePrompts.includes(value)) {
-      setFaceInpaintParams((prev) => ({
+    const [key, subKey] = name.split(".");
+    setFaceExpressionParams((prev) => {
+      return {
         ...prev,
-        oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
-      }));
-    } else {
-      setFaceInpaintParams((prev) => ({
-        ...prev,
-        oftenUsePrompts: [...prev.oftenUsePrompts, value],
-      }));
-    }
-  };
-
-  const handleOnClickUploadRefImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 5;
-    const files = e.currentTarget.files;
-    if (!files || files?.length === 0) return;
-    const file = files[0];
-    if (file.size > fileLimit) {
-      alert("5MB以下のファイルを選択してください");
-      return;
-    }
-    const previewUrl = URL.createObjectURL(file);
-    setFaceInpaintParams((prev) => ({ ...prev, refImage: { file, url: previewUrl } }));
-  };
-
-  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
-    // checkbox
-    setFaceInpaintParams((prev) => ({
-      ...prev,
-      placeInPanel: event.target.checked,
-    }));
+        [key]: {
+          ...prev[key as keyof typeof faceExpressionParams],
+          [subKey]: value,
+        },
+      };
+    });
   };
 
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.faceInpaint)}ツール
+        {EditorMenuLabel.get(EditorMenu.faceExpression)}ツール
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />
       </Box>
-      <Box mt={3} sx={{ position: "relative", width: "100%", textAlign: "center" }}>
-        {/* 上線上のタイトル */}
-        <Typography
-          variant="subtitle1"
-          fontSize={14}
-          width={"80%"}
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: "50%",
-            transform: "translate(-50%, -50%)", // 中央揃え
-            backgroundColor: "white",
-          }}
-          fontWeight={"bold"}
-          color="#3f88c5"
-        >
-          別の参照画像を使用する
-        </Typography>
-
-        {/* 点線ボックス */}
-        <Box
-          sx={{
-            border: "2px dashed #3f88c5", // 点線の枠
-            borderRadius: 2, // 角丸
-            padding: 3, // 内側の余白
-          }}
-        >
-          {/* アップロードボタン */}
-          <Box textAlign={"center"}>
-            <Button color="primary" startIcon={<CloudUploadIcon />} component="label" variant="contained">
-              画像アップロード
-              <HiddenFileInput
-                type="file"
-                multiple={false}
-                accept=".jpg, .jpeg, .png"
-                onClick={(e: React.MouseEvent<HTMLInputElement>) => {
-                  (e.target as HTMLInputElement).value = "";
-                }}
-                onChange={handleOnClickUploadRefImageBtn}
+      <Box mt={2}>
+        <Tabs variant="scrollable" scrollButtons="auto" value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
+          <Tab value={FaceExpressionTab.head} label={FaceExpressionTabLabel.get(FaceExpressionTab.head)} />
+          <Tab value={FaceExpressionTab.eyes} label={FaceExpressionTabLabel.get(FaceExpressionTab.eyes)} />
+          <Tab value={FaceExpressionTab.mouth} label={FaceExpressionTabLabel.get(FaceExpressionTab.mouth)} />
+          <Tab value={FaceExpressionTab.settings} label={FaceExpressionTabLabel.get(FaceExpressionTab.settings)} />
+        </Tabs>
+        {tab === FaceExpressionTab.head && (
+          <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>回転上下 {faceExpressionParams.head.rotatePitch}</Typography>
+              <Slider
+                name={"head.rotatePitch"}
+                onChange={handleInputChange}
+                min={-20}
+                max={20}
+                step={0.1}
+                value={faceExpressionParams.head.rotatePitch}
               />
-            </Button>
-          </Box>
-        </Box>
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>回転 - 左右(首振り) {faceExpressionParams.head.rotateYaw}</Typography>
+              <Slider
+                name={"head.rotateYaw"}
+                onChange={handleInputChange}
+                min={-20}
+                max={20}
+                step={0.1}
+                value={faceExpressionParams.head.rotateYaw}
+              />
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>回転 - 左右(傾き) {faceExpressionParams.head.rotateRoll}</Typography>
+              <Slider
+                name={"head.rotateRoll"}
+                onChange={handleInputChange}
+                min={-20}
+                max={20}
+                step={0.1}
+                value={faceExpressionParams.head.rotateRoll}
+              />
+            </Grid>
+          </Grid>
+        )}
+        {tab === FaceExpressionTab.eyes && (
+          <Grid container rowSpacing={2} columnSpacing={1} mt={2} fontSize={10}>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>眉毛 - 上下 {faceExpressionParams.eyes.eyebrow}</Typography>
+              <Slider
+                name={"eyes.eyebrow"}
+                onChange={handleInputChange}
+                min={-10}
+                max={15}
+                step={0.1}
+                value={faceExpressionParams.eyes.eyebrow}
+              />
+            </Grid>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>瞬き - 両目 {faceExpressionParams.eyes.blink}</Typography>
+              <Slider
+                name={"eyes.blink"}
+                onChange={handleInputChange}
+                min={-20}
+                max={5}
+                step={0.1}
+                value={faceExpressionParams.eyes.blink}
+              />
+            </Grid>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>瞬き - 片目 {faceExpressionParams.eyes.wink}</Typography>
+              <Slider
+                name={"eyes.wink"}
+                onChange={handleInputChange}
+                min={0}
+                max={25}
+                step={0.1}
+                value={faceExpressionParams.eyes.wink}
+              />
+            </Grid>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>眼球 - 左右 {faceExpressionParams.eyes.pupilX}</Typography>
+              <Slider
+                name={"eyes.pupilX"}
+                onChange={handleInputChange}
+                min={-15}
+                max={15}
+                step={0.1}
+                value={faceExpressionParams.eyes.pupilX}
+              />
+            </Grid>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>眼球 - 上下 {faceExpressionParams.eyes.pupilY}</Typography>
+              <Slider
+                name={"eyes.pupilY"}
+                onChange={handleInputChange}
+                min={-15}
+                max={15}
+                step={0.1}
+                value={faceExpressionParams.eyes.pupilY}
+              />
+            </Grid>
+          </Grid>
+        )}
+        {tab === FaceExpressionTab.mouth && (
+          <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>あ {faceExpressionParams.mouth.aaa}</Typography>
+              <Slider
+                name={"mouth.aaa"}
+                onChange={handleInputChange}
+                min={-30}
+                max={120}
+                step={1}
+                value={faceExpressionParams.mouth.aaa}
+              />
+            </Grid>
+            <Grid item xs={6} px={1} margin={"0 auto"}>
+              <Typography>い {faceExpressionParams.mouth.eee}</Typography>
+              <Slider
+                name={"mouth.eee"}
+                onChange={handleInputChange}
+                min={-25}
+                max={15}
+                step={0.1}
+                value={faceExpressionParams.mouth.eee}
+              />
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>う {faceExpressionParams.mouth.woo}</Typography>
+              <Slider
+                name={"mouth.woo"}
+                onChange={handleInputChange}
+                min={-20}
+                max={15}
+                step={0.1}
+                value={faceExpressionParams.mouth.woo}
+              />
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>笑顔 {faceExpressionParams.mouth.smile}</Typography>
+              <Slider
+                name={"mouth.smile"}
+                onChange={handleInputChange}
+                min={-0.3}
+                max={1.3}
+                step={0.1}
+                value={faceExpressionParams.mouth.smile}
+              />
+            </Grid>
+          </Grid>
+        )}
+        {tab === FaceExpressionTab.settings && (
+          <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                name="settings.srcRatio"
+                label="ソース比率"
+                type="number"
+                value={faceExpressionParams.settings.srcRatio}
+                variant="outlined"
+              />
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>サンプル比率 {faceExpressionParams.settings.sampleRatio}</Typography>
+              <Slider
+                name={"settings.sampleRatio"}
+                onChange={handleInputChange}
+                min={-0.2}
+                max={1.2}
+                step={0.01}
+                value={faceExpressionParams.settings.sampleRatio}
+              />
+            </Grid>
+            <Grid item xs={12} px={1} margin={"0 auto"}>
+              <Typography>切り抜き定数 {faceExpressionParams.settings.cropFactor}</Typography>
+              <Slider
+                name={"settings.cropFactor"}
+                onChange={handleInputChange}
+                min={1.5}
+                max={2.5}
+                step={0.01}
+                value={faceExpressionParams.settings.cropFactor}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                name="settings.outputQuality"
+                label="出力クオリティ"
+                type="number"
+                InputProps={{ inputProps: { min: 0, max: 100 } }}
+                value={faceExpressionParams.settings.outputQuality}
+                variant="outlined"
+              />
+            </Grid>
+          </Grid>
+        )}
       </Box>
-      <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
-        <Grid item xs={12} px={1} margin={"0 auto"}>
-          <Typography>ペンの太さ {faceInpaintParams.currentLineWidth}px</Typography>
-          <Slider
-            name={"currentLineWidth"}
-            onChange={handleInputChange}
-            step={1}
-            min={10}
-            max={80}
-            value={faceInpaintParams.currentLineWidth}
-            marks={[
-              { value: 10, label: "10" },
-              { value: 80, label: "80" },
-            ]}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
-            <Select
-              value={faceInpaintParams.controlNetModel}
-              name="controlNetModel"
-              label="コントロールネットモデル"
-              labelId="control-net-model-select-label"
-              variant="outlined"
-            >
-              {Object.entries(faceInpaintControlNetModelOptionsLabel).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12}>
-          <StrengthSlider
-            title="コントロールネットモデル強度"
-            name="controlNetStrength"
-            value={faceInpaintParams.controlNetStrength}
-            onStrengthChange={handleInputChange}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
-            <Select
-              onChange={handleInputChange}
-              name="loraModel"
-              value={faceInpaintParams.loraModel}
-              label="LoRAモデル"
-              labelId="lora-model-select-label"
-              variant="outlined"
-            >
-              {Object.entries(loRaModelOptionsLabel).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12}>
-          <StrengthSlider
-            title="LoRA強度"
-            value={faceInpaintParams.loraStrength}
-            name="loraStrength"
-            onStrengthChange={handleInputChange}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            name="seedValue"
-            label="シード値"
-            type="number"
-            value={faceInpaintParams.seedValue}
-            variant="outlined"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            name="num"
-            label="生成枚数"
-            type="number"
-            InputProps={{ inputProps: { min: 1, max: 2 } }}
-            onBlur={() => {
-              if (faceInpaintParams.num < 1) {
-                setFaceInpaintParams((prev) => ({ ...prev, num: 1 }));
-              } else if (faceInpaintParams.num > 2) {
-                setFaceInpaintParams((prev) => ({ ...prev, num: 2 }));
-              }
-            }}
-            value={faceInpaintParams.num}
-            variant="outlined"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="prompt"
-            label="プロンプト"
-            value={faceInpaintParams.prompt}
-            variant="outlined"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="negativePrompt"
-            label="ネガティブプロンプト"
-            value={faceInpaintParams.negativePrompt}
-            variant="outlined"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
-            const typedKey = key as OftenUsePromptSetKeyType;
-            return (
-              <Accordion key={typedKey} sx={{ my: 1 }}>
-                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
-                  <Typography>{typedKey}</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                  {OFTEN_USE_PROMPT_SET[typedKey].map((prompt) => (
-                    <Box key={`${prompt}`} mb={1}>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={faceInpaintParams.oftenUsePrompts.includes(prompt)}
-                            onChange={(e) => handlePromptSetChange(e)}
-                            value={prompt}
-                          />
-                        }
-                        label={prompt}
-                      />
-                    </Box>
-                  ))}
-                </AccordionDetails>
-              </Accordion>
-            );
-          })}
-        </Grid>
-        <Grid item xs={12}>
-          <FormControlLabel
-            control={
-              <Checkbox
-                disabled={!currentInputImage?.croppedArea}
-                onChange={(event) => handleTogglePlaceInPanel(event)}
-                value={faceInpaintParams.placeInPanel}
-                checked={faceInpaintParams.placeInPanel}
-              />
-            }
-            label={"切り抜きコマに対応する"}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <Box>
-            <Typography>{`線の太さ: ${faceInpaintParams.boldness}`}</Typography>
-            <Slider
-              name={"boldness"}
-              onChange={handleInputChange}
-              step={1}
-              min={-10}
-              max={10}
-              value={faceInpaintParams.boldness}
-              marks={[
-                { value: -10, label: "-10" },
-                { value: 0, label: "0" },
-                { value: 10, label: "10" },
-              ]}
-            />
-          </Box>
-        </Grid>
-      </Grid>
     </Fragment>
   );
 };
