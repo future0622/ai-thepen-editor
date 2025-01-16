@@ -348,7 +348,7 @@ async def operate_face_expression(
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
-        output_filepath = await face_expression_service.face_expression(
+        output_filepaths = await face_expression_service.face_expression(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
@@ -369,8 +369,9 @@ async def operate_face_expression(
             crop_factor,
             output_quality,
         )
-        # response = FileResponse(path=output_filepath)
-        return "todo"
+
+        response = FileResponse(path=output_filepaths[0])
+        return response
     except Exception as e:
         raise e
     finally:

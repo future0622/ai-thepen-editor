@@ -65,18 +65,33 @@ class FaceExpressionService:
             output_quality:{output_quality},
             """
         )
-        return "output_filepath"
-        # output_filepath = penclient.face_expression(
-        #     image_filepath=input_filepath,
-        # )
-        # self._logger.info(
-        #     f"""
-        #     output_filepath: {output_filepath},
-        #     """
-        # )
-        # generated_image_with_config = output_filepaths
-        # generated_image_with_config.append(config_filepath)
-
-        # elapsed_time = get_elapsed_time(start)
-        # self._logger.info(f"######## Finished Face Expression, it took about {elapsed_time} ########")
-        # return generated_image_with_config
+        output_filepaths = penclient.face_expression(
+            image_filepath=input_filepath,
+            output_folder=tmp_folder_path,
+            rotate_pitch=rotate_pitch,
+            rotate_yaw=rotate_yaw,
+            rotate_roll=rotate_roll,
+            eyebrow=eyebrow,
+            blink=blink,
+            wink=wink,
+            pupil_x=pupil_x,
+            pupil_y=pupil_y,
+            aaa=aaa,
+            eee=eee,
+            woo=woo,
+            smile=smile,
+            src_ratio=src_ratio,
+            sample_ratio=sample_ratio,
+            crop_factor=crop_factor,
+            output_quality=output_quality,
+        )
+        self._logger.info(
+            f"""
+            output_filepaths: {output_filepaths},
+            """
+        )
+        elapsed_time = get_elapsed_time(start)
+        self._logger.info(f"######## Finished Fixing, it took about {elapsed_time} ########")
+        if len(output_filepaths) == 0:
+            return [input_filepath]
+        return output_filepaths
