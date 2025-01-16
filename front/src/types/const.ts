@@ -85,6 +85,10 @@ export enum LoRaModelOptions {
   madoka = "madoka",
   zaizen = "zaizen",
   mita = "mita",
+  tsurumi = "tsurumi",
+  yamazaki = "yamazaki",
+  kajiwara = "kajiwara",
+  hirai = "hirai",
 }
 
 export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
@@ -96,6 +100,10 @@ export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.madoka]: "円LoRA",
   [LoRaModelOptions.zaizen]: "財前LoRA",
   [LoRaModelOptions.mita]: "三田画風LoRA",
+  [LoRaModelOptions.tsurumi]: "鶴見LoRA",
+  [LoRaModelOptions.yamazaki]: "山崎LoRA",
+  [LoRaModelOptions.kajiwara]: "梶原LoRA",
+  [LoRaModelOptions.hirai]: "平井LoRA",
 };
 
 export const OFTEN_USE_PROMPT_SET = {
