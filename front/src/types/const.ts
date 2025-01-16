@@ -10,6 +10,15 @@ export enum APISecurity {
   AUTH0_SUPER_USER = "AUTH0_SUPER_USER",
 }
 
+export enum ParentTab {
+  main = "main",
+  beta = "beta",
+}
+export const ParentTabLabel = new Map<ParentTab, string>([
+  [ParentTab.main, "メイン機能"],
+  [ParentTab.beta, "試用機能"],
+]);
+
 export enum EditorMenu {
   upload = "upload",
   crop = "crop",
@@ -21,6 +30,8 @@ export enum EditorMenu {
   upscale = "upscale",
   transparent = "transparent",
   placing = "placing",
+  // beta
+  faceExpression = "faceExpression",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -34,6 +45,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "コマ配置"],
+  [EditorMenu.faceExpression, "表情調整"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;
@@ -163,3 +175,17 @@ export enum MinorAdjustMode {
 
 export const DEFAULT_UPSCALE = 2;
 export const ZOOM_RATE = 1.2;
+
+export enum FaceExpressionTab {
+  head = "head",
+  eyes = "eyes",
+  mouth = "mouth",
+  settings = "settings",
+}
+
+export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
+  [FaceExpressionTab.head, "頭"],
+  [FaceExpressionTab.eyes, "目"],
+  [FaceExpressionTab.mouth, "口"],
+  [FaceExpressionTab.settings, "その他設定"],
+]);

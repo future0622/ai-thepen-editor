@@ -14,6 +14,7 @@ import {
 import type {
   CanvasUiStateType,
   CropRequestParams,
+  FaceExpressionRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
@@ -106,6 +107,14 @@ export const transparentProcessState = atom<OperationProcessVO>({
 
 export const placingProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.PLACING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const faceExpressionProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.FACE_EXPRESSION_PROCESS,
   default: {
     isSubmitting: false,
     progress: 0,
@@ -232,5 +241,35 @@ export const canvasUiState = atom<CanvasUiStateType>({
     stagePosition: { x: 0, y: 0 },
     imagePosition: { x: 0, y: 0 },
     imageScale: 1,
+  },
+});
+
+export const faceExpressionParamsState = atom<FaceExpressionRequestParams>({
+  key: RECOIL_ATOM_KEYS.FACE_EXPRESSION_PARAMS,
+  default: {
+    head: {
+      rotatePitch: 0,
+      rotateYaw: 0,
+      rotateRoll: 0,
+    },
+    eyes: {
+      eyebrow: 0,
+      blink: 0,
+      wink: 0,
+      pupilX: 0,
+      pupilY: 0,
+    },
+    mouth: {
+      aaa: 0,
+      eee: 0,
+      woo: 0,
+      smile: 0,
+    },
+    settings: {
+      srcRatio: 1,
+      sampleRatio: 1,
+      cropFactor: 1.7,
+      outputQuality: 95,
+    },
   },
 });

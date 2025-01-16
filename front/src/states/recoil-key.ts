@@ -13,6 +13,7 @@ export const RECOIL_ATOM_KEYS = {
   UPSCALE_PROCESS: `${ATOM}upscale-process`,
   TRANSPARENT_PROCESS: `${ATOM}transparent-process`,
   PLACING_PROCESS: `${ATOM}placing-process`,
+  FACE_EXPRESSION_PROCESS: `${ATOM}face-expression-process`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
   OPERATION_HISTORY: `${ATOM}operation-history`,
@@ -28,6 +29,7 @@ export const RECOIL_ATOM_KEYS = {
   GENERATING_PARAMS: `${ATOM}generating-params`,
   TAGS: `${ATOM}tags`,
   CANVAS_UI_STATE: `${ATOM}canvas-ui-state`,
+  FACE_EXPRESSION_PARAMS: `${ATOM}face-expression-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

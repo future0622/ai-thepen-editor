@@ -74,3 +74,30 @@ export type CanvasUiStateType = {
   imagePosition: { x: number; y: number };
   imageScale: number;
 };
+
+export type FaceExpressionRequestParams = {
+  head: {
+    rotatePitch: number;
+    rotateYaw: number;
+    rotateRoll: number;
+  };
+  eyes: {
+    eyebrow: number;
+    blink: number;
+    wink: number;
+    pupilX: number;
+    pupilY: number;
+  };
+  mouth: {
+    aaa: number;
+    eee: number;
+    woo: number;
+    smile: number;
+  };
+  settings: {
+    srcRatio: number;
+    sampleRatio: number;
+    cropFactor: number;
+    outputQuality: number;
+  };
+};

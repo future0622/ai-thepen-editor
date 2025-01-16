@@ -3,8 +3,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
-import type React from "react";
-import { useRef } from "react";
+import React, { useRef } from "react";
 import { useRecoilValue, useResetRecoilState, useSetRecoilState } from "recoil";
 import {
   canvasUiState,
@@ -15,8 +14,16 @@ import {
   leftSideMenuState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, LEFT_SIDEBAR_WIDTH, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  LEFT_SIDEBAR_WIDTH,
+  ParentTab,
+  ParentTabLabel,
+  RIGHT_SIDEBAR_WIDTH,
+} from "../../types/const";
 import CropToolContent from "../crop/tool-content";
+import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
@@ -62,6 +69,7 @@ const MainContent: React.FC<{
   setTab: (newValue: EditorMenu) => void;
   tab: EditorMenu;
 }> = ({ setTab, tab }) => {
+  const [parentTab, setParentTab] = React.useState(ParentTab.main);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,7 +79,7 @@ const MainContent: React.FC<{
   const setFixingParams = useSetRecoilState(fixingParamsState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
 
-  const onChangeTab = async (newValue: EditorMenu): Promise<void> => {
+  const resetState = () => {
     setCurrentOutputImage(undefined);
     // FIXME: uiとapiリクエストの状態を分ける
     setFaceInpaintParams((prev) => ({
@@ -83,7 +91,19 @@ const MainContent: React.FC<{
       points: [],
     }));
     resetCanvasUIState();
+  };
 
+  const onChangeParentTab = (newValue: ParentTab): void => {
+    resetState();
+    if (newValue === ParentTab.main) {
+      setTab(EditorMenu.crop);
+    } else if (newValue === ParentTab.beta) {
+      setTab(EditorMenu.faceExpression);
+    }
+    setParentTab(newValue);
+  };
+  const onChangeTab = (newValue: EditorMenu): void => {
+    resetState();
     setTab(newValue);
   };
   return (
@@ -94,27 +114,35 @@ const MainContent: React.FC<{
     >
       <Toolbar variant="dense" />
       <Box sx={{ overflowX: "auto", width: "100%" }}>
-        <Tabs
-          variant="scrollable"
-          scrollButtons="auto"
-          value={tab}
-          onChange={(_, newValue) => onChangeTab(newValue)}
-          aria-label="basic tabs example"
-        >
-          <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
-          <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
-          <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
-          <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
-          <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
-          <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
-          <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
-          <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
-          <Tab
-            disabled={!currentInputImage?.croppedArea}
-            value={EditorMenu.placing}
-            label={EditorMenuLabel.get(EditorMenu.placing)}
-          />
+        <Tabs value={parentTab} onChange={(_, newValue) => onChangeParentTab(newValue)}>
+          <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
+          <Tab value={ParentTab.beta} label={ParentTabLabel.get(ParentTab.beta)} />
         </Tabs>
+
+        {parentTab === ParentTab.main && (
+          <Tabs variant="scrollable" scrollButtons="auto" value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
+            <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+            <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
+            <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+            <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+            <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
+            <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
+            <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
+            <Tab
+              disabled={!currentInputImage?.croppedArea}
+              value={EditorMenu.placing}
+              label={EditorMenuLabel.get(EditorMenu.placing)}
+            />
+          </Tabs>
+        )}
+
+        {parentTab === ParentTab.beta && (
+          <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
+            <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
+          </Tabs>
+        )}
+
         {EditorMenu.crop === tab ? (
           <Box p={2}>
             <CropToolContent />
@@ -150,6 +178,10 @@ const MainContent: React.FC<{
         ) : EditorMenu.placing === tab ? (
           <Box p={2}>
             <PlacingToolContent />
+          </Box>
+        ) : EditorMenu.faceExpression === tab ? (
+          <Box p={2}>
+            <FaceExpressionToolContent />
           </Box>
         ) : (
           <></>
