@@ -170,6 +170,7 @@ export const taggingParamsState = atom<TaggingRequestParams>({
   default: { model: TaggingModelOptions.tagger },
 });
 
+// ラフ修正
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
@@ -192,12 +193,13 @@ export const minorAdjustParamsState = atom<MinorAdjustParams>({
   },
 });
 
+// 部分修正
 export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
   key: RECOIL_ATOM_KEYS.FACE_INPAINT_PARAMS,
   default: {
     num: 1,
     controlNetModel: FixingControlNetModelOptions.anytest,
-    controlNetStrength: 0.7,
+    controlNetStrength: 0.6,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
@@ -206,17 +208,18 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
     boldness: 0,
-    currentLineWidth: DEFAULT_PEN_THICKNESS,
+    currentLineWidth: 80,
     refImage: null,
     placeInPanel: true,
   },
 });
 
+// ペン入れ
 export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
     controlNetModel: GeneratingControlNetModelOptions.anytest,
-    controlNetStrength: 0.7,
+    controlNetStrength: 0.6,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
