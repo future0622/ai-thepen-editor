@@ -213,7 +213,7 @@ export const AIProcessRequest = {
     formData.append("output_quality", requestParams.settings.outputQuality.toString());
 
     const response = await axios.post<Blob>("/operate/face-expression", formData).catch(() => {
-      throw new Error("Failed to crop");
+      throw new Error("Failed to change face expression");
     });
     return response.data;
   },
