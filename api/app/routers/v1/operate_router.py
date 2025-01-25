@@ -195,7 +195,7 @@ async def operate_generating(
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
     place_in_panel: bool = Form(...),
-    boldness: int = Form(...),
+    boldness: float = Form(...),
     cropped_area_json: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -249,7 +249,7 @@ async def operate_face_inpaint(
     num: int = Form(...),
     prompt: Optional[str] = Form(None),
     negative_prompt: Optional[str] = Form(None),
-    boldness: int = Form(...),
+    boldness: float = Form(...),
     points: str = Form(...),
     ref_image: Optional[UploadFile] = File(None),
     place_in_panel: bool = Form(...),

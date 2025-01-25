@@ -30,7 +30,7 @@ class FaceInpaintService:
         seed_value: int,
         prompt_tags: list[str],
         negative_prompt_tags: list[str],
-        boldness: int,
+        boldness: float,
         place_in_panel: bool,
         cropped_int_area: tuple[int, int, int, int] | None,
         ref_image_file_data: BinaryIO | None = None,
