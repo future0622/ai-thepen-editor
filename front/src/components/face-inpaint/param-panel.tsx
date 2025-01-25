@@ -300,14 +300,14 @@ const FaceInpaintParamPanel = () => {
             <Slider
               name={"boldness"}
               onChange={handleInputChange}
-              step={1}
-              min={-10}
-              max={10}
+              step={0.1}
+              min={-2}
+              max={2}
               value={faceInpaintParams.boldness}
               marks={[
-                { value: -10, label: "-10" },
+                { value: -2, label: "-2" },
                 { value: 0, label: "0" },
-                { value: 10, label: "10" },
+                { value: 2, label: "2" },
               ]}
             />
           </Box>

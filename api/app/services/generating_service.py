@@ -28,7 +28,7 @@ class GeneratingService:
         prompt_tags: list[str],
         negative_prompt_tags: list[str],
         place_in_panel: bool,
-        boldness: int,
+        boldness: float,
         cropped_int_area: tuple[int, int, int, int] | None,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
