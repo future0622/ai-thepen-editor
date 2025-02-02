@@ -302,7 +302,7 @@ export class ComfyuiEcs extends Construct {
       blockDevices: [
         {
           deviceName: "/dev/xvda",
-          volume: autoscaling.BlockDeviceVolume.ebs(100),
+          volume: autoscaling.BlockDeviceVolume.ebs(200),
         },
       ],
     });
@@ -389,10 +389,10 @@ export class ComfyuiEcs extends Construct {
       ],
       healthCheck: {
         healthyThresholdCount: 2,
-        unhealthyThresholdCount: 5,
-        interval: cdk.Duration.seconds(60),
+        unhealthyThresholdCount: 10,
+        interval: cdk.Duration.seconds(120),
         path: "/",
-        timeout: cdk.Duration.seconds(30),
+        timeout: cdk.Duration.seconds(60),
       },
       deregistrationDelay: cdk.Duration.seconds(15),
     });
