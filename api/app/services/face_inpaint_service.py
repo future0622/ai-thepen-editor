@@ -66,7 +66,7 @@ class FaceInpaintService:
             cropped_int_area: {cropped_int_area} 
             """
         )
-        output_filepaths, filled_filepaths, config_filepath = penclient.face_inpainting(
+        output_filepaths, filled_filepath, config_filepath = penclient.face_inpainting(
             image_filepath=input_filepath,
             fixed_points=points,
             output_folder=tmp_folder_path,
@@ -86,12 +86,13 @@ class FaceInpaintService:
         self._logger.info(
             f"""
             output_filepaths: {output_filepaths},
-            filled_filepaths: {filled_filepaths},
+            filled_filepath: {filled_filepath},
             config_filepath: {config_filepath}, 
             """
         )
         generated_image_with_config = output_filepaths
         generated_image_with_config.append(config_filepath)
+        generated_image_with_config.append(filled_filepath)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Face Inpaint, it took about {elapsed_time} ########")

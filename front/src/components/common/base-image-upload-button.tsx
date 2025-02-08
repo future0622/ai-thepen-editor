@@ -37,6 +37,7 @@ const BaseImageUploadButton = () => {
         croppedArea: null,
         createdAt: new Date().toISOString(),
         config: null,
+        filledImage: null,
       },
       ...prev.map((history) => ({ ...history, isSelecting: false })),
     ]);

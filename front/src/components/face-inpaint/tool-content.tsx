@@ -39,7 +39,7 @@ const FaceInpaintToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [outputConfig, setOutputConfig] = useState<string>("");
+  const [outputConfig, setOutputConfig] = useState<{ config: string, filledImageUrl: string }>({ config: "", filledImageUrl: "" });
   const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
   const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
     { points: number[]; lineWidth: number }[]
@@ -80,7 +80,11 @@ const FaceInpaintToolContent = () => {
         throw Error;
       }
       setOutputImages(fixedImages);
-      setOutputConfig(generatedOutputs.config);
+      setOutputConfig((prev) => ({
+        ...prev,
+        config: generatedOutputs.config,
+        filledImageUrl: generatedOutputs.filled
+      }));
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
       console.error(error);
@@ -112,7 +116,8 @@ const FaceInpaintToolContent = () => {
         operation: EditorMenu.faceInpaint,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
-        config: outputConfig,
+        config: outputConfig.config,
+        filledImage: outputConfig.filledImageUrl,
       },
       ...prev.map((history) => history),
     ]);

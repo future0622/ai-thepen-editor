@@ -92,6 +92,7 @@ const GeneratingToolContent = () => {
         operation: EditorMenu.generate,
         createdAt: new Date().toISOString(),
         config: outputConfig,
+        filledImage: null,
       },
       ...prev.map((history) => history),
     ]);
