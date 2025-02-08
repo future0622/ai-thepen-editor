@@ -131,7 +131,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: FaceInpaintRequestParams,
     croppedArea: [number, number, number, number] | null,
-  ): Promise<{ images: Blob[]; config: string, filled: string }> {
+  ): Promise<{ images: Blob[]; config: string; filled: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";

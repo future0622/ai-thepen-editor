@@ -39,7 +39,10 @@ const FaceInpaintToolContent = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [outputConfig, setOutputConfig] = useState<{ config: string, filledImageUrl: string }>({ config: "", filledImageUrl: "" });
+  const [outputConfig, setOutputConfig] = useState<{ config: string; filledImageUrl: string }>({
+    config: "",
+    filledImageUrl: "",
+  });
   const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
   const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
     { points: number[]; lineWidth: number }[]
@@ -83,7 +86,7 @@ const FaceInpaintToolContent = () => {
       setOutputConfig((prev) => ({
         ...prev,
         config: generatedOutputs.config,
-        filledImageUrl: generatedOutputs.filled
+        filledImageUrl: generatedOutputs.filled,
       }));
       setIsOpenConfirmOutputImageDialog(true);
     } catch (error) {
