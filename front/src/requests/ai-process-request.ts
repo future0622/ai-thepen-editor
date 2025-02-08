@@ -131,7 +131,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: FaceInpaintRequestParams,
     croppedArea: [number, number, number, number] | null,
-  ): Promise<{ images: Blob[]; config: string }> {
+  ): Promise<{ images: Blob[]; config: string; filled: string }> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
@@ -162,6 +162,7 @@ export const AIProcessRequest = {
     const content = await zip.loadAsync(zipBlob);
     const imageFiles: Blob[] = [];
     let configJson = "";
+    let filledImageUrl = "";
     for (const fileName in content.files) {
       if (fileName.includes("config")) {
         // バイナリデータをblob形式で取得
@@ -169,13 +170,17 @@ export const AIProcessRequest = {
         if (jsonData) {
           configJson = JSON.parse(jsonData);
         }
+      } else if (fileName.includes("filled")) {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        filledImageUrl = URL.createObjectURL(imageBlob);
       } else {
         const file = content.files[fileName];
         const imageBlob = await file.async("blob");
         imageFiles.push(imageBlob);
       }
     }
-    return { images: imageFiles, config: configJson };
+    return { images: imageFiles, config: configJson, filled: filledImageUrl };
   },
   async placing(accessToken: string, imageFile: File, croppedArea: [number, number, number, number]): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");

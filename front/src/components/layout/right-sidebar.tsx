@@ -76,6 +76,11 @@ const RightSidebar: FC = () => {
         const jsonString = JSON.stringify(config, null, 2);
         zip.file("config_inpainting.json", jsonString);
       }
+      if (history.filledImage) {
+        const response = await fetch(history.filledImage);
+        const imageBlob = await response.blob();
+        zip.file("filled_image.png", imageBlob);
+      }
     }
     const zipBlob = await zip.generateAsync({ type: "blob" });
     const link = document.createElement("a");

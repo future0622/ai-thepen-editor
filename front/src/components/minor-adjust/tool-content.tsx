@@ -91,6 +91,7 @@ const MinorAdjustToolContent = () => {
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
           config: null,
+          filledImage: null,
         },
         ...prev.map((history) => history),
       ]);

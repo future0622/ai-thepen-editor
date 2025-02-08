@@ -81,6 +81,7 @@ const CropToolContent = () => {
           croppedArea: cropRequestParams.cropTargetRect,
           createdAt: new Date().toISOString(),
           config: null,
+          filledImage: null,
         },
         ...prev.map((history) => history),
       ]);
