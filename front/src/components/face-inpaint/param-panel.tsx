@@ -58,14 +58,9 @@ const FaceInpaintParamPanel = () => {
   };
 
   const handleOnClickUploadRefImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 5;
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
     const file = files[0];
-    if (file.size > fileLimit) {
-      alert("5MB以下のファイルを選択してください");
-      return;
-    }
     const previewUrl = URL.createObjectURL(file);
     setFaceInpaintParams((prev) => ({ ...prev, refImage: { file, url: previewUrl } }));
   };

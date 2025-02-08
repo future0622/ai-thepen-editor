@@ -22,14 +22,9 @@ const BaseImageUploadButton = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileLimit = 1024 * 1024 * 5;
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
     const file = files[0];
-    if (file.size > fileLimit) {
-      alert("5MB以下のファイルを選択してください");
-      return;
-    }
     const previewUrl = URL.createObjectURL(file);
     setCurrentImage({ file, url: previewUrl, croppedArea: null });
     setOperationHistories((prev) => [
