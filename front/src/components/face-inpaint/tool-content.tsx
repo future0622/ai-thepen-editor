@@ -211,6 +211,13 @@ const FaceInpaintToolContent = () => {
     }));
   };
 
+  const handleResetRefImage = () => {
+    setFaceInpaintRequestParams((prev) => ({
+      ...prev,
+      refImage: null
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -272,9 +279,18 @@ const FaceInpaintToolContent = () => {
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
-        <Grid item xs={6}>
-          <Typography>参照画像</Typography>
-          {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
+        <Grid item xs={6} container>
+          <Grid item xs={6}>
+            <Typography>参照画像</Typography>
+          </Grid>
+          <Grid item xs={6} textAlign={'right'}>
+            <Button onClick={handleResetRefImage} variant="outlined" color="primary">
+              参照画像をクリア
+            </Button>
+          </Grid>
+          <Grid item xs={12} mt={1}>
+            {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
+          </Grid>
         </Grid>
       </Grid>
 
