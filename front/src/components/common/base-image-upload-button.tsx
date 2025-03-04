@@ -2,8 +2,13 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { styled } from "@mui/material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { useSetRecoilState } from "recoil";
-import { currentInputImageState, operationHistoriesState } from "../../states/global-state";
+import { useResetRecoilState, useSetRecoilState } from "recoil";
+import {
+  currentInputImageState,
+  faceInpaintDrawLineState,
+  fixingDrawLineState,
+  operationHistoriesState,
+} from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 
 export const HiddenFileInput = styled("input")({
@@ -20,6 +25,8 @@ export const HiddenFileInput = styled("input")({
 const BaseImageUploadButton = () => {
   const setCurrentImage = useSetRecoilState(currentInputImageState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
+  const restFixingDrawLine = useResetRecoilState(fixingDrawLineState);
+  const restFaceInpaintDrawLine = useResetRecoilState(faceInpaintDrawLineState);
 
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.currentTarget.files;
@@ -41,6 +48,8 @@ const BaseImageUploadButton = () => {
       },
       ...prev.map((history) => ({ ...history, isSelecting: false })),
     ]);
+    restFixingDrawLine();
+    restFaceInpaintDrawLine();
   };
 
   return (
