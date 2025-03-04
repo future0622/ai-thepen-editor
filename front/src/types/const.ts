@@ -104,21 +104,52 @@ export enum LoRaModelOptions {
   hajime = "hajime",
 }
 
-export const loRaModelOptionsLabel: Record<LoRaModelOptions, string> = {
-  [LoRaModelOptions.newmadoka]: "新円LoRA",
-  [LoRaModelOptions.newiwata]: "新岩田LoRA",
-  [LoRaModelOptions.newhamao]: "新浜尾LoRA",
-  [LoRaModelOptions.iwata]: "岩田LoRA",
-  [LoRaModelOptions.hamao]: "浜尾LoRA",
-  [LoRaModelOptions.madoka]: "円LoRA",
-  [LoRaModelOptions.zaizen]: "財前LoRA",
-  [LoRaModelOptions.mita]: "三田画風LoRA",
-  [LoRaModelOptions.tsurumi]: "鶴見LoRA",
-  [LoRaModelOptions.yamazaki]: "山崎LoRA",
-  [LoRaModelOptions.kajiwara]: "梶原LoRA",
-  [LoRaModelOptions.hirai]: "平井LoRA",
-  [LoRaModelOptions.hajime]: "ハジメLoRA",
-};
+export const loraModelGroups = [
+  {
+    artist: "三田則房",
+    works: [
+      {
+        title: "Dr. Eggs",
+        characters: [
+          { label: "新円LoRA", value: LoRaModelOptions.newmadoka },
+          { label: "新岩田LoRA", value: LoRaModelOptions.newiwata },
+          { label: "新浜尾LoRA", value: LoRaModelOptions.newhamao },
+          { label: "円LoRA", value: LoRaModelOptions.madoka },
+          { label: "岩田LoRA", value: LoRaModelOptions.iwata },
+          { label: "浜尾LoRA", value: LoRaModelOptions.hamao },
+          { label: "鶴見LoRA", value: LoRaModelOptions.tsurumi },
+          { label: "山崎LoRA", value: LoRaModelOptions.yamazaki },
+          { label: "梶原LoRA", value: LoRaModelOptions.kajiwara },
+          { label: "平井LoRA", value: LoRaModelOptions.hirai },
+          { label: "三田画風LoRA", value: LoRaModelOptions.mita },
+        ],
+      },
+      {
+        title: "インベスターZ",
+        characters: [
+          {
+            label: "財前LoRA",
+            value: LoRaModelOptions.zaizen,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    artist: "水野ジュンイチロ",
+    works: [
+      {
+        title: "ハジメ部長の憂鬱",
+        characters: [
+          {
+            label: "ハジメLoRA",
+            value: LoRaModelOptions.hajime,
+          },
+        ],
+      },
+    ],
+  },
+];
 
 export const OFTEN_USE_PROMPT_SET = {
   angle: [

@@ -214,7 +214,7 @@ const FaceInpaintToolContent = () => {
   const handleResetRefImage = () => {
     setFaceInpaintRequestParams((prev) => ({
       ...prev,
-      refImage: null
+      refImage: null,
     }));
   };
 
@@ -283,7 +283,7 @@ const FaceInpaintToolContent = () => {
           <Grid item xs={6}>
             <Typography>参照画像</Typography>
           </Grid>
-          <Grid item xs={6} textAlign={'right'}>
+          <Grid item xs={6} textAlign={"right"}>
             <Button onClick={handleResetRefImage} variant="outlined" color="primary">
               参照画像をクリア
             </Button>
