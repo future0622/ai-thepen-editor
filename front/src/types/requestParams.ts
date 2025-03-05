@@ -101,3 +101,11 @@ export type FaceExpressionRequestParams = {
     outputQuality: number;
   };
 };
+
+export type FixingDrawLineType = {
+  confirmedFillTargetLines: { points: number[]; lineWidth: number }[];
+};
+
+export type FaceInpaintDrawLineType = {
+  confirmedFillTargetLines: { points: number[]; lineWidth: number }[];
+};

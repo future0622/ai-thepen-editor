@@ -11,16 +11,18 @@ import {
   MinorAdjustMode,
   TaggingModelOptions,
 } from "../types/const";
-import type {
-  CanvasUiStateType,
-  CropRequestParams,
-  FaceExpressionRequestParams,
-  FaceInpaintRequestParams,
-  FixingRequestParams,
-  GeneratingRequestParams,
-  MinorAdjustParams,
-  TaggingRequestParams,
-  UpscaleRequestParams,
+import {
+  FaceInpaintDrawLineType,
+  FixingDrawLineType,
+  type CanvasUiStateType,
+  type CropRequestParams,
+  type FaceExpressionRequestParams,
+  type FaceInpaintRequestParams,
+  type FixingRequestParams,
+  type GeneratingRequestParams,
+  type MinorAdjustParams,
+  type TaggingRequestParams,
+  type UpscaleRequestParams,
 } from "../types/requestParams";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import type { OperationProcessVO } from "../types/vos/operation-process-vo";
@@ -271,5 +273,19 @@ export const faceExpressionParamsState = atom<FaceExpressionRequestParams>({
       cropFactor: 1.7,
       outputQuality: 95,
     },
+  },
+});
+
+export const fixingDrawLineState = atom<FixingDrawLineType>({
+  key: RECOIL_ATOM_KEYS.FIXING_DRAW_LINE,
+  default: {
+    confirmedFillTargetLines: [],
+  },
+});
+
+export const faceInpaintDrawLineState = atom<FaceInpaintDrawLineType>({
+  key: RECOIL_ATOM_KEYS.FACE_INPAINT_DRAW_LINE,
+  default: {
+    confirmedFillTargetLines: [],
   },
 });

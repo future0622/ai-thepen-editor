@@ -30,6 +30,8 @@ export const RECOIL_ATOM_KEYS = {
   TAGS: `${ATOM}tags`,
   CANVAS_UI_STATE: `${ATOM}canvas-ui-state`,
   FACE_EXPRESSION_PARAMS: `${ATOM}face-expression-params`,
+  FIXING_DRAW_LINE: `${ATOM}fixing-draw-line`,
+  FACE_INPAINT_DRAW_LINE: `${ATOM}face-inpaint-draw-line`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

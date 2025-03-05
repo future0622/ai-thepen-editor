@@ -19,6 +19,7 @@ import {
   canvasUiState,
   currentInputImageState,
   currentOutputImageState,
+  faceInpaintDrawLineState,
   faceInpaintParamsState,
   faceInpaintProcessState,
   operationHistoriesState,
@@ -44,9 +45,7 @@ const FaceInpaintToolContent = () => {
     filledImageUrl: "",
   });
   const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
-  const [confirmedFaceInpaintTargetLines, setConfirmedFaceInpaintTargetLines] = useState<
-    { points: number[]; lineWidth: number }[]
-  >([]); // points: [x1,y1,x2,y2...]
+  const [faceInpaintDrawLine, setFaceInpaintDrawLine] = useRecoilState(faceInpaintDrawLineState);
   const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const isCanceledRef = useRef(false);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
@@ -99,11 +98,6 @@ const FaceInpaintToolContent = () => {
       ...prev,
       isSubmitting: false,
     }));
-    setFaceInpaintRequestParams((prev) => ({
-      ...prev,
-      points: [],
-    }));
-    setConfirmedFaceInpaintTargetLines([]);
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
@@ -161,10 +155,10 @@ const FaceInpaintToolContent = () => {
     if (!currentInputImage) return;
     const currentPoints = currentFaceInpaintTargetLines.flat();
     const newFaceInpaintTargetLines = [
-      ...confirmedFaceInpaintTargetLines,
+      ...faceInpaintDrawLine.confirmedFillTargetLines,
       { points: currentPoints, lineWidth: faceInpaintRequestParams.currentLineWidth },
     ];
-    setConfirmedFaceInpaintTargetLines(newFaceInpaintTargetLines);
+    setFaceInpaintDrawLine({ confirmedFillTargetLines: newFaceInpaintTargetLines });
     setCurrentFaceInpaintTargetLines([]);
     if (!stageRef || !layerRef) return;
     if (!stageRef.current || !layerRef.current) return;
@@ -211,6 +205,21 @@ const FaceInpaintToolContent = () => {
     }));
   };
 
+  const handleResetRefImage = () => {
+    setFaceInpaintRequestParams((prev) => ({
+      ...prev,
+      refImage: null,
+    }));
+  };
+
+  const handleResetConfirmLine = () => {
+    setFaceInpaintDrawLine({ confirmedFillTargetLines: [] });
+    setFaceInpaintRequestParams((prev) => ({
+      ...prev,
+      points: [],
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -235,46 +244,64 @@ const FaceInpaintToolContent = () => {
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
-        <Grid item xs={6}>
-          <Typography>対象画像</Typography>
-          {currentInputImage?.url && (
-            <ImageCanvas
-              imageUrl={currentInputImage.url}
-              mouseDownAction={pointOnMouseDown}
-              mouseMoveAction={drawOnMouseMove}
-              mouseUpAction={confirmOnMouseUp}
-              useHoverCircle
-              lineWidth={faceInpaintRequestParams.currentLineWidth}
-            >
-              {currentFaceInpaintTargetLines.length > 0 && (
-                <Line
-                  points={currentFaceInpaintTargetLines}
-                  stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.3)}
-                  strokeWidth={faceInpaintRequestParams.currentLineWidth}
-                  lineJoin="round"
-                  lineCap="round"
-                />
-              )}
-              {confirmedFaceInpaintTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
-                <Line
-                  key={`${confirmedFaceInpaintTargetLine.points[0] + confirmedFaceInpaintTargetLine.points[1]}-${index}`}
-                  points={confirmedFaceInpaintTargetLine.points}
-                  stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.5)}
-                  strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
-            </ImageCanvas>
-          )}
+        <Grid item xs={6} container>
+          <Grid item xs={6}>
+            <Typography>対象画像</Typography>
+          </Grid>
+          <Grid item xs={6} textAlign={"right"}>
+            <Button onClick={handleResetConfirmLine} variant="outlined" color="primary">
+              マスク領域をクリア
+            </Button>
+          </Grid>
+          <Grid item xs={12} mt={1}>
+            {currentInputImage?.url && (
+              <ImageCanvas
+                imageUrl={currentInputImage.url}
+                mouseDownAction={pointOnMouseDown}
+                mouseMoveAction={drawOnMouseMove}
+                mouseUpAction={confirmOnMouseUp}
+                useHoverCircle
+                lineWidth={faceInpaintRequestParams.currentLineWidth}
+              >
+                {currentFaceInpaintTargetLines.length > 0 && (
+                  <Line
+                    points={currentFaceInpaintTargetLines}
+                    stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.3)}
+                    strokeWidth={faceInpaintRequestParams.currentLineWidth}
+                    lineJoin="round"
+                    lineCap="round"
+                  />
+                )}
+                {faceInpaintDrawLine.confirmedFillTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
+                  <Line
+                    key={`${confirmedFaceInpaintTargetLine.points[0] + confirmedFaceInpaintTargetLine.points[1]}-${index}`}
+                    points={confirmedFaceInpaintTargetLine.points}
+                    stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.5)}
+                    strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+              </ImageCanvas>
+            )}
+          </Grid>
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
-        <Grid item xs={6}>
-          <Typography>参照画像</Typography>
-          {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
+        <Grid item xs={6} container>
+          <Grid item xs={6}>
+            <Typography>参照画像</Typography>
+          </Grid>
+          <Grid item xs={6} textAlign={"right"}>
+            <Button onClick={handleResetRefImage} variant="outlined" color="primary">
+              参照画像をクリア
+            </Button>
+          </Grid>
+          <Grid item xs={12} mt={1}>
+            {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
+          </Grid>
         </Grid>
       </Grid>
 

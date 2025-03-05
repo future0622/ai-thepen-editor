@@ -19,6 +19,7 @@ import {
   canvasUiState,
   currentInputImageState,
   currentOutputImageState,
+  fixingDrawLineState,
   fixingParamsState,
   fixingProcessState,
   operationHistoriesState,
@@ -40,9 +41,7 @@ const FixingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [fixingRequestParams, setFixingRequestParams] = useRecoilState(fixingParamsState);
-  const [confirmedFillTargetLines, setConfirmedFillTargetLines] = useState<{ points: number[]; lineWidth: number }[]>(
-    [],
-  ); // points: [x1,y1,x2,y2...]
+  const [fixingDrawLine, setFixingDrawLine] = useRecoilState(fixingDrawLineState);
   const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
   const isCanceledRef = useRef(false);
   const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
@@ -84,11 +83,6 @@ const FixingToolContent = () => {
       ...prev,
       isSubmitting: false,
     }));
-    setFixingRequestParams((prev) => ({
-      ...prev,
-      points: [],
-    }));
-    setConfirmedFillTargetLines([]);
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
@@ -146,10 +140,10 @@ const FixingToolContent = () => {
     if (!currentInputImage) return;
     const currentPoints = currentFillTargetLines.flat();
     const newFillTargetLines = [
-      ...confirmedFillTargetLines,
+      ...fixingDrawLine.confirmedFillTargetLines,
       { points: currentPoints, lineWidth: fixingRequestParams.currentLineWidth },
     ];
-    setConfirmedFillTargetLines(newFillTargetLines);
+    setFixingDrawLine({ confirmedFillTargetLines: newFillTargetLines });
     setCurrentFillTargetLines([]);
 
     if (!stageRef || !layerRef) return;
@@ -197,6 +191,14 @@ const FixingToolContent = () => {
     }));
   };
 
+  const handleResetConfirmLine = () => {
+    setFixingDrawLine({ confirmedFillTargetLines: [] });
+    setFixingRequestParams((prev) => ({
+      ...prev,
+      points: [],
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -221,38 +223,47 @@ const FixingToolContent = () => {
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
-        <Grid item xs={6}>
-          <Typography>対象画像</Typography>
-          {currentInputImage?.url && (
-            <ImageCanvas
-              imageUrl={currentInputImage.url}
-              mouseDownAction={pointOnMouseDown}
-              mouseMoveAction={drawOnMouseMove}
-              mouseUpAction={confirmOnMouseUp}
-              useHoverCircle
-              lineWidth={fixingRequestParams.currentLineWidth}
-            >
-              {currentFillTargetLines.length > 0 && (
-                <Line
-                  points={currentFillTargetLines.flat()}
-                  stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.3)}
-                  strokeWidth={fixingRequestParams.currentLineWidth}
-                  lineJoin="round"
-                  lineCap="round"
-                />
-              )}
-              {confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
-                <Line
-                  key={`${confirmedFillTargetLine.points[0] + confirmedFillTargetLine.points[1]}-${index}`}
-                  points={confirmedFillTargetLine.points}
-                  stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.5)}
-                  strokeWidth={confirmedFillTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
-            </ImageCanvas>
-          )}
+        <Grid item xs={6} container>
+          <Grid item xs={6}>
+            <Typography>対象画像</Typography>
+          </Grid>
+          <Grid item xs={6} textAlign={"right"}>
+            <Button onClick={handleResetConfirmLine} variant="outlined" color="primary">
+              マスク領域をクリア
+            </Button>
+          </Grid>
+          <Grid item xs={12} mt={1}>
+            {currentInputImage?.url && (
+              <ImageCanvas
+                imageUrl={currentInputImage.url}
+                mouseDownAction={pointOnMouseDown}
+                mouseMoveAction={drawOnMouseMove}
+                mouseUpAction={confirmOnMouseUp}
+                useHoverCircle
+                lineWidth={fixingRequestParams.currentLineWidth}
+              >
+                {currentFillTargetLines.length > 0 && (
+                  <Line
+                    points={currentFillTargetLines.flat()}
+                    stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.3)}
+                    strokeWidth={fixingRequestParams.currentLineWidth}
+                    lineJoin="round"
+                    lineCap="round"
+                  />
+                )}
+                {fixingDrawLine.confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
+                  <Line
+                    key={`${confirmedFillTargetLine.points[0] + confirmedFillTargetLine.points[1]}-${index}`}
+                    points={confirmedFillTargetLine.points}
+                    stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.5)}
+                    strokeWidth={confirmedFillTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
+              </ImageCanvas>
+            )}
+          </Grid>
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>

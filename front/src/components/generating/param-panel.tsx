@@ -20,13 +20,13 @@ import {
   EditorMenu,
   EditorMenuLabel,
   type GeneratingControlNetModelOptions,
-  type LoRaModelOptions,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   generatingControlNetModelOptionsLabel,
-  loRaModelOptionsLabel,
+  loraModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
+import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
@@ -34,11 +34,7 @@ const GeneratingParamPanel = () => {
   const currentInputImage = useRecoilValue(currentInputImageState);
 
   const handleInputChange = (
-    event:
-      | React.ChangeEvent
-      | SelectChangeEvent<GeneratingControlNetModelOptions>
-      | SelectChangeEvent<LoRaModelOptions>
-      | Event,
+    event: React.ChangeEvent | SelectChangeEvent<GeneratingControlNetModelOptions> | Event,
   ) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -106,25 +102,26 @@ const GeneratingParamPanel = () => {
             onStrengthChange={handleInputChange}
           />
         </Grid>
-
         <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
-            <Select
-              onChange={handleInputChange}
-              name="loraModel"
-              value={generatingParams.loraModel}
-              label="LoRAモデル"
-              labelId="lora-model-select-label"
-              variant="outlined"
-            >
-              {Object.entries(loRaModelOptionsLabel).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Typography>LoRAモデル</Typography>
+          {loraModelGroups.map((group) => (
+            <Accordion sx={{ mt: 1 }} key={group.artist}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography>{group.artist}</Typography>
+              </AccordionSummary>
+              <AccordionDetails sx={{ pt: 0 }}>
+                {group.works.map((work) => (
+                  <LoRaSelectRadioList
+                    key={work.title}
+                    title={work.title}
+                    characters={work.characters}
+                    selectedLoRaValue={generatingParams.loraModel}
+                    handleInputChange={handleInputChange}
+                  />
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          ))}
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider

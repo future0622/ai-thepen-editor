@@ -1,5 +1,5 @@
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -11,7 +11,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
-import Select, { type SelectChangeEvent } from "@mui/material/Select";
+import Select from "@mui/material/Select";
 import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -21,20 +21,20 @@ import { currentInputImageState, faceInpaintParamsState } from "../../states/glo
 import {
   EditorMenu,
   EditorMenuLabel,
-  type LoRaModelOptions,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   faceInpaintControlNetModelOptionsLabel,
-  loRaModelOptionsLabel,
+  loraModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
+import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
 
-  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
+  const handleInputChange = (event: React.ChangeEvent | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
@@ -168,23 +168,25 @@ const FaceInpaintParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="lora-model-select-label">LoRAモデル</InputLabel>
-            <Select
-              onChange={handleInputChange}
-              name="loraModel"
-              value={faceInpaintParams.loraModel}
-              label="LoRAモデル"
-              labelId="lora-model-select-label"
-              variant="outlined"
-            >
-              {Object.entries(loRaModelOptionsLabel).map(([key, label]) => (
-                <MenuItem key={key} value={key}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Typography>LoRAモデル</Typography>
+          {loraModelGroups.map((group) => (
+            <Accordion sx={{ mt: 1 }} key={group.artist}>
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                <Typography>{group.artist}</Typography>
+              </AccordionSummary>
+              <AccordionDetails sx={{ pt: 0 }}>
+                {group.works.map((work) => (
+                  <LoRaSelectRadioList
+                    key={work.title}
+                    title={work.title}
+                    characters={work.characters}
+                    selectedLoRaValue={faceInpaintParams.loraModel}
+                    handleInputChange={handleInputChange}
+                  />
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          ))}
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
@@ -253,7 +255,7 @@ const FaceInpaintParamPanel = () => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (
               <Accordion key={typedKey} sx={{ my: 1 }}>
-                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
+                <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel2-content" id="panel2-header">
                   <Typography>{typedKey}</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
