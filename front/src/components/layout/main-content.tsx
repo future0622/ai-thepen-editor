@@ -9,8 +9,6 @@ import {
   canvasUiState,
   currentInputImageState,
   currentOutputImageState,
-  faceInpaintParamsState,
-  fixingParamsState,
   leftSideMenuState,
   rightSideMenuState,
 } from "../../states/global-state";
@@ -75,21 +73,10 @@ const MainContent: React.FC<{
   const containerRef = useRef<HTMLDivElement>(null);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const setFaceInpaintParams = useSetRecoilState(faceInpaintParamsState);
-  const setFixingParams = useSetRecoilState(fixingParamsState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
 
   const resetState = () => {
     setCurrentOutputImage(undefined);
-    // FIXME: uiとapiリクエストの状態を分ける
-    setFaceInpaintParams((prev) => ({
-      ...prev,
-      points: [],
-    }));
-    setFixingParams((prev) => ({
-      ...prev,
-      points: [],
-    }));
     resetCanvasUIState();
   };
 
