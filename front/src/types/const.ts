@@ -102,6 +102,7 @@ export enum LoRaModelOptions {
   kajiwara = "kajiwara",
   hirai = "hirai",
   hajime = "hajime",
+  higashiyama = "higashiyama",
 }
 
 export const loraModelGroups = [
@@ -144,6 +145,10 @@ export const loraModelGroups = [
           {
             label: "ハジメLoRA",
             value: LoRaModelOptions.hajime,
+          },
+          {
+            label: "東山LoRA",
+            value: LoRaModelOptions.higashiyama,
           },
         ],
       },
