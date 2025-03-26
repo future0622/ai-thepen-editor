@@ -158,7 +158,7 @@ export const loraModelGroups = [
           },
           {
             label: "佐々木LoRA",
-            value: LoRaModelOptions.tetsuko,
+            value: LoRaModelOptions.sasaki,
           },
         ],
       },
