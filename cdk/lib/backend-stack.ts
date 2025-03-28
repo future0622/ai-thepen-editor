@@ -282,7 +282,7 @@ export class ComfyuiEcs extends Construct {
     // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 0;
-    const maxCapacity = props.env === "dev" ? 1 : 1;
+    const maxCapacity = props.env === "dev" ? 1 : 2;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -341,7 +341,7 @@ export class ComfyuiEcs extends Construct {
     });
     container.addPortMappings({
       containerPort: 8188,
-      hostPort: 0,
+      hostPort: 8188,
     });
 
     // ECS サービス
@@ -383,7 +383,7 @@ export class ComfyuiEcs extends Construct {
       targetGroupName: "ComfyuiPrivateAlbTargetGroup",
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
-      targets: [service],
+      targets: [service.loadBalancerTarget({ containerName: "ComfyuiContainer", containerPort: 8188 })],
       healthCheck: {
         healthyThresholdCount: 2,
         unhealthyThresholdCount: 10,
