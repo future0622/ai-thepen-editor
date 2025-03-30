@@ -105,6 +105,7 @@ export enum LoRaModelOptions {
   higashiyama = "higashiyama",
   tetsuko = "tetsuko",
   sasaki = "sasaki",
+  kajiwaraJun = "kajiwara-jun",
 }
 
 export const loraModelGroups = [
@@ -159,6 +160,10 @@ export const loraModelGroups = [
           {
             label: "佐々木LoRA",
             value: LoRaModelOptions.sasaki,
+          },
+          {
+            label: "梶原LoRA",
+            value: LoRaModelOptions.kajiwaraJun,
           },
         ],
       },
