@@ -13,11 +13,13 @@ from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
 from app.services.placing_service import PlacingService
+from app.services.pose_extract_service import PoseExtractService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
+from fastapi import (APIRouter, BackgroundTasks, File, Form, Security,
+                     UploadFile)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
@@ -31,6 +33,7 @@ generating_service = GeneratingService()
 face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
 face_expression_service = FaceExpressionService()
+pose_extract_service = PoseExtractService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -371,6 +374,42 @@ async def operate_face_expression(
         )
 
         response = FileResponse(path=output_filepaths[0])
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/pose-extract")
+async def operate_pose_extract(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    return_fbx: bool = Form(True),
+    return_glb: bool = Form(True),
+    model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
+    append_job_id: bool = Form(True),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_paths = await pose_extract_service.pose_extract(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            return_fbx,
+            return_glb,
+            model_name,
+            append_job_id,
+        )
+        # 出力ファイルのパスをリストに変換
+        output_filepaths = list(output_paths.values())
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=pose_data.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
         return response
     except Exception as e:
         raise e
