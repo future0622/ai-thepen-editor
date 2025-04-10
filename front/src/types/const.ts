@@ -97,6 +97,7 @@ export enum LoRaModelOptions {
   madoka = "madoka",
   zaizen = "zaizen",
   mita = "mita",
+  nishikawa = "nishikawa",
   tsurumi = "tsurumi",
   yamazaki = "yamazaki",
   kajiwara = "kajiwara",
@@ -110,7 +111,7 @@ export enum LoRaModelOptions {
 
 export const loraModelGroups = [
   {
-    artist: "三田則房",
+    artist: "三田紀房",
     works: [
       {
         title: "Dr. Eggs",
@@ -126,6 +127,7 @@ export const loraModelGroups = [
           { label: "梶原LoRA", value: LoRaModelOptions.kajiwara },
           { label: "平井LoRA", value: LoRaModelOptions.hirai },
           { label: "三田画風LoRA", value: LoRaModelOptions.mita },
+          { label: "西川LoRA", value: LoRaModelOptions.nishikawa },
         ],
       },
       {
