@@ -282,6 +282,7 @@ export class ComfyuiEcs extends Construct {
     // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 0;
+    const maxCapacity = props.env === "dev" ? 2 : 1;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -293,7 +294,7 @@ export class ComfyuiEcs extends Construct {
         { os: ec2.OperatingSystemType.LINUX },
       ),
       minCapacity: minCapacity,
-      maxCapacity: 1,
+      maxCapacity: maxCapacity,
       groupMetrics: [autoscaling.GroupMetrics.all()],
       cooldown: cdk.Duration.seconds(10),
       securityGroup: ecsSecurityGroup,
@@ -340,6 +341,7 @@ export class ComfyuiEcs extends Construct {
     });
     container.addPortMappings({
       containerPort: 8188,
+      hostPort: 8188,
     });
 
     // ECS サービス
@@ -381,12 +383,7 @@ export class ComfyuiEcs extends Construct {
       targetGroupName: "ComfyuiPrivateAlbTargetGroup",
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
-      targets: [
-        service.loadBalancerTarget({
-          containerName: "ComfyuiContainer",
-          containerPort: 8188,
-        }),
-      ],
+      targets: [service.loadBalancerTarget({ containerName: "ComfyuiContainer", containerPort: 8188 })],
       healthCheck: {
         healthyThresholdCount: 2,
         unhealthyThresholdCount: 10,
@@ -395,6 +392,8 @@ export class ComfyuiEcs extends Construct {
         timeout: cdk.Duration.seconds(60),
       },
       deregistrationDelay: cdk.Duration.seconds(15),
+      stickinessCookieDuration: cdk.Duration.minutes(5), // 5分間同じインスタンスへルーティング
+      stickinessCookieName: "comfyui-session",
     });
 
     // CloudWatch メトリクス
@@ -418,11 +417,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // 接続数が 0 の場合
-          change: -1, // インスタンス数を減らす
+          change: -2, // インスタンス数を減らす
         },
         {
           lower: 1, // 接続数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
+          change: 2, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
@@ -431,18 +430,18 @@ export class ComfyuiEcs extends Construct {
 
     const scalableTaskCount = service.autoScaleTaskCount({
       minCapacity: minCapacity,
-      maxCapacity: 1,
+      maxCapacity: maxCapacity,
     });
     scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnActiveConnectionCount", {
       metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
-          change: -1, // インスタンスを減らす
+          change: -2, // インスタンスを減らす
         },
         {
           lower: 1, // リクエスト数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
+          change: 2, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
