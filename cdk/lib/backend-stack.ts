@@ -138,7 +138,7 @@ export class Application extends Construct {
     }
 
     const apiKeys = new ssm.StringParameter(this, "ApiKeys", {
-      parameterName: "SECRET_ACCESS_KEY",
+      parameterName: "API_KEYS",
       stringValue: apiKeysValue,
     });
 
