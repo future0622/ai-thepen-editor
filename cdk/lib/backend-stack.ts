@@ -341,7 +341,7 @@ export class ComfyuiEcs extends Construct {
     });
     container.addPortMappings({
       containerPort: 8188,
-      hostPort: 0,
+      hostPort: 8188,
     });
 
     // ECS サービス
@@ -392,6 +392,8 @@ export class ComfyuiEcs extends Construct {
         timeout: cdk.Duration.seconds(60),
       },
       deregistrationDelay: cdk.Duration.seconds(15),
+      stickinessCookieDuration: cdk.Duration.minutes(5), // 5分間同じインスタンスへルーティング
+      stickinessCookieName: "comfyui-session",
     });
 
     // CloudWatch メトリクス
