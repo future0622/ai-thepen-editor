@@ -2,17 +2,16 @@ import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
 import {
   aws_certificatemanager as acm,
+  aws_autoscaling as autoscaling,
+  aws_cloudwatch as cloudwatch,
   aws_ec2 as ec2,
   aws_ecr as ecr,
   aws_ecs as ecs,
-  aws_autoscaling as autoscaling,
   aws_ecs_patterns as ecsPatterns,
   aws_elasticloadbalancingv2 as elbv2,
+  aws_iam as iam,
   aws_route53 as route53,
   aws_ssm as ssm,
-  aws_iam as iam,
-  aws_cloudwatch as cloudwatch,
-  aws_logs as logs,
 } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
@@ -133,6 +132,16 @@ export class Application extends Construct {
       stringValue: awsS3BucketNameValue,
     });
 
+    const apiKeysValue = process.env.API_KEYS;
+    if (!apiKeysValue) {
+      throw new Error("API_KEYS is not set");
+    }
+
+    const apiKeys = new ssm.StringParameter(this, "ApiKeys", {
+      parameterName: "SECRET_ACCESS_KEY",
+      stringValue: apiKeysValue,
+    });
+
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
     });
@@ -154,6 +163,7 @@ export class Application extends Construct {
         AWS_SECRET_ACCESS_KEY: ecs.Secret.fromSsmParameter(awsSecretAccessKey),
         AWS_REGION_NAME: ecs.Secret.fromSsmParameter(awsRegionName),
         AWS_S3_BUCKET_NAME: ecs.Secret.fromSsmParameter(awsS3BucketName),
+        API_KEYS: ecs.Secret.fromSsmParameter(apiKeys),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
