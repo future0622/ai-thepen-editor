@@ -33,7 +33,7 @@ class VerifyToken:
     ):
 
         if token is None:
-            raise UnauthenticatedException
+            raise UnauthenticatedException("Missing token")
 
         # This gets the 'kid' from the passed token
         try:
@@ -60,7 +60,7 @@ class VerifyToken:
         self, security_scopes: SecurityScopes, token: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer())
     ):
         if token is None:
-            raise UnauthenticatedException
+            raise UnauthenticatedException("Missing token")
         try:
             if not token.credentials in os.environ["API_KEYS"].split(","):
                 raise UnauthorizedException("Invalid API key")
