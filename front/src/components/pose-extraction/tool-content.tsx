@@ -45,8 +45,6 @@ const PoseExtractionToolContent = () => {
         currentInputImage.file,
         poseExtractionRequestParams
       );
-      console.log('outputContent')
-      console.log(outputContent)
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setPoseExtractionProcess((prev) => ({
