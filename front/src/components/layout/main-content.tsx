@@ -20,6 +20,7 @@ import {
   ParentTabLabel,
   RIGHT_SIDEBAR_WIDTH,
 } from "../../types/const";
+import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -27,6 +28,7 @@ import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
 import PlacingToolContent from "../placing/tool-content";
+import PoseExtractionToolContent from "../pose-extraction/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
 import ThreeDToolContent from "../three-d-pose/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
@@ -138,7 +140,7 @@ const MainContent: React.FC<{
           <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
             <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
             <Tab value={EditorMenu.threeDPose} label={EditorMenuLabel.get(EditorMenu.threeDPose)} />
-            <Tab value={EditorMenu.characterOutput} label={EditorMenuLabel.get(EditorMenu.characterOutput)} />
+            <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
           </Tabs>
         )}
 
@@ -184,15 +186,15 @@ const MainContent: React.FC<{
           </Box>
         ) : EditorMenu.poseExtraction === tab ? (
           <Box p={2}>
-            <FaceExpressionToolContent />
+            <PoseExtractionToolContent />
           </Box>
         ) : EditorMenu.threeDPose === tab ? (
           <Box p={2}>
             <ThreeDToolContent />
           </Box>
-        ) : EditorMenu.characterOutput === tab ? (
+        ) : EditorMenu.charaGenerating === tab ? (
           <Box p={2}>
-            <FaceExpressionToolContent />
+            <CharaGeneratingToolContent />
           </Box>
         ) : (
           <></>
