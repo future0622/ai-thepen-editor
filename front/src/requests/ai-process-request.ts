@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { ElementaryBodyType } from "../types/const";
 import type {
   CharaGeneratingRequestParams,
   CropRequestParams,
@@ -226,9 +227,12 @@ export const AIProcessRequest = {
   },
   async poseExtraction(accessToken: string, imageFile: File, requestParams: PoseExtractionRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const modelName = requestParams.elementaryBodyType === ElementaryBodyType.ControlBody_v2 ? "ControlBody_v2.fbx" : "ControlBody_v3.fbx"
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    formData.append("elementary_body_type", requestParams.elementaryBodyType);
+    formData.append("model", requestParams.elementaryBodyType);
+    formData.append("model_name", modelName);
+
     const response = await axios.post<Blob>("/operate/pose-extract", formData).catch(() => {
       throw new Error("Failed to pose extraction");
     });
@@ -239,7 +243,7 @@ export const AIProcessRequest = {
     let outputFbxBlob: Blob | null = null
     for (const fileName in content.files) {
       const file = content.files[fileName];
-      if (fileName.includes(".fbx")) {
+      if (fileName.includes(".glb")) {
         outputFbxBlob = await file.async("blob"); // バイナリデータをblob形式で取得
         continue
       }

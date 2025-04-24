@@ -61,7 +61,8 @@ const CharaGeneratingToolContent = () => {
       }
       const generatedImages = generatedOutputs.images;
       if (generatedImages.length === 0) {
-        throw new Error("生成画像が0件です");
+        alert("生成画像が0件です");
+        return;
       }
       setOutputImages(generatedImages);
       setOutputConfig(generatedOutputs.config);
