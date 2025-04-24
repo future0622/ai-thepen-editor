@@ -30,7 +30,6 @@ import LineRemoveToolContent from "../minor-adjust/tool-content";
 import PlacingToolContent from "../placing/tool-content";
 import PoseExtractionToolContent from "../pose-extraction/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
-import ThreeDToolContent from "../three-d-pose/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
 
@@ -139,7 +138,6 @@ const MainContent: React.FC<{
          {parentTab === ParentTab.beta2 && (
           <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
             <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
-            <Tab value={EditorMenu.threeDPose} label={EditorMenuLabel.get(EditorMenu.threeDPose)} />
             <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
           </Tabs>
         )}
@@ -187,10 +185,6 @@ const MainContent: React.FC<{
         ) : EditorMenu.poseExtraction === tab ? (
           <Box p={2}>
             <PoseExtractionToolContent />
-          </Box>
-        ) : EditorMenu.threeDPose === tab ? (
-          <Box p={2}>
-            <ThreeDToolContent />
           </Box>
         ) : EditorMenu.charaGenerating === tab ? (
           <Box p={2}>

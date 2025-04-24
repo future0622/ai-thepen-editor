@@ -212,14 +212,15 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
   );
 };
 
-const ThreeDToolContent: React.FC = () => {
+const ThreeDToolContent: React.FC<{url:string}> = ({url}) => {
   const [loadModel, setLoadModel] = useState<((url: string) => void) | null>(null);
   const [saveImage, setSaveImage] = useState<(() => void) | null>(null);
   const [showGrid, setShowGrid] = useState(false);
 
   const handleLoadModel = useCallback((loadFn: (url: string) => void) => {
     setLoadModel(() => loadFn);
-  }, []);
+    if (url) loadFn(url);
+  }, [url]);
 
   const handleSetSaveImage = useCallback((saveFn: () => void) => {
     setSaveImage(() => saveFn);

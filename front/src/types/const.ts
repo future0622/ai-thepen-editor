@@ -36,7 +36,6 @@ export enum EditorMenu {
   faceExpression = "faceExpression",
   // beta2
   poseExtraction = "poseExtraction",
-  threeDPose = "threeDPose",
   charaGenerating = "charaGenerating",
 }
 
@@ -53,7 +52,6 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.placing, "コマ配置"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
-  [EditorMenu.threeDPose, "3D素体調整"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
 ]);
 
