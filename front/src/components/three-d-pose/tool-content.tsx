@@ -1,68 +1,251 @@
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import { alpha } from '@mui/material/styles';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import DebugControls from './debug-controls';
+import { applyShaderToModel, centerMeshes, SceneRefs, setupScene } from './utils';
 
-import { OrbitControls, useFBX } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
-import React, { Suspense, useRef } from 'react'
-import * as THREE from 'three'
+export interface ThreeDViewProps {
+  onLoadModel?: (loadFn: (url: string) => void) => void;
+  exposeSaveImage?: (saveFn: () => void) => void;
+  showGrid: boolean;
+}
+export const ThreeDView: React.FC<ThreeDViewProps> = ({
+  onLoadModel,
+  exposeSaveImage,
+  showGrid,
+}: ThreeDViewProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sceneRefs = useRef<SceneRefs>({
+    scene: null,
+    camera: null,
+    renderer: null,
+    controls: null,
+    currentModel: null,
+    gridHelper: null,
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-// FBXモデルをロードするコンポーネント
-function FBXModel({ url }) {
-  const fbx = useFBX(url)
-  const modelRef = useRef()
-  
-  // 初期設定
-  React.useEffect(() => {
-    if (fbx) {
-      // スケール調整
-      fbx.scale.set(0.01, 0.01, 0.01)
-      
-      // モデルの位置を調整
-      fbx.position.set(0, 0, 0)
-      
-      // アニメーションの設定（必要な場合）
-      if (fbx.animations && fbx.animations.length > 0) {
-        fbx.mixer = new THREE.AnimationMixer(fbx)
-        fbx.action = fbx.mixer.clipAction(fbx.animations[0])
-        fbx.action.play()
-      }
-      
-      // refにモデルを設定
-      modelRef.current = fbx
+  // 画像保存機能
+  const handleSaveImage = useCallback(() => {
+    if (!sceneRefs.current.renderer) return;
+
+    // 現在のビューを描画
+    if (sceneRefs.current.scene && sceneRefs.current.camera) {
+      sceneRefs.current.renderer?.render(sceneRefs.current.scene, sceneRefs.current.camera);
     }
-  }, [fbx])
-  
-  // アニメーションの更新
-  useFrame((state, delta) => {
-    if (modelRef.current?.mixer) {
-      modelRef.current.mixer.update(delta)
+
+    // canvasから画像データを取得
+    const canvas = sceneRefs.current.renderer.domElement;
+    
+    try {
+      // a要素を作成してダウンロードを実行
+      const link = document.createElement('a');
+      link.download = '3d-view.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (error) {
+      console.error('Error saving image:', error);
     }
-  })
-  
-  // クローンを作成して返す（レンダリング時の問題を防ぐため）
-  return fbx ? <primitive object={fbx} ref={modelRef} /> : null
-}
-// ローディング中に表示するコンポーネント
-function LoadingFallback() {
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const backgroundColor = '#FFFFFF';
+    const refs = setupScene(containerRef.current, backgroundColor);
+    sceneRefs.current = refs;
+    console.log('sceneRefs.current', sceneRefs.current);
+
+    const loadModel = (url: string) => {
+      setIsLoading(true);
+      setError(null);
+
+      const loader = new GLTFLoader()
+
+      loader.load(
+        url,
+        (model) => {
+          if (!sceneRefs.current.scene) return;
+
+          if (sceneRefs.current.currentModel) {
+            sceneRefs.current.scene.remove(sceneRefs.current.currentModel);
+          }
+          const object = model.scene;
+          object.scale.set(100, 100, 100);
+
+          sceneRefs.current.currentModel = object;
+
+          applyShaderToModel(object);
+
+          const scale = 2;
+          object.scale.multiplyScalar(scale);
+
+          // すべてのメッシュを取得
+          const meshes: THREE.Mesh[] = [];
+          object.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              meshes.push(child);
+            }
+          });
+
+          // すべてのメッシュを含むバウンディングボックスを計算
+          const meshBoundingBox = new THREE.Box3();
+          meshes.forEach(mesh => {
+            mesh.geometry.computeBoundingBox();
+            const bbox = mesh.geometry.boundingBox!.clone();
+            bbox.applyMatrix4(mesh.matrixWorld);
+            meshBoundingBox.union(bbox);
+          });
+
+          sceneRefs.current.scene.add(object);
+
+          setTimeout(() => {
+            if (sceneRefs.current.scene && sceneRefs.current.currentModel) {
+              centerMeshes(sceneRefs.current.currentModel);
+              centerMeshes(sceneRefs.current.currentModel); // 2回呼び出して確実に中心を合わせる
+            }
+            setIsLoading(false);
+          }, 1000);
+        },
+        (xhr) => {
+          console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+        },
+        (error) => {
+            console.error('Error loading Pose Model:', error);
+            setError('Failed to load model');
+          setIsLoading(false);
+        }
+      );
+    };
+
+    if (onLoadModel) {
+      onLoadModel(loadModel);
+    }
+
+    const animate = () => {
+      if (!sceneRefs.current.scene || !sceneRefs.current.camera) return;
+
+      requestAnimationFrame(animate);
+      sceneRefs.current.controls?.update();
+      sceneRefs.current.renderer?.render(sceneRefs.current.scene, sceneRefs.current.camera);
+    };
+    animate();
+
+    const handleResize = () => {
+      if (!containerRef.current) return;
+      const size = Math.min(containerRef.current.clientWidth, containerRef.current.clientHeight);
+      sceneRefs.current.camera!.aspect = 1;
+      sceneRefs.current.camera!.updateProjectionMatrix();
+      sceneRefs.current.renderer!.setSize(size, size);
+    };
+
+    window.addEventListener('resize', handleResize);
+    handleResize(); // 初期サイズを設定
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      sceneRefs.current.renderer?.dispose();
+      containerRef.current?.removeChild(sceneRefs.current.renderer!.domElement);
+    };
+  }, [onLoadModel]);
+
+  useEffect(() => {
+    if (sceneRefs.current.gridHelper) {
+      sceneRefs.current.gridHelper.visible = showGrid;
+    }
+  }, [showGrid]);
+
+  useEffect(() => {
+    if (exposeSaveImage) {
+      exposeSaveImage(handleSaveImage);
+    }
+  }, [exposeSaveImage, handleSaveImage]);
+
   return (
-    <mesh>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="hotpink" />
-    </mesh>
-  )
-}
-const ThreeDToolContent = () => {
- 
-  return (
-    <div style={{ width: "50vw", height: "75vh" }}>
-      <Canvas style={{ width: '100%', height: '100vh' }}>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[10, 10, 5]} intensity={1} />
-      <Suspense fallback={<LoadingFallback />}>
-        <FBXModel url="pose_model.fbx" />
-      </Suspense>
-      <OrbitControls />
-    </Canvas>
-    </div>
+    <Box sx={{
+      width: '100%',
+      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.05),
+      position: 'relative',
+      border: '1px solid #aaa',
+    }}>
+      <Box
+        ref={containerRef}
+        sx={{
+          width: '100%',
+          aspectRatio: '1 / 1',
+        }}
+      />
+      {isLoading && (
+        <Box sx={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'rgba(0, 0, 0, 0.6)'
+        }}>
+          <Typography sx={{ color: 'common.white' }}>
+            Loading...
+          </Typography>
+        </Box>
+      )}
+      {error && (
+        <Box sx={{
+          position: 'absolute',
+          top: 16,
+          left: 16,
+          bgcolor: 'error.main',
+          color: 'common.white',
+          px: 2,
+          py: 1,
+          borderRadius: theme => theme.shape.borderRadius
+        }}>
+          {error}
+        </Box>
+      )}
+
+    </Box>
   );
-}
+};
+
+const ThreeDToolContent: React.FC = () => {
+  const [loadModel, setLoadModel] = useState<((url: string) => void) | null>(null);
+  const [saveImage, setSaveImage] = useState<(() => void) | null>(null);
+  const [showGrid, setShowGrid] = useState(false);
+
+  const handleLoadModel = useCallback((loadFn: (url: string) => void) => {
+    setLoadModel(() => loadFn);
+  }, []);
+
+  const handleSetSaveImage = useCallback((saveFn: () => void) => {
+    setSaveImage(() => saveFn);
+  }, []);
+
+  const handleToggleGrid = useCallback(() => {
+    setShowGrid(prevShowGrid => !prevShowGrid);
+  }, []);
+
+  return (
+    <Box>
+      <DebugControls
+        onFileSelect={(url) => {
+          loadModel?.(url);
+        }}
+        onSaveImage={() => saveImage?.()}
+        showGrid={showGrid}
+        onToggleGrid={handleToggleGrid}
+      />
+      <ThreeDView
+        onLoadModel={handleLoadModel}
+        exposeSaveImage={handleSetSaveImage}
+        showGrid={showGrid}
+      />
+    </Box>
+  );
+};
 
 export default ThreeDToolContent;
