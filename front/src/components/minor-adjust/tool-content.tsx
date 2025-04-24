@@ -311,7 +311,6 @@ const MinorAdjustToolContent = () => {
                   lineJoin="round"
                 />
               ))}
-              
               {currentMinorAdjustEraserTargetLines.length > 0 && (
                 <Line
                   points={currentMinorAdjustEraserTargetLines}
