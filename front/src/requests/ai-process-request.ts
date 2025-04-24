@@ -1,5 +1,4 @@
 import JSZip from "jszip";
-import { ElementaryBodyType } from "../types/const";
 import type {
   CharaGeneratingRequestParams,
   CropRequestParams,
@@ -227,11 +226,11 @@ export const AIProcessRequest = {
   },
   async poseExtraction(accessToken: string, imageFile: File, requestParams: PoseExtractionRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const modelName = requestParams.elementaryBodyType === ElementaryBodyType.ControlBody_v2 ? "ControlBody_v2.fbx" : "ControlBody_v3.fbx"
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("model", requestParams.elementaryBodyType);
-    formData.append("model_name", modelName);
+    // const modelName = requestParams.elementaryBodyType === ElementaryBodyType.ControlBody_v2 ? "ControlBody_v2.fbx" : "ControlBody_v3.fbx"
+    // formData.append("model_name", modelName);
 
     const response = await axios.post<Blob>("/operate/pose-extract", formData).catch(() => {
       throw new Error("Failed to pose extraction");
