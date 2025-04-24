@@ -42,10 +42,10 @@ const DebugControls: React.FC<DebugControlsProps> = ({
       />
       {/* <button onClick={handleButtonClick}>Load GLB</button> */}
 
-      <Button onClick={onSaveImage}>Save Image</Button>
+      <Button onClick={onSaveImage}>調整完了</Button>
 
       <Button onClick={onToggleGrid}>
-        {showGrid ? 'Hide Grid' : 'Show Grid'}
+        {showGrid ? 'Grid非表示' : 'Grid表示'}
       </Button>
     </div>
   );
