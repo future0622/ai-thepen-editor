@@ -301,6 +301,17 @@ const MinorAdjustToolContent = () => {
               lineWidth={minorAdjustParams.currentLineWidth}
               isPenMode={minorAdjustParams.mode === "pen"}
             >
+              {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
+                <Line
+                  key={`${confirmedMinorAdjustPenTargetLine.points[0] + confirmedMinorAdjustPenTargetLine.points[1]}-${index}`}
+                  points={confirmedMinorAdjustPenTargetLine.points}
+                  stroke={confirmedMinorAdjustPenTargetLine.mode === MinorAdjustMode.pen ? "black" : "white"}
+                  strokeWidth={confirmedMinorAdjustPenTargetLine.lineWidth}
+                  lineCap="round"
+                  lineJoin="round"
+                />
+              ))}
+              
               {currentMinorAdjustEraserTargetLines.length > 0 && (
                 <Line
                   points={currentMinorAdjustEraserTargetLines}
@@ -319,17 +330,6 @@ const MinorAdjustToolContent = () => {
                   lineJoin="round"
                 />
               )}
-
-              {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
-                <Line
-                  key={`${confirmedMinorAdjustPenTargetLine.points[0] + confirmedMinorAdjustPenTargetLine.points[1]}-${index}`}
-                  points={confirmedMinorAdjustPenTargetLine.points}
-                  stroke={confirmedMinorAdjustPenTargetLine.mode === MinorAdjustMode.pen ? "black" : "white"}
-                  strokeWidth={confirmedMinorAdjustPenTargetLine.lineWidth}
-                  lineCap="round"
-                  lineJoin="round"
-                />
-              ))}
             </ImageCanvas>
           )}
         </Grid>
