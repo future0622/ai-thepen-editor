@@ -62,6 +62,10 @@ const CharaGeneratingToolContent = () => {
       const generatedImages = generatedOutputs.images;
       if (generatedImages.length === 0) {
         alert("生成画像が0件です");
+        setGeneratingProcess((prev) => ({
+          ...prev,
+          isSubmitting: false,
+        }));
         return;
       }
       setOutputImages(generatedImages);
