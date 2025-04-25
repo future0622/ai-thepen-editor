@@ -12,9 +12,9 @@ import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
   charaGeneratingParamsState,
+  charaGeneratingProcessState,
   currentInputImageState,
   currentOutputImageState,
-  generatingProcessState,
   operationHistoriesState,
   rightSideMenuState
 } from "../../states/global-state";
@@ -34,12 +34,12 @@ const CharaGeneratingToolContent = () => {
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
 
-  const [generatingProcess, setGeneratingProcess] = useRecoilState(generatingProcessState);
+  const [charaGeneratingProcess, setCharaGeneratingProcess] = useRecoilState(charaGeneratingProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateGenerating = async () => {
     if (!currentInputImage?.file) return;
-    setGeneratingProcess((prev) => ({
+    setCharaGeneratingProcess((prev) => ({
       ...prev,
       progress: 0,
       isSubmitting: true,
@@ -53,7 +53,7 @@ const CharaGeneratingToolContent = () => {
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
-        setGeneratingProcess((prev) => ({
+        setCharaGeneratingProcess((prev) => ({
           ...prev,
           isSubmitting: false,
         }));
@@ -62,7 +62,7 @@ const CharaGeneratingToolContent = () => {
       const generatedImages = generatedOutputs.images;
       if (generatedImages.length === 0) {
         alert("生成画像が0件です");
-        setGeneratingProcess((prev) => ({
+        setCharaGeneratingProcess((prev) => ({
           ...prev,
           isSubmitting: false,
         }));
@@ -77,7 +77,7 @@ const CharaGeneratingToolContent = () => {
         alert("生成処理に失敗しました。");
       }
     }
-    setGeneratingProcess((prev) => ({
+    setCharaGeneratingProcess((prev) => ({
       ...prev,
       isSubmitting: false,
     }));
@@ -94,7 +94,7 @@ const CharaGeneratingToolContent = () => {
         file: file,
         isSelecting: false,
         croppedArea: currentInputImage.croppedArea,
-        operation: EditorMenu.generate,
+        operation: EditorMenu.charaGenerating,
         createdAt: new Date().toISOString(),
         config: outputConfig,
         filledImage: null,
@@ -107,14 +107,14 @@ const CharaGeneratingToolContent = () => {
   };
 
   const setProgress = (nextProgress: number) => {
-    setGeneratingProcess((prev) => ({
+    setCharaGeneratingProcess((prev) => ({
       ...prev,
       progress: nextProgress,
     }));
   };
   const cancelProcess = () => {
     isCanceledRef.current = true;
-    setGeneratingProcess((prev) => ({
+    setCharaGeneratingProcess((prev) => ({
       ...prev,
       isSubmitting: false,
     }));
@@ -128,9 +128,9 @@ const CharaGeneratingToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {generatingProcess.isSubmitting ? (
+          {charaGeneratingProcess.isSubmitting ? (
             <LinerProgressBar
-              currentProgress={generatingProcess.progress}
+              currentProgress={charaGeneratingProcess.progress}
               maxProgress={DEFAULT_MAX_PROGRESS}
               progressMilSec={1000}
               cancelProcess={cancelProcess}

@@ -311,6 +311,13 @@ export const poseExtractionParamsState = atom<PoseExtractionRequestParams>({
 })
 
 // キャラ出力
+export const charaGeneratingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CHARA_GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
 export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.CHARA_GENERATING_PARAMS,
   default: {
