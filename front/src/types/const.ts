@@ -183,8 +183,9 @@ export const OFTEN_USE_PROMPT_SET = {
     "from above",
     "from below",
   ],
-  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
+  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side", "closed eyes"],
   composition: ["close-up", "face", "upper body", "full body"],
+  mouth: ["open mouth", "parted lips", "closed mouth"]
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
 
@@ -244,3 +245,24 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
   [FaceExpressionTab.mouth, "口"],
   [FaceExpressionTab.settings, "その他設定"],
 ]);
+
+export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
+  [LoRaModelOptions.newmadoka]: ["newmadoka", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.newiwata]: ["newiwata", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.newhamao]: ["newhamao", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.iwata]: ["iwata", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.hamao]: ["hamao", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.madoka]: ["madoka", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.zaizen]: ["zaizen", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.mita]: ["mita", "monochrome"],
+  [LoRaModelOptions.nishikawa]: ["nishikawa", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.tsurumi]: ["tsurumi", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.yamazaki]: ["yamazaki", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.kajiwara]: ["kajiwara", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.hirai]: ["hirai", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.hajime]: ["hajime", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.higashiyama]: ["higashiyama", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.tetsuko]: ["tetsuko", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.sasaki]: ["sasaki", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.kajiwaraJun]: ["kajiwara-jun", "1boy", "monochrome", "solo"],
+};
