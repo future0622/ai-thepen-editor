@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { LoRaTriggerWords } from "../types/const";
 import type {
   CropRequestParams,
   FaceExpressionRequestParams,
@@ -85,7 +86,7 @@ export const AIProcessRequest = {
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
-    let prompts = `${requestParams.loraModel}`;
+    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
@@ -135,7 +136,7 @@ export const AIProcessRequest = {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = `${requestParams.loraModel}`;
+    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
     if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
     if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
     const formData = new FormData();
