@@ -183,9 +183,16 @@ export const OFTEN_USE_PROMPT_SET = {
     "from above",
     "from below",
   ],
-  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side", "closed eyes"],
+  perspective: [
+    "looking straight",
+    "looking down",
+    "looking up",
+    "looking at viewer",
+    "looking to the side",
+    "closed eyes",
+  ],
   composition: ["close-up", "face", "upper body", "full body"],
-  mouth: ["open mouth", "parted lips", "closed mouth"]
+  mouth: ["open mouth", "parted lips", "closed mouth"],
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
 
