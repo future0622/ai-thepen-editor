@@ -107,6 +107,7 @@ export enum LoRaModelOptions {
   tetsuko = "tetsuko",
   sasaki = "sasaki",
   kajiwaraJun = "kajiwara-jun",
+  tsutsuno = "tsutsuno"
 }
 
 export const loraModelGroups = [
@@ -171,6 +172,20 @@ export const loraModelGroups = [
       },
     ],
   },
+  {
+    artist: "市真ケンジ",
+    works: [
+      {
+        title: "群脳教室",
+        characters: [
+          {
+            label: "筒野LoRA",
+            value: LoRaModelOptions.tsutsuno,
+          },
+        ],
+      },
+    ],
+  }
 ];
 
 export const OFTEN_USE_PROMPT_SET = {
@@ -272,4 +287,5 @@ export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
   [LoRaModelOptions.tetsuko]: ["tetsuko", "1girl", "monochrome", "solo"],
   [LoRaModelOptions.sasaki]: ["sasaki", "1girl", "monochrome", "solo"],
   [LoRaModelOptions.kajiwaraJun]: ["kajiwara-jun", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.tsutsuno]: ["tsutsuno", "1boy", "monochrome", "solo"],
 };
