@@ -107,7 +107,7 @@ export enum LoRaModelOptions {
   tetsuko = "tetsuko",
   sasaki = "sasaki",
   kajiwaraJun = "kajiwara-jun",
-  tsutsuno = "tsutsuno"
+  tsutsuno = "tsutsuno",
 }
 
 export const loraModelGroups = [
@@ -185,7 +185,7 @@ export const loraModelGroups = [
         ],
       },
     ],
-  }
+  },
 ];
 
 export const OFTEN_USE_PROMPT_SET = {
