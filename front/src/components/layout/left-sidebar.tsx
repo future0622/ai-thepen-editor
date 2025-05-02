@@ -5,6 +5,7 @@ import type { FC } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
+import CharaGeneratingParamPanel from "../chara-generating/param-panel";
 import CropParamPanel from "../crop/param-panel";
 import FaceExpressionParamPanel from "../face-expression/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
@@ -12,6 +13,7 @@ import FixingParamPanel from "../fixing/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
 import LineRemoveParamPanel from "../minor-adjust/param-panel";
 import PlacingParamPanel from "../placing/param-panel";
+import PoseExtractionParamPanel from "../pose-extraction/param-panel";
 import TaggingParamPanel from "../tagging/param-panel";
 import TransparentParamPanel from "../transparent/param-panel";
 import UpscaleParamPanel from "../upscale/param-panel";
@@ -59,6 +61,10 @@ const LeftSidebar: FC<Props> = ({ type }) => {
           <PlacingParamPanel />
         ) : EditorMenu.faceExpression === type ? (
           <FaceExpressionParamPanel />
+        ) : EditorMenu.poseExtraction === type ? (
+          <PoseExtractionParamPanel />
+        ) : EditorMenu.charaGenerating === type ? (
+          <CharaGeneratingParamPanel />
         ) : (
           <></>
         )}

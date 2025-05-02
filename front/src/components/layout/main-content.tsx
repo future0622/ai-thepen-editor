@@ -20,6 +20,7 @@ import {
   ParentTabLabel,
   RIGHT_SIDEBAR_WIDTH,
 } from "../../types/const";
+import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -27,6 +28,7 @@ import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
 import PlacingToolContent from "../placing/tool-content";
+import PoseExtractionToolContent from "../pose-extraction/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
 import TransparentToolContent from "../transparent/tool-content";
 import UpscaleToolContent from "../upscale/tool-content";
@@ -84,9 +86,12 @@ const MainContent: React.FC<{
     resetState();
     if (newValue === ParentTab.main) {
       setTab(EditorMenu.crop);
-    } else if (newValue === ParentTab.beta) {
+    } else if (newValue === ParentTab.beta1) {
       setTab(EditorMenu.faceExpression);
+    } else if (newValue === ParentTab.beta2) {
+      setTab(EditorMenu.poseExtraction);
     }
+
     setParentTab(newValue);
   };
   const onChangeTab = (newValue: EditorMenu): void => {
@@ -103,7 +108,8 @@ const MainContent: React.FC<{
       <Box sx={{ overflowX: "auto", width: "100%" }}>
         <Tabs value={parentTab} onChange={(_, newValue) => onChangeParentTab(newValue)}>
           <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
-          <Tab value={ParentTab.beta} label={ParentTabLabel.get(ParentTab.beta)} />
+          <Tab value={ParentTab.beta1} label={ParentTabLabel.get(ParentTab.beta1)} />
+          <Tab value={ParentTab.beta2} label={ParentTabLabel.get(ParentTab.beta2)} />
         </Tabs>
 
         {parentTab === ParentTab.main && (
@@ -124,9 +130,15 @@ const MainContent: React.FC<{
           </Tabs>
         )}
 
-        {parentTab === ParentTab.beta && (
+        {parentTab === ParentTab.beta1 && (
           <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
             <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
+          </Tabs>
+        )}
+        {parentTab === ParentTab.beta2 && (
+          <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
+            <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
+            <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
           </Tabs>
         )}
 
@@ -169,6 +181,14 @@ const MainContent: React.FC<{
         ) : EditorMenu.faceExpression === tab ? (
           <Box p={2}>
             <FaceExpressionToolContent />
+          </Box>
+        ) : EditorMenu.poseExtraction === tab ? (
+          <Box p={2}>
+            <PoseExtractionToolContent />
+          </Box>
+        ) : EditorMenu.charaGenerating === tab ? (
+          <Box p={2}>
+            <CharaGeneratingToolContent />
           </Box>
         ) : (
           <></>

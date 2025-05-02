@@ -1,4 +1,6 @@
 import type {
+  CharaGeneratingControlNetModelOptions,
+  ElementaryBodyType,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -108,4 +110,21 @@ export type FixingDrawLineType = {
 
 export type FaceInpaintDrawLineType = {
   confirmedFillTargetLines: { points: number[]; lineWidth: number }[];
+};
+
+export type PoseExtractionRequestParams = {
+  elementaryBodyType: ElementaryBodyType;
+};
+
+export type CharaGeneratingRequestParams = {
+  controlNetModel: CharaGeneratingControlNetModelOptions;
+  controlNetStrength: number; // 0-1
+  loraModel: LoRaModelOptions;
+  loraStrength: number; // 0-1
+  seedValue: number; // default: 1000000000
+  num: number;
+  prompt: string;
+  negativePrompt: string;
+  oftenUsePrompts: string[];
+  placeInPanel: boolean;
 };

@@ -1,0 +1,232 @@
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Grid from "@mui/material/Grid";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { Fragment } from "react/jsx-runtime";
+import { useRecoilState, useRecoilValue } from "recoil";
+import { charaGeneratingParamsState, currentInputImageState } from "../../states/global-state";
+import {
+  CharaGeneratingControlNetModelOptions,
+  EditorMenu,
+  EditorMenuLabel,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
+  charaGeneratingControlNetModelOptionsLabel,
+  loraModelGroups,
+} from "../../types/const";
+import BaseImageUploadButton from "../common/base-image-upload-button";
+import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
+import StrengthSlider from "../common/inputs/strength-slider";
+
+const CharaGeneratingParamPanel = () => {
+  const [charaGeneratingParams, setCharaGeneratingParams] = useRecoilState(charaGeneratingParamsState);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+
+  const handleInputChange = (
+    event: React.ChangeEvent | SelectChangeEvent<CharaGeneratingControlNetModelOptions> | Event,
+  ) => {
+    const target = event.target as HTMLInputElement;
+    const value = target.value;
+    const name = target.name;
+    setCharaGeneratingParams((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const target = event.target;
+    const value = target.value;
+    if (charaGeneratingParams.oftenUsePrompts.includes(value)) {
+      setCharaGeneratingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
+      }));
+    } else {
+      setCharaGeneratingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
+      }));
+    }
+  };
+
+  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // checkbox
+    setCharaGeneratingParams((prev) => ({
+      ...prev,
+      placeInPanel: event.target.checked,
+    }));
+  };
+
+  return (
+    <Fragment>
+      <Typography mt={4} width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.charaGenerating)}ツール
+      </Typography>
+      <Box mt={3}>
+        <BaseImageUploadButton />
+      </Box>
+      <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+        <Grid item xs={12}>
+          <FormControl fullWidth>
+            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
+            <Select
+              value={charaGeneratingParams.controlNetModel}
+              onChange={handleInputChange}
+              name="controlNetModel"
+              label="コントロールネットモデル"
+              labelId="control-net-model-select-label"
+              variant="outlined"
+            >
+              {Object.entries(charaGeneratingControlNetModelOptionsLabel).map(([key, label]) => (
+                <MenuItem key={key} value={key}>
+                  {label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid item xs={12}>
+          <StrengthSlider
+            title="コントロールネットモデル強度"
+            name="controlNetStrength"
+            value={charaGeneratingParams.controlNetStrength}
+            onStrengthChange={handleInputChange}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Typography>LoRAモデル</Typography>
+          {loraModelGroups.map((group) => (
+            <Accordion sx={{ mt: 1 }} key={group.artist}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography>{group.artist}</Typography>
+              </AccordionSummary>
+              <AccordionDetails sx={{ pt: 0 }}>
+                {group.works.map((work) => (
+                  <LoRaSelectRadioList
+                    key={work.title}
+                    title={work.title}
+                    characters={work.characters}
+                    selectedLoRaValue={charaGeneratingParams.loraModel}
+                    handleInputChange={handleInputChange}
+                  />
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          ))}
+        </Grid>
+        <Grid item xs={12}>
+          <StrengthSlider
+            title="LoRA強度"
+            value={charaGeneratingParams.loraStrength}
+            name="loraStrength"
+            onStrengthChange={handleInputChange}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
+            name="seedValue"
+            label="シード値"
+            type="number"
+            value={charaGeneratingParams.seedValue}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
+            name="num"
+            label="生成枚数"
+            type="number"
+            InputProps={{ inputProps: { min: 1, max: 4 } }}
+            onBlur={() => {
+              if (charaGeneratingParams.num < 1) {
+                setCharaGeneratingParams((prev) => ({ ...prev, num: 1 }));
+              } else if (charaGeneratingParams.num > 4) {
+                setCharaGeneratingParams((prev) => ({ ...prev, num: 4 }));
+              }
+            }}
+            value={charaGeneratingParams.num}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
+            multiline
+            rows={6}
+            name="prompt"
+            label="プロンプト"
+            value={charaGeneratingParams.prompt}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            onChange={handleInputChange}
+            multiline
+            rows={6}
+            name="negativePrompt"
+            label="ネガティブプロンプト"
+            value={charaGeneratingParams.negativePrompt}
+            variant="outlined"
+          />
+        </Grid>
+        <Grid item xs={12}>
+          {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
+            const typedKey = key as OftenUsePromptSetKeyType;
+            return (
+              <Accordion key={typedKey} sx={{ my: 1 }}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
+                  <Typography>{typedKey}</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                  {OFTEN_USE_PROMPT_SET[typedKey].map((prompt) => (
+                    <Box key={`${prompt}`} mb={1}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={charaGeneratingParams.oftenUsePrompts.includes(prompt)}
+                            onChange={(e) => handlePromptSetChange(e)}
+                            value={prompt}
+                          />
+                        }
+                        label={prompt}
+                      />
+                    </Box>
+                  ))}
+                </AccordionDetails>
+              </Accordion>
+            );
+          })}
+        </Grid>
+        <Grid item xs={12}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                disabled={!currentInputImage?.croppedArea}
+                onChange={(event) => handleTogglePlaceInPanel(event)}
+                value={charaGeneratingParams.placeInPanel}
+                checked={charaGeneratingParams.placeInPanel}
+              />
+            }
+            label={"切り抜きコマに対応する"}
+          />
+        </Grid>
+      </Grid>
+    </Fragment>
+  );
+};
+export default CharaGeneratingParamPanel;

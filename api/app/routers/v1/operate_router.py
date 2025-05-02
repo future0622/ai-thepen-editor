@@ -12,12 +12,15 @@ from app.services.face_expression_service import FaceExpressionService
 from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
+from app.services.chara_generating_service import CharaGeneratingService
 from app.services.placing_service import PlacingService
+from app.services.pose_extract_service import PoseExtractService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import APIRouter, BackgroundTasks, File, Form, Security, UploadFile
+from fastapi import (APIRouter, BackgroundTasks, File, Form, Security,
+                     UploadFile)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
@@ -31,6 +34,8 @@ generating_service = GeneratingService()
 face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
 face_expression_service = FaceExpressionService()
+pose_extract_service = PoseExtractService()
+chara_generating_service = CharaGeneratingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -376,3 +381,93 @@ async def operate_face_expression(
         raise e
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/pose-extract")
+async def operate_pose_extract(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    return_fbx: bool = Form(True),
+    return_glb: bool = Form(True),
+    model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
+    append_job_id: bool = Form(True),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_paths = await pose_extract_service.pose_extract(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            return_fbx,
+            return_glb,
+            model_name,
+            append_job_id,
+        )
+        # 出力ファイルのパスをリストに変換
+        output_filepaths = list(output_paths.values())
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=pose_data.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/chara-generating")
+async def operate_chara_generating(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Form(Security(auth.verify)),
+    upload_file: UploadFile = File(...),
+    control_net_model: str = Form(...),
+    control_net_strength: float = Form(...),
+    lora_model: str = Form(...),
+    lora_strength: float = Form(...),
+    seed_value: int = Form(...),
+    num: int = Form(...),
+    prompt: Optional[str] = Form(None),
+    negative_prompt: Optional[str] = Form(None),
+    place_in_panel: bool = Form(...),
+    cropped_area_json: Optional[str] = Form(None),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        prompt_tags = prompt.split(",") if prompt is not None else []
+        negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        if cropped_area_json is not None:
+            cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+            cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        else:
+            cropped_int_area = None
+        output_filepaths = await chara_generating_service.chara_generating(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            num,
+            control_net_model,
+            control_net_strength,
+            lora_model,
+            lora_strength,
+            seed_value,
+            prompt_tags,
+            negative_prompt_tags,
+            place_in_panel,
+            cropped_int_area,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
