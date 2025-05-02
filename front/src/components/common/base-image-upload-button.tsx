@@ -2,7 +2,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { styled } from "@mui/material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { useResetRecoilState, useSetRecoilState } from "recoil";
+import { useRecoilState, useResetRecoilState, useSetRecoilState } from "recoil";
 import {
   currentInputImageState,
   faceInpaintDrawLineState,
@@ -23,7 +23,7 @@ export const HiddenFileInput = styled("input")({
   width: 1,
 });
 const BaseImageUploadButton = () => {
-  const setCurrentImage = useSetRecoilState(currentInputImageState);
+  const [currentImage, setCurrentImage] = useRecoilState(currentInputImageState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const restFixingDrawLine = useResetRecoilState(fixingDrawLineState);
   const restFaceInpaintDrawLine = useResetRecoilState(faceInpaintDrawLineState);
@@ -33,7 +33,6 @@ const BaseImageUploadButton = () => {
     if (!files || files?.length === 0) return;
     const file = files[0];
     const previewUrl = URL.createObjectURL(file);
-    setCurrentImage({ file, url: previewUrl, croppedArea: null });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
@@ -41,13 +40,19 @@ const BaseImageUploadButton = () => {
         file: file,
         isSelecting: true,
         operation: EditorMenu.upload,
-        croppedArea: null,
+        croppedArea: currentImage?.croppedArea || null,
         createdAt: new Date().toISOString(),
         config: null,
         filledImage: null,
       },
       ...prev.map((history) => ({ ...history, isSelecting: false })),
     ]);
+    setCurrentImage((prev) => ({
+      ...prev,
+      file: file,
+      url: previewUrl,
+      croppedArea: currentImage?.croppedArea || null,
+    }));
     restFixingDrawLine();
     restFaceInpaintDrawLine();
   };
