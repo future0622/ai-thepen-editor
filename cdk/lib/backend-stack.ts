@@ -142,6 +142,26 @@ export class Application extends Construct {
       stringValue: apiKeysValue,
     });
 
+    const runpodAPIKeyValue = process.env.RUNPOD_API_KEY;
+    if (!runpodAPIKeyValue) {
+      throw new Error("RUNPOD_API_KEY is not set");
+    }
+
+    const runpodAPIKey = new ssm.StringParameter(this, "RunpodAPIKey", {
+      parameterName: "RUNPOD_API_KEY",
+      stringValue: runpodAPIKeyValue,
+    });
+
+    const runpodEndpointIdValue = process.env.RUNPOD_ENDPOINT_ID;
+    if (!runpodEndpointIdValue) {
+      throw new Error("RUNPOD_ENDPOINT_ID is not set");
+    }
+
+    const runpodEndpointId = new ssm.StringParameter(this, "RunpodEndpointId", {
+      parameterName: "RUNPOD_ENDPOINT_ID",
+      stringValue: runpodEndpointIdValue,
+    });
+
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
     });
@@ -164,6 +184,8 @@ export class Application extends Construct {
         AWS_REGION_NAME: ecs.Secret.fromSsmParameter(awsRegionName),
         AWS_S3_BUCKET_NAME: ecs.Secret.fromSsmParameter(awsS3BucketName),
         API_KEYS: ecs.Secret.fromSsmParameter(apiKeys),
+        RUNPOD_API_KEY: ecs.Secret.fromSsmParameter(runpodAPIKey),
+        RUNPOD_ENDPOINT_ID: ecs.Secret.fromSsmParameter(runpodEndpointId),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
