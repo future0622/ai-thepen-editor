@@ -2,17 +2,16 @@ import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
 import {
   aws_certificatemanager as acm,
+  aws_autoscaling as autoscaling,
+  aws_cloudwatch as cloudwatch,
   aws_ec2 as ec2,
   aws_ecr as ecr,
   aws_ecs as ecs,
-  aws_autoscaling as autoscaling,
   aws_ecs_patterns as ecsPatterns,
   aws_elasticloadbalancingv2 as elbv2,
+  aws_iam as iam,
   aws_route53 as route53,
   aws_ssm as ssm,
-  aws_iam as iam,
-  aws_cloudwatch as cloudwatch,
-  aws_logs as logs,
 } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import type { Environment } from "./types";
@@ -133,6 +132,16 @@ export class Application extends Construct {
       stringValue: awsS3BucketNameValue,
     });
 
+    const apiKeysValue = process.env.API_KEYS;
+    if (!apiKeysValue) {
+      throw new Error("API_KEYS is not set");
+    }
+
+    const apiKeys = new ssm.StringParameter(this, "ApiKeys", {
+      parameterName: "API_KEYS",
+      stringValue: apiKeysValue,
+    });
+
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
     });
@@ -154,6 +163,7 @@ export class Application extends Construct {
         AWS_SECRET_ACCESS_KEY: ecs.Secret.fromSsmParameter(awsSecretAccessKey),
         AWS_REGION_NAME: ecs.Secret.fromSsmParameter(awsRegionName),
         AWS_S3_BUCKET_NAME: ecs.Secret.fromSsmParameter(awsS3BucketName),
+        API_KEYS: ecs.Secret.fromSsmParameter(apiKeys),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
@@ -282,6 +292,7 @@ export class ComfyuiEcs extends Construct {
     // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 0;
+    const maxCapacity = props.env === "dev" ? 1 : 2;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -293,7 +304,7 @@ export class ComfyuiEcs extends Construct {
         { os: ec2.OperatingSystemType.LINUX },
       ),
       minCapacity: minCapacity,
-      maxCapacity: 1,
+      maxCapacity: maxCapacity,
       groupMetrics: [autoscaling.GroupMetrics.all()],
       cooldown: cdk.Duration.seconds(10),
       securityGroup: ecsSecurityGroup,
@@ -340,6 +351,7 @@ export class ComfyuiEcs extends Construct {
     });
     container.addPortMappings({
       containerPort: 8188,
+      hostPort: 8188,
     });
 
     // ECS サービス
@@ -381,12 +393,7 @@ export class ComfyuiEcs extends Construct {
       targetGroupName: "ComfyuiPrivateAlbTargetGroup",
       port: 8188,
       protocol: elbv2.ApplicationProtocol.HTTP,
-      targets: [
-        service.loadBalancerTarget({
-          containerName: "ComfyuiContainer",
-          containerPort: 8188,
-        }),
-      ],
+      targets: [service.loadBalancerTarget({ containerName: "ComfyuiContainer", containerPort: 8188 })],
       healthCheck: {
         healthyThresholdCount: 2,
         unhealthyThresholdCount: 10,
@@ -395,6 +402,8 @@ export class ComfyuiEcs extends Construct {
         timeout: cdk.Duration.seconds(60),
       },
       deregistrationDelay: cdk.Duration.seconds(15),
+      stickinessCookieDuration: cdk.Duration.minutes(5), // 5分間同じインスタンスへルーティング
+      stickinessCookieName: "comfyui-session",
     });
 
     // CloudWatch メトリクス
@@ -418,11 +427,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // 接続数が 0 の場合
-          change: -1, // インスタンス数を減らす
+          change: -2, // インスタンス数を減らす
         },
         {
           lower: 1, // 接続数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
+          change: 2, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
@@ -431,18 +440,18 @@ export class ComfyuiEcs extends Construct {
 
     const scalableTaskCount = service.autoScaleTaskCount({
       minCapacity: minCapacity,
-      maxCapacity: 1,
+      maxCapacity: maxCapacity,
     });
     scalableTaskCount.scaleOnMetric("ComfyuiTaskScaleOnActiveConnectionCount", {
       metric: activeConnectionFillNullCountMetric,
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
-          change: -1, // インスタンスを減らす
+          change: -2, // インスタンスを減らす
         },
         {
           lower: 1, // リクエスト数が 1 以上 の場合
-          change: 1, // インスタンスを増やす
+          change: 2, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
