@@ -117,7 +117,6 @@ export enum LoRaModelOptions {
   tsutsuno = "tsutsuno",
   aida = "aida",
   aSensei = "a-sensei",
-
 }
 
 export const loraModelGroups = [
