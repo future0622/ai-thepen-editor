@@ -2,8 +2,11 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSetRecoilState } from 'recoil';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { operationHistoriesState } from '../../../states/global-state';
+import { EditorMenu } from '../../../types/const';
 import DebugControls from './debug-controls';
 import { applyShaderToModel, centerMeshes, SceneRefs, setupScene } from './utils';
 
@@ -28,9 +31,10 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
   // 画像保存機能
-  const handleSaveImage = useCallback(() => {
+  const handleSaveImage = useCallback(async() => {
     if (!sceneRefs.current.renderer) return;
 
     // 現在のビューを描画
@@ -42,11 +46,29 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
     const canvas = sceneRefs.current.renderer.domElement;
     
     try {
-      // a要素を作成してダウンロードを実行
-      const link = document.createElement('a');
-      link.download = '3d-view.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      // Canvas データを Blob に変換
+      const dataUrl = canvas.toDataURL('image/png');
+      const blobData = await (await fetch(dataUrl)).blob();
+      
+      // File オブジェクトを作成
+      const file = new File([blobData], '3d-view.png', { type: 'image/png' });
+      
+      // 画像URLを作成
+      const imageUrl = URL.createObjectURL(file);
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: imageUrl,
+          file: file,
+          isSelecting: false,
+          operation: EditorMenu.poseExtraction,
+          croppedArea: null,
+          createdAt: new Date().toISOString(),
+          config: null,
+          filledImage: null,
+        },
+        ...prev.map((history) => history),
+      ]);
     } catch (error) {
       console.error('Error saving image:', error);
     }
@@ -212,14 +234,15 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
   );
 };
 
-const ThreeDToolContent: React.FC = () => {
+const ThreeDToolContent: React.FC<{url:string}> = ({url}) => {
   const [loadModel, setLoadModel] = useState<((url: string) => void) | null>(null);
   const [saveImage, setSaveImage] = useState<(() => void) | null>(null);
   const [showGrid, setShowGrid] = useState(false);
 
   const handleLoadModel = useCallback((loadFn: (url: string) => void) => {
     setLoadModel(() => loadFn);
-  }, []);
+    if (url) loadFn(url);
+  }, [url]);
 
   const handleSetSaveImage = useCallback((saveFn: () => void) => {
     setSaveImage(() => saveFn);

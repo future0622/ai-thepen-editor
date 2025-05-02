@@ -36,8 +36,7 @@ export enum EditorMenu {
   faceExpression = "faceExpression",
   // beta2
   poseExtraction = "poseExtraction",
-  threeDPose = "threeDPose",
-  characterOutput = "characterOutput",
+  charaGenerating = "charaGenerating",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -53,8 +52,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.placing, "コマ配置"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
-  [EditorMenu.threeDPose, "3D素体調整"],
-  [EditorMenu.characterOutput, "キャラクター出力"],
+  [EditorMenu.charaGenerating, "キャラクター出力"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;
@@ -253,3 +251,18 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
   [FaceExpressionTab.mouth, "口"],
   [FaceExpressionTab.settings, "その他設定"],
 ]);
+
+export enum ElementaryBodyType {
+  ControlBody_v3 = "ControlBody_v3",
+  ControlBody_v2 = "ControlBody_v2",
+}
+
+export enum CharaGeneratingControlNetModelOptions {
+  controlbody = "controlbody",
+  anytest = "anytest",
+}
+
+export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingControlNetModelOptions, string> = {
+  [CharaGeneratingControlNetModelOptions.controlbody]: "ControlBody",
+  [CharaGeneratingControlNetModelOptions.anytest]: "Anytest",
+};

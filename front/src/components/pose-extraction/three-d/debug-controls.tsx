@@ -1,3 +1,4 @@
+import { Button } from '@mui/material';
 import React, { useCallback, useRef } from 'react';
 
 interface DebugControlsProps {
@@ -26,9 +27,9 @@ const DebugControls: React.FC<DebugControlsProps> = ({
     }
   }, [onFileSelect]);
 
-  const handleButtonClick = () => {
-    fileInputRef.current?.click();
-  };
+  // const handleButtonClick = () => {
+  //   fileInputRef.current?.click();
+  // };
 
   return (
     <div style={{ display: 'flex', gap: '10px', backgroundColor: 'yellow', padding: '10px', borderRadius: '5px', alignItems: 'center', marginBottom: '10px' }}>
@@ -39,13 +40,13 @@ const DebugControls: React.FC<DebugControlsProps> = ({
         onChange={handleFileChange}
         style={{ display: 'none' }}
       />
-      <button onClick={handleButtonClick}>Load GLB</button>
+      {/* <button onClick={handleButtonClick}>Load GLB</button> */}
 
-      <button onClick={onSaveImage}>Save Image</button>
+      <Button onClick={onSaveImage}>調整完了</Button>
 
-      <button onClick={onToggleGrid}>
-        {showGrid ? 'Hide Grid' : 'Show Grid'}
-      </button>
+      <Button onClick={onToggleGrid}>
+        {showGrid ? 'Grid非表示' : 'Grid表示'}
+      </Button>
     </div>
   );
 };
