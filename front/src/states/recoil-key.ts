@@ -14,6 +14,8 @@ export const RECOIL_ATOM_KEYS = {
   TRANSPARENT_PROCESS: `${ATOM}transparent-process`,
   PLACING_PROCESS: `${ATOM}placing-process`,
   FACE_EXPRESSION_PROCESS: `${ATOM}face-expression-process`,
+  POSE_EXTRACTION_PROCESS: `${ATOM}pose-extraction-process`,
+  CHARA_GENERATING_PROCESS: `${ATOM}chara-generating-process`,
   RIGHT_SIDE_MENU: `${ATOM}right-side-menu`,
   LEFT_SIDE_MENU: `${ATOM}left-side-menu`,
   OPERATION_HISTORY: `${ATOM}operation-history`,
@@ -32,6 +34,8 @@ export const RECOIL_ATOM_KEYS = {
   FACE_EXPRESSION_PARAMS: `${ATOM}face-expression-params`,
   FIXING_DRAW_LINE: `${ATOM}fixing-draw-line`,
   FACE_INPAINT_DRAW_LINE: `${ATOM}face-inpaint-draw-line`,
+  POSE_EXTRACTION_PARAMS: `${ATOM}pose-extraction-params`,
+  CHARA_GENERATING_PARAMS: `${ATOM}chara-generating-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

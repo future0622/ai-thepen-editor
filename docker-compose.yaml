@@ -28,4 +28,4 @@ services:
       - pen-editor_common_link
 networks:
   pen-editor_common_link:
-    external: true
+    external: false

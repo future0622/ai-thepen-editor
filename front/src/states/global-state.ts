@@ -1,10 +1,12 @@
 import type { User } from "@auth0/auth0-react";
 import { atom } from "recoil";
 import {
+  CharaGeneratingControlNetModelOptions,
   DEFAULT_NEGATIVE_PROMPT,
   DEFAULT_PEN_THICKNESS,
   DEFAULT_SEED_VALUE,
   DEFAULT_UPSCALE,
+  ElementaryBodyType,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -12,8 +14,10 @@ import {
   TaggingModelOptions,
 } from "../types/const";
 import {
+  CharaGeneratingRequestParams,
   FaceInpaintDrawLineType,
   FixingDrawLineType,
+  PoseExtractionRequestParams,
   type CanvasUiStateType,
   type CropRequestParams,
   type FaceExpressionRequestParams,
@@ -287,5 +291,45 @@ export const faceInpaintDrawLineState = atom<FaceInpaintDrawLineType>({
   key: RECOIL_ATOM_KEYS.FACE_INPAINT_DRAW_LINE,
   default: {
     confirmedFillTargetLines: [],
+  },
+});
+
+// ポーズ抽出
+export const poseExtractionProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.POSE_EXTRACTION_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const poseExtractionParamsState = atom<PoseExtractionRequestParams>({
+  key: RECOIL_ATOM_KEYS.POSE_EXTRACTION_PARAMS,
+  default: {
+    elementaryBodyType: ElementaryBodyType.ControlBody_v2,
+  },
+});
+
+// キャラ出力
+export const charaGeneratingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CHARA_GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
+  key: RECOIL_ATOM_KEYS.CHARA_GENERATING_PARAMS,
+  default: {
+    controlNetModel: CharaGeneratingControlNetModelOptions.controlbody,
+    controlNetStrength: 0.6,
+    loraModel: LoRaModelOptions.newmadoka,
+    loraStrength: 1,
+    seedValue: DEFAULT_SEED_VALUE,
+    num: 1,
+    prompt: "",
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    oftenUsePrompts: [],
+    placeInPanel: true,
   },
 });

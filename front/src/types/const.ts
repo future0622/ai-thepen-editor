@@ -12,11 +12,13 @@ export enum APISecurity {
 
 export enum ParentTab {
   main = "main",
-  beta = "beta",
+  beta1 = "beta1",
+  beta2 = "beta2",
 }
 export const ParentTabLabel = new Map<ParentTab, string>([
   [ParentTab.main, "メイン機能"],
-  [ParentTab.beta, "試用機能"],
+  [ParentTab.beta1, "試用機能①"],
+  [ParentTab.beta2, "試用機能②"],
 ]);
 
 export enum EditorMenu {
@@ -30,8 +32,11 @@ export enum EditorMenu {
   upscale = "upscale",
   transparent = "transparent",
   placing = "placing",
-  // beta
+  // beta1
   faceExpression = "faceExpression",
+  // beta2
+  poseExtraction = "poseExtraction",
+  charaGenerating = "charaGenerating",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -46,6 +51,8 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "コマ配置"],
   [EditorMenu.faceExpression, "表情調整"],
+  [EditorMenu.poseExtraction, "ポーズ抽出"],
+  [EditorMenu.charaGenerating, "キャラクター出力"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;
@@ -107,6 +114,7 @@ export enum LoRaModelOptions {
   tetsuko = "tetsuko",
   sasaki = "sasaki",
   kajiwaraJun = "kajiwara-jun",
+  tsutsuno = "tsutsuno",
 }
 
 export const loraModelGroups = [
@@ -171,6 +179,20 @@ export const loraModelGroups = [
       },
     ],
   },
+  {
+    artist: "市真ケンジ",
+    works: [
+      {
+        title: "群脳教室",
+        characters: [
+          {
+            label: "筒野LoRA",
+            value: LoRaModelOptions.tsutsuno,
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const OFTEN_USE_PROMPT_SET = {
@@ -183,8 +205,16 @@ export const OFTEN_USE_PROMPT_SET = {
     "from above",
     "from below",
   ],
-  perspective: ["looking straight", "looking down", "looking up", "looking at viewer", "looking to the side"],
+  perspective: [
+    "looking straight",
+    "looking down",
+    "looking up",
+    "looking at viewer",
+    "looking to the side",
+    "closed eyes",
+  ],
   composition: ["close-up", "face", "upper body", "full body"],
+  mouth: ["open mouth", "parted lips", "closed mouth"],
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
 
@@ -244,3 +274,39 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
   [FaceExpressionTab.mouth, "口"],
   [FaceExpressionTab.settings, "その他設定"],
 ]);
+
+export enum ElementaryBodyType {
+  ControlBody_v2 = "ControlBody_v2",
+}
+
+export enum CharaGeneratingControlNetModelOptions {
+  controlbody = "controlbody",
+  anytest = "anytest",
+}
+
+export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingControlNetModelOptions, string> = {
+  [CharaGeneratingControlNetModelOptions.controlbody]: "ControlBody",
+  [CharaGeneratingControlNetModelOptions.anytest]: "Anytest",
+};
+
+export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
+  [LoRaModelOptions.newmadoka]: ["newmadoka", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.newiwata]: ["newiwata", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.newhamao]: ["newhamao", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.iwata]: ["iwata", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.hamao]: ["hamao", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.madoka]: ["madoka", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.zaizen]: ["zaizen", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.mita]: ["mita", "monochrome"],
+  [LoRaModelOptions.nishikawa]: ["nishikawa", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.tsurumi]: ["tsurumi", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.yamazaki]: ["yamazaki", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.kajiwara]: ["kajiwara", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.hirai]: ["hirai", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.hajime]: ["hajime", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.higashiyama]: ["higashiyama", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.tetsuko]: ["tetsuko", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.sasaki]: ["sasaki", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.kajiwaraJun]: ["kajiwara-jun", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.tsutsuno]: ["tsutsuno", "1boy", "monochrome", "solo"],
+};

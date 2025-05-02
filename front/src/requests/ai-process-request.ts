@@ -1,10 +1,13 @@
 import JSZip from "jszip";
+import { LoRaTriggerWords } from "../types/const";
 import type {
+  CharaGeneratingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
+  PoseExtractionRequestParams,
   TaggingRequestParams,
   UpscaleRequestParams,
 } from "../types/requestParams";
@@ -85,7 +88,7 @@ export const AIProcessRequest = {
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
-    let prompts = `${requestParams.loraModel}`;
+    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
@@ -135,7 +138,7 @@ export const AIProcessRequest = {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = `${requestParams.loraModel}`;
+    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
     if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
     if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
     const formData = new FormData();
@@ -221,5 +224,83 @@ export const AIProcessRequest = {
       throw new Error("Failed to change face expression");
     });
     return response.data;
+  },
+  async poseExtraction(
+    accessToken: string,
+    imageFile: File,
+    requestParams: PoseExtractionRequestParams,
+  ): Promise<Blob> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    // TODO ここでelementaryBodyTypeをmodel_nameに変換する。現在は固定
+    formData.append("elementaryBodyType", requestParams.elementaryBodyType);
+
+    const response = await axios.post<Blob>("/operate/pose-extract", formData).catch(() => {
+      throw new Error("Failed to pose extraction");
+    });
+
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    let outputFbxBlob: Blob | null = null;
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      if (fileName.includes(".glb")) {
+        outputFbxBlob = await file.async("blob"); // バイナリデータをblob形式で取得
+        continue;
+      }
+    }
+    if (!outputFbxBlob) {
+      throw new Error("Failed to pose extraction");
+    }
+    return outputFbxBlob;
+  },
+
+  async charaGenerating(
+    accessToken: string,
+    imageFile: File,
+    requestParams: CharaGeneratingRequestParams,
+    croppedArea: [number, number, number, number] | null,
+  ): Promise<{ images: Blob[]; config: string }> {
+    let prompts = `${requestParams.loraModel}`;
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const oftenUsePrompts =
+      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
+    if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
+    if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
+    formData.append("lora_model", requestParams.loraModel);
+    formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("seed_value", requestParams.seedValue.toString());
+    formData.append("num", requestParams.num.toString());
+    formData.append("prompt", prompts);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("place_in_panel", requestParams.placeInPanel.toString());
+    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    const response = await axios.post<Blob>("/operate/chara-generating", formData).catch(() => {
+      throw new Error("Failed to generating");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    let configJson = "";
+    for (const fileName in content.files) {
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
+    }
+    return { images: imageFiles, config: configJson };
   },
 };
