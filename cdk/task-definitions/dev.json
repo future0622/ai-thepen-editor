@@ -1,5 +1,5 @@
 {
-  "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:557690624776:task-definition/BackendStackApplicationTaskDefA87C150F:8",
+  "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:557690624776:task-definition/BackendStackApplicationTaskDefA87C150F:94",
   "containerDefinitions": [
     {
       "name": "Container",
@@ -56,6 +56,18 @@
         {
           "name": "AWS_S3_BUCKET_NAME",
           "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/S3_BUCKET_NAME"
+        },
+        {
+          "name": "API_KEYS",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/API_KEYS"
+        },
+        {
+          "name": "RUNPOD_API_KEY",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/RUNPOD_API_KEY"
+        },
+        {
+          "name": "RUNPOD_ENDPOINT_ID",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/RUNPOD_ENDPOINT_ID"
         }
       ],
       "dnsServers": [],
@@ -81,7 +93,7 @@
   "taskRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefTaskRoleC1695C6D-sKjr1v47k0A1",
   "executionRoleArn": "arn:aws:iam::557690624776:role/BackendStack-ApplicationTaskDefExecutionRole95B6B7C-NOwFhSDH4jio",
   "networkMode": "awsvpc",
-  "revision": 8,
+  "revision": 94,
   "volumes": [],
   "status": "ACTIVE",
   "requiresAttributes": [
@@ -121,7 +133,7 @@
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "1024",
   "memory": "4096",
-  "registeredAt": "2024-10-18T07:07:39.887Z",
+  "registeredAt": "2025-05-02T04:17:04.844Z",
   "registeredBy": "arn:aws:sts::557690624776:assumed-role/cdk-hnb659fds-cfn-exec-role-557690624776-ap-northeast-1/AWSCloudFormation",
   "tags": []
 }
