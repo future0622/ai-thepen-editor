@@ -229,8 +229,7 @@ export const AIProcessRequest = {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    formData.append("model", requestParams.elementaryBodyType);
-    // const modelName = requestParams.elementaryBodyType === ElementaryBodyType.ControlBody_v2 ? "ControlBody_v2.fbx" : "ControlBody_v3.fbx"
+    // TODO: ここでモデル名を指定する。現在は固定
     // formData.append("model_name", modelName);
 
     const response = await axios.post<Blob>("/operate/pose-extract", formData).catch(() => {

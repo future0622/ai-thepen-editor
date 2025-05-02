@@ -276,7 +276,6 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
 ]);
 
 export enum ElementaryBodyType {
-  ControlBody_v3 = "ControlBody_v3",
   ControlBody_v2 = "ControlBody_v2",
 }
 
