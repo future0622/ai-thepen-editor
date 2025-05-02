@@ -25,4 +25,4 @@ export const fragmentShader = `
         vec4 texColor = texture2D(textureMap, vUv);
         gl_FragColor = texColor;
     }
-`.trim(); 
+`.trim();

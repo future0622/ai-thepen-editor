@@ -306,9 +306,9 @@ export const poseExtractionProcessState = atom<OperationProcessVO>({
 export const poseExtractionParamsState = atom<PoseExtractionRequestParams>({
   key: RECOIL_ATOM_KEYS.POSE_EXTRACTION_PARAMS,
   default: {
-    elementaryBodyType: ElementaryBodyType.ControlBody_v2,  
+    elementaryBodyType: ElementaryBodyType.ControlBody_v2,
   },
-})
+});
 
 // キャラ出力
 export const charaGeneratingProcessState = atom<OperationProcessVO>({

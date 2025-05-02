@@ -1,25 +1,21 @@
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { alpha } from '@mui/material/styles';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSetRecoilState } from 'recoil';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { operationHistoriesState } from '../../../states/global-state';
-import { EditorMenu } from '../../../types/const';
-import DebugControls from './debug-controls';
-import { applyShaderToModel, centerMeshes, SceneRefs, setupScene } from './utils';
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { alpha } from "@mui/material/styles";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSetRecoilState } from "recoil";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { operationHistoriesState } from "../../../states/global-state";
+import { EditorMenu } from "../../../types/const";
+import DebugControls from "./debug-controls";
+import { applyShaderToModel, centerMeshes, SceneRefs, setupScene } from "./utils";
 
 export interface ThreeDViewProps {
   onLoadModel?: (loadFn: (url: string) => void) => void;
   exposeSaveImage?: (saveFn: () => void) => void;
   showGrid: boolean;
 }
-export const ThreeDView: React.FC<ThreeDViewProps> = ({
-  onLoadModel,
-  exposeSaveImage,
-  showGrid,
-}: ThreeDViewProps) => {
+export const ThreeDView: React.FC<ThreeDViewProps> = ({ onLoadModel, exposeSaveImage, showGrid }: ThreeDViewProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRefs = useRef<SceneRefs>({
     scene: null,
@@ -34,7 +30,7 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
 
   // 画像保存機能
-  const handleSaveImage = useCallback(async() => {
+  const handleSaveImage = useCallback(async () => {
     if (!sceneRefs.current.renderer) return;
 
     // 現在のビューを描画
@@ -44,15 +40,15 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
 
     // canvasから画像データを取得
     const canvas = sceneRefs.current.renderer.domElement;
-    
+
     try {
       // Canvas データを Blob に変換
-      const dataUrl = canvas.toDataURL('image/png');
+      const dataUrl = canvas.toDataURL("image/png");
       const blobData = await (await fetch(dataUrl)).blob();
-      
+
       // File オブジェクトを作成
-      const file = new File([blobData], '3d-view.png', { type: 'image/png' });
-      
+      const file = new File([blobData], "3d-view.png", { type: "image/png" });
+
       // 画像URLを作成
       const imageUrl = URL.createObjectURL(file);
       setOperationHistories((prev) => [
@@ -70,23 +66,23 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
         ...prev.map((history) => history),
       ]);
     } catch (error) {
-      console.error('Error saving image:', error);
+      console.error("Error saving image:", error);
     }
   }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const backgroundColor = '#FFFFFF';
+    const backgroundColor = "#FFFFFF";
     const refs = setupScene(containerRef.current, backgroundColor);
     sceneRefs.current = refs;
-    console.log('sceneRefs.current', sceneRefs.current);
+    console.log("sceneRefs.current", sceneRefs.current);
 
     const loadModel = (url: string) => {
       setIsLoading(true);
       setError(null);
 
-      const loader = new GLTFLoader()
+      const loader = new GLTFLoader();
 
       loader.load(
         url,
@@ -116,7 +112,7 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
 
           // すべてのメッシュを含むバウンディングボックスを計算
           const meshBoundingBox = new THREE.Box3();
-          meshes.forEach(mesh => {
+          meshes.forEach((mesh) => {
             mesh.geometry.computeBoundingBox();
             const bbox = mesh.geometry.boundingBox!.clone();
             bbox.applyMatrix4(mesh.matrixWorld);
@@ -134,13 +130,13 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
           }, 1000);
         },
         (xhr) => {
-          console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+          console.log((xhr.loaded / xhr.total) * 100 + "% loaded");
         },
         (error) => {
-            console.error('Error loading Pose Model:', error);
-            setError('Failed to load model');
+          console.error("Error loading Pose Model:", error);
+          setError("Failed to load model");
           setIsLoading(false);
-        }
+        },
       );
     };
 
@@ -165,11 +161,11 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
       sceneRefs.current.renderer!.setSize(size, size);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     handleResize(); // 初期サイズを設定
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
       sceneRefs.current.renderer?.dispose();
       containerRef.current?.removeChild(sceneRefs.current.renderer!.domElement);
     };
@@ -188,68 +184,77 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({
   }, [exposeSaveImage, handleSaveImage]);
 
   return (
-    <Box sx={{
-      width: '100%',
-      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.05),
-      position: 'relative',
-      border: '1px solid #aaa',
-    }}>
+    <Box
+      sx={{
+        width: "100%",
+        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.05),
+        position: "relative",
+        border: "1px solid #aaa",
+      }}
+    >
       <Box
         ref={containerRef}
         sx={{
-          width: '100%',
-          aspectRatio: '1 / 1',
+          width: "100%",
+          aspectRatio: "1 / 1",
         }}
       />
       {isLoading && (
-        <Box sx={{
-          position: 'absolute',
-          top: 0, left: 0, right: 0, bottom: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: 'rgba(0, 0, 0, 0.6)'
-        }}>
-          <Typography sx={{ color: 'common.white' }}>
-            Loading...
-          </Typography>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            bgcolor: "rgba(0, 0, 0, 0.6)",
+          }}
+        >
+          <Typography sx={{ color: "common.white" }}>Loading...</Typography>
         </Box>
       )}
       {error && (
-        <Box sx={{
-          position: 'absolute',
-          top: 16,
-          left: 16,
-          bgcolor: 'error.main',
-          color: 'common.white',
-          px: 2,
-          py: 1,
-          borderRadius: theme => theme.shape.borderRadius
-        }}>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 16,
+            left: 16,
+            bgcolor: "error.main",
+            color: "common.white",
+            px: 2,
+            py: 1,
+            borderRadius: (theme) => theme.shape.borderRadius,
+          }}
+        >
           {error}
         </Box>
       )}
-
     </Box>
   );
 };
 
-const ThreeDToolContent: React.FC<{url:string}> = ({url}) => {
+const ThreeDToolContent: React.FC<{ url: string }> = ({ url }) => {
   const [loadModel, setLoadModel] = useState<((url: string) => void) | null>(null);
   const [saveImage, setSaveImage] = useState<(() => void) | null>(null);
   const [showGrid, setShowGrid] = useState(false);
 
-  const handleLoadModel = useCallback((loadFn: (url: string) => void) => {
-    setLoadModel(() => loadFn);
-    if (url) loadFn(url);
-  }, [url]);
+  const handleLoadModel = useCallback(
+    (loadFn: (url: string) => void) => {
+      setLoadModel(() => loadFn);
+      if (url) loadFn(url);
+    },
+    [url],
+  );
 
   const handleSetSaveImage = useCallback((saveFn: () => void) => {
     setSaveImage(() => saveFn);
   }, []);
 
   const handleToggleGrid = useCallback(() => {
-    setShowGrid(prevShowGrid => !prevShowGrid);
+    setShowGrid((prevShowGrid) => !prevShowGrid);
   }, []);
 
   return (
@@ -262,11 +267,7 @@ const ThreeDToolContent: React.FC<{url:string}> = ({url}) => {
         showGrid={showGrid}
         onToggleGrid={handleToggleGrid}
       />
-      <ThreeDView
-        onLoadModel={handleLoadModel}
-        exposeSaveImage={handleSetSaveImage}
-        showGrid={showGrid}
-      />
+      <ThreeDView onLoadModel={handleLoadModel} exposeSaveImage={handleSetSaveImage} showGrid={showGrid} />
     </Box>
   );
 };

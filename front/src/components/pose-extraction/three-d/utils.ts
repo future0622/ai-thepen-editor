@@ -1,6 +1,6 @@
-import * as THREE from 'three';
+import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { fragmentShader, vertexShader } from './shaders';
+import { fragmentShader, vertexShader } from "./shaders";
 
 export interface SceneRefs {
   scene: THREE.Scene | null;
@@ -11,33 +11,24 @@ export interface SceneRefs {
   gridHelper: THREE.GridHelper | null;
 }
 
-declare module 'three' {
+declare module "three" {
   interface Mesh {
     applyOutline?: boolean;
   }
 }
 
-export const setupScene = (
-  container: HTMLDivElement,
-  backgroundColor: string,
-): SceneRefs => {
-
+export const setupScene = (container: HTMLDivElement, backgroundColor: string): SceneRefs => {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(backgroundColor);
 
-  const camera = new THREE.PerspectiveCamera(
-    75,
-    1,
-    0.1,
-    1000
-  );
+  const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
   camera.position.set(0, 50, 300);
 
   camera.lookAt(scene.position);
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     // alpha: true,
-    premultipliedAlpha: false
+    premultipliedAlpha: false,
   });
 
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -50,7 +41,7 @@ export const setupScene = (
   controls.dampingFactor = 0.05;
   controls.minDistance = 0.1;
   controls.maxDistance = 10000;
-  
+
   var light = new THREE.DirectionalLight(0xffffff, 1);
   light.position.setScalar(10);
   scene.add(light);
@@ -69,7 +60,7 @@ export const setupScene = (
     currentModel: null,
     gridHelper,
   };
-}
+};
 
 function setupLighting(scene: THREE.Scene) {
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -82,14 +73,14 @@ function setupLighting(scene: THREE.Scene) {
 
 export function createCustomMaterial(originalMaterial: THREE.Material) {
   let textureMap = null;
-  if ('map' in originalMaterial && originalMaterial.map instanceof THREE.Texture) {
+  if ("map" in originalMaterial && originalMaterial.map instanceof THREE.Texture) {
     textureMap = originalMaterial.map;
   }
 
   const uniforms = {
     textureMap: { value: textureMap },
     time: { value: 1.0 },
-    ...originalMaterial.userData.uniforms
+    ...originalMaterial.userData.uniforms,
   };
 
   const shaderMaterial = new THREE.ShaderMaterial();
@@ -119,27 +110,26 @@ export function centerMeshes(currentModel: THREE.Group) {
   const modelBoundingBox = new THREE.Box3().setFromObject(currentModel);
 
   if (modelBoundingBox.isEmpty()) {
-      console.warn('Cannot center model: Bounding box is empty.');
-      return;
+    console.warn("Cannot center model: Bounding box is empty.");
+    return;
   }
   const modelCenter = modelBoundingBox.getCenter(new THREE.Vector3());
 
   currentModel.position.sub(modelCenter);
-  console.log('Model centered relative to its bounding box.');
+  console.log("Model centered relative to its bounding box.");
 }
 
 export const applyShaderToModel = (model: THREE.Group) => {
   model.traverse((child) => {
-      if (child instanceof THREE.SkinnedMesh || child instanceof THREE.Mesh) {
-          if (Array.isArray(child.material)) {
-              const materials = child.material.map(mat => {
-                  return createCustomMaterial(mat);
-              });
-              child.material = materials;
-
-          } else {
-              child.material = createCustomMaterial(child.material);
-          }
+    if (child instanceof THREE.SkinnedMesh || child instanceof THREE.Mesh) {
+      if (Array.isArray(child.material)) {
+        const materials = child.material.map((mat) => {
+          return createCustomMaterial(mat);
+        });
+        child.material = materials;
+      } else {
+        child.material = createCustomMaterial(child.material);
       }
+    }
   });
 };

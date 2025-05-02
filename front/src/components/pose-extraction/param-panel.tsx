@@ -5,16 +5,12 @@ import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { poseExtractionParamsState } from "../../states/global-state";
-import {
-  EditorMenu,
-  EditorMenuLabel,
-  ElementaryBodyType
-} from "../../types/const";
+import { EditorMenu, EditorMenuLabel, ElementaryBodyType } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const PoseExtractionParamPanel = () => {
   const [poseExtractionParams, setPoseExtractionParams] = useRecoilState(poseExtractionParamsState);
-  
+
   const handleInputChange = (event: SelectChangeEvent<ElementaryBodyType>) => {
     const { name, value } = event.target;
     setPoseExtractionParams((prev) => ({

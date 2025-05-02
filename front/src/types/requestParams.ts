@@ -114,7 +114,7 @@ export type FaceInpaintDrawLineType = {
 
 export type PoseExtractionRequestParams = {
   elementaryBodyType: ElementaryBodyType;
-}
+};
 
 export type CharaGeneratingRequestParams = {
   controlNetModel: CharaGeneratingControlNetModelOptions;

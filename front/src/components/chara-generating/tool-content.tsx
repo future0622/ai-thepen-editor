@@ -16,7 +16,7 @@ import {
   currentInputImageState,
   currentOutputImageState,
   operationHistoriesState,
-  rightSideMenuState
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas-v2";

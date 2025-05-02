@@ -22,7 +22,7 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   charaGeneratingControlNetModelOptionsLabel,
-  loraModelGroups
+  loraModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";

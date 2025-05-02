@@ -91,7 +91,7 @@ const MainContent: React.FC<{
     } else if (newValue === ParentTab.beta2) {
       setTab(EditorMenu.poseExtraction);
     }
-    
+
     setParentTab(newValue);
   };
   const onChangeTab = (newValue: EditorMenu): void => {
@@ -135,7 +135,7 @@ const MainContent: React.FC<{
             <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
           </Tabs>
         )}
-         {parentTab === ParentTab.beta2 && (
+        {parentTab === ParentTab.beta2 && (
           <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
             <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
             <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
