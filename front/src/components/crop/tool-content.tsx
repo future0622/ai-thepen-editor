@@ -158,6 +158,7 @@ const CropToolContent = () => {
   };
 
   const confirmOnMouseUp = () => {
+    if (!currentInputImage) return;
     if (canvasState.isPanning) {
       return;
     }
@@ -169,15 +170,32 @@ const CropToolContent = () => {
           cropTargetRect.height / canvasStateValue.imageScale,
         ]
       : null;
-    const startX = rect ? rect[0] : 0;
-    const startY = rect ? rect[1] : 0;
-    const width = rect ? rect[2] : 0;
-    const height = rect ? rect[3] : 0;
+    if (!rect) {
+      setCropRequestParams((prev) => ({ ...prev, cropTargetRect: null }));
+      return;
+    }
+    const startX = rect[0];
+    const startY = rect[1];
+    const width = rect[2];
+    const height = rect[3];
+
+    const img = new window.Image();
+    img.src = currentInputImage.url;
+
+    const imageWidth = img.width;
+    const imageHeight = img.height;
     const left = Math.min(startX, startX + width);
     const upper = Math.min(startY, startY + height);
     const right = Math.max(startX, startX + width);
     const lower = Math.max(startY, startY + height);
-    const formatRect: [number, number, number, number] | null = rect ? [left, upper, right, lower] : null;
+
+    if (left < 0 || upper < 0 || right > imageWidth || lower > imageHeight) {
+      setCropTargetRect(undefined);
+      setCropRequestParams((prev) => ({ ...prev, cropTargetRect: null }));
+      return;
+    }
+
+    const formatRect: [number, number, number, number] = [left, upper, right, lower];
     setCropRequestParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
   };
 

@@ -42,7 +42,7 @@ const OutputImageCanvas: React.FC<{
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stageSize]);
+  }, [stageSize, url]);
 
   useEffect(() => {
     const updateStageSize = () => {
