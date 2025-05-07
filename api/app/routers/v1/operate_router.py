@@ -19,8 +19,7 @@ from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import (APIRouter, BackgroundTasks, File, Form, Security,
-                     UploadFile)
+from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Depends)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 
@@ -73,7 +72,7 @@ async def write_zip(filepaths: list[str]) -> BytesIO:
 @router.post("/crop")
 async def operate_crop(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     crop_area: str | None = Form(None),
 ):
@@ -94,7 +93,7 @@ async def operate_crop(
 @router.post("/upscale")
 async def operate_upscale(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     scale: int = Form(...),
 ):
@@ -112,7 +111,7 @@ async def operate_upscale(
 @router.post("/transparent")
 async def operate_upscale(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -131,7 +130,7 @@ async def operate_upscale(
 @router.post("/tagging")
 async def operate_upscale(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     model: str = Form(...),
 ):
@@ -148,7 +147,7 @@ async def operate_upscale(
 @router.post("/fixing")
 async def operate_fixing(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
@@ -189,7 +188,7 @@ async def operate_fixing(
 @router.post("/generating")
 async def operate_generating(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
@@ -244,7 +243,7 @@ async def operate_generating(
 @router.post("/face-inpaint")
 async def operate_face_inpaint(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
@@ -310,7 +309,7 @@ async def operate_face_inpaint(
 @router.post("/placing")
 async def operate_placing(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     cropped_area_json: str = Form(...),
 ):
@@ -332,7 +331,7 @@ async def operate_placing(
 @router.post("/face-expression")
 async def operate_face_expression(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     rotate_pitch: float = Form(...),
     rotate_yaw: float = Form(...),
@@ -386,7 +385,7 @@ async def operate_face_expression(
 @router.post("/pose-extract")
 async def operate_pose_extract(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     return_fbx: bool = Form(True),
     return_glb: bool = Form(True),
@@ -422,7 +421,7 @@ async def operate_pose_extract(
 @router.post("/chara-generating")
 async def operate_chara_generating(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Form(Security(auth.verify)),
+    auth0_user_id: str = Depends(auth.verify),
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
