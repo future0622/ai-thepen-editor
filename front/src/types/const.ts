@@ -70,29 +70,29 @@ export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
 };
 
 export enum FixingControlNetModelOptions {
-  anytest = "anytest",
+  name2lineart_v1_0 = "name2lineart_v1.0",
 }
 
 export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOptions, string> = {
-  [FixingControlNetModelOptions.anytest]: "Anytest",
+  [FixingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
 };
 
 export enum GeneratingControlNetModelOptions {
-  anytest = "anytest",
-  canny = "canny",
+  name2lineart_v1_0 = "name2lineart_v1.0",
+  name2lineart_v2_0 = "name2lineart_v2.0",
 }
 
 export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
-  [GeneratingControlNetModelOptions.anytest]: "Anytest",
-  [GeneratingControlNetModelOptions.canny]: "Canny",
+  [GeneratingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
+  [GeneratingControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
 };
 
 export enum FaceInpaintControlNetModelOptions {
-  anytest = "anytest",
+  name2lineart_v1_0 = "name2lineart_v1.0",
 }
 
 export const faceInpaintControlNetModelOptionsLabel: Record<FaceInpaintControlNetModelOptions, string> = {
-  [FaceInpaintControlNetModelOptions.anytest]: "Anytest",
+  [FaceInpaintControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
 };
 
 export enum LoRaModelOptions {
@@ -293,12 +293,12 @@ export enum ElementaryBodyType {
 
 export enum CharaGeneratingControlNetModelOptions {
   controlbody = "controlbody",
-  anytest = "anytest",
+  name2lineart_v1_0 = "name2lineart_v1.0",
 }
 
 export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingControlNetModelOptions, string> = {
   [CharaGeneratingControlNetModelOptions.controlbody]: "ControlBody",
-  [CharaGeneratingControlNetModelOptions.anytest]: "Anytest",
+  [CharaGeneratingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
 };
 
 export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
