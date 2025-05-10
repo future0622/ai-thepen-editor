@@ -103,7 +103,7 @@ const GeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル</Typography>
+          <Typography>LoRAモデル: {generatingParams.loraModel}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>

@@ -148,6 +148,7 @@ const FixingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
+          <Box>選択中のプロンプト: {fixingParams.oftenUsePrompts.join(", ")}</Box>
           {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (
