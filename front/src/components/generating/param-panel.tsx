@@ -23,6 +23,7 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   generatingControlNetModelOptionsLabel,
+  getLoRaLabel,
   loraModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
@@ -103,7 +104,7 @@ const GeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {generatingParams.loraModel}</Typography>
+          <Typography>LoRAモデル: {getLoRaLabel(generatingParams.loraModel)}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
