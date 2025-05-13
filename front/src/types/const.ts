@@ -70,11 +70,11 @@ export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
 };
 
 export enum FixingControlNetModelOptions {
-  name2lineart_v1_0 = "name2lineart_v1.0",
+  name2lineart_v2_0 = "name2lineart_v2.0",
 }
 
 export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOptions, string> = {
-  [FixingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
+  [FixingControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
 };
 
 export enum GeneratingControlNetModelOptions {
