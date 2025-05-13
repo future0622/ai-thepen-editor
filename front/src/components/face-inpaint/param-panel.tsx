@@ -24,6 +24,7 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   faceInpaintControlNetModelOptionsLabel,
+  getLoRaLabel,
   loraModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
@@ -168,7 +169,7 @@ const FaceInpaintParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {faceInpaintParams.loraModel}</Typography>
+          <Typography>LoRAモデル: {getLoRaLabel(faceInpaintParams.loraModel)}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMore />}>

@@ -180,7 +180,7 @@ export const taggingParamsState = atom<TaggingRequestParams>({
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
-    controlNetModel: FixingControlNetModelOptions.name2lineart_v1_0,
+    controlNetModel: FixingControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.7,
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
@@ -204,7 +204,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
   key: RECOIL_ATOM_KEYS.FACE_INPAINT_PARAMS,
   default: {
     num: 1,
-    controlNetModel: FixingControlNetModelOptions.name2lineart_v1_0,
+    controlNetModel: FixingControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,

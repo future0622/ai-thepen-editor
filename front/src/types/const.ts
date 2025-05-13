@@ -70,11 +70,11 @@ export const taggingModelOptionsLabel: Record<TaggingModelOptions, string> = {
 };
 
 export enum FixingControlNetModelOptions {
-  name2lineart_v1_0 = "name2lineart_v1.0",
+  name2lineart_v2_0 = "name2lineart_v2.0",
 }
 
 export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOptions, string> = {
-  [FixingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
+  [FixingControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
 };
 
 export enum GeneratingControlNetModelOptions {
@@ -206,6 +206,34 @@ export const loraModelGroups = [
     ],
   },
 ];
+export const loraLabelsMap: Record<LoRaModelOptions, string> = {
+  [LoRaModelOptions.newmadoka]: "新円LoRA",
+  [LoRaModelOptions.newiwata]: "新岩田LoRA",
+  [LoRaModelOptions.newhamao]: "新浜尾LoRA",
+  [LoRaModelOptions.madoka]: "円LoRA",
+  [LoRaModelOptions.iwata]: "岩田LoRA",
+  [LoRaModelOptions.hamao]: "浜尾LoRA",
+  [LoRaModelOptions.tsurumi]: "鶴見LoRA",
+  [LoRaModelOptions.yamazaki]: "山崎LoRA",
+  [LoRaModelOptions.kajiwara]: "梶原LoRA",
+  [LoRaModelOptions.hirai]: "平井LoRA",
+  [LoRaModelOptions.mita]: "三田画風LoRA",
+  [LoRaModelOptions.nishikawa]: "西川LoRA",
+  [LoRaModelOptions.sakai]: "酒井LoRA",
+  [LoRaModelOptions.zaizen]: "財前LoRA",
+  [LoRaModelOptions.hajime]: "ハジメLoRA",
+  [LoRaModelOptions.higashiyama]: "東山LoRA",
+  [LoRaModelOptions.tetsuko]: "テツコLoRA",
+  [LoRaModelOptions.sasaki]: "佐々木LoRA",
+  [LoRaModelOptions.kajiwaraJun]: "梶原LoRA",
+  [LoRaModelOptions.tsutsuno]: "筒野LoRA",
+  [LoRaModelOptions.aida]: "愛田LoRA",
+  [LoRaModelOptions.aSensei]: "A先生LoRA",
+};
+
+export const getLoRaLabel = (model: LoRaModelOptions): string => {
+  return loraLabelsMap[model] || "";
+};
 
 export const OFTEN_USE_PROMPT_SET = {
   angle: [
