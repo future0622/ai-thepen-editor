@@ -2,7 +2,7 @@ import os
 import sys
 
 from app.routers.v1 import operate_router
-from app.routers.v1 import api_operate_router
+from app.routers.external_api.v1 import api_operate_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,15 +18,15 @@ app.add_middleware(
     allow_headers=["*"],  # 許可するHTTPヘッダー
 )
 
-app.include_router(operate_router.router)
-app.include_router(api_operate_router.router)
+app.include_router(operate_router.router, include_in_schema=False)
+app.include_router(api_operate_router.router, tags=["外部API処理"])
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def read_root():
     return {"Hello": "World"}
 
 
-@app.get("/healthz")
+@app.get("/healthz", include_in_schema=False)
 def read_root():
     return "OK"
