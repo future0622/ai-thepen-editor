@@ -3,8 +3,6 @@ import shutil
 import uuid
 import zipfile
 from io import BytesIO
-from typing import List
-
 from app.types.const import TMP_FOLDER_PREFIX
 
 async def create_tmp_folder() -> str:
@@ -19,7 +17,7 @@ async def rm_tmp_folder(folder: str):
     """一時フォルダを削除する"""
     shutil.rmtree(folder, ignore_errors=True)
 
-async def write_zip(filepaths: List[str]) -> BytesIO:
+async def write_zip(filepaths: list[str]) -> BytesIO:
     """指定されたファイルパスのリストからZIPファイルを作成し、BytesIOオブジェクトとして返す"""
     zip_buffer = BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:

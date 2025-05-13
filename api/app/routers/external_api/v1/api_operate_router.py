@@ -5,7 +5,7 @@ from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Securit
 from fastapi.responses import FileResponse, StreamingResponse
 from app.types.enum import ControlNetModelEnum, LoraModelEnum, ScaleEnum
 from app.routers.dependencies import auth, generating_service, upscale_service
-from app.shared.utils.response_util import create_zip_response
+from app.shared.utils.file_util import write_zip
 
 
 router = APIRouter(
@@ -137,8 +137,12 @@ async def operate_generating(
             boldness,
             cropped_int_area,
         )
-        file_name = 'generated_images.zip'
-        response = create_zip_response(output_filepaths, file_name)
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=generated_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
         return response
     except Exception as e:
         raise e
