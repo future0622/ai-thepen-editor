@@ -7,6 +7,7 @@ import {
   DEFAULT_SEED_VALUE,
   DEFAULT_UPSCALE,
   ElementaryBodyType,
+  FaceInpaintControlNetModelOptions,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -204,7 +205,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
   key: RECOIL_ATOM_KEYS.FACE_INPAINT_PARAMS,
   default: {
     num: 1,
-    controlNetModel: FixingControlNetModelOptions.name2lineart_v2_0,
+    controlNetModel: FaceInpaintControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
     loraModel: LoRaModelOptions.newmadoka,
     loraStrength: 1,

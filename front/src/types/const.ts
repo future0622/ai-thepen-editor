@@ -89,10 +89,12 @@ export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetM
 
 export enum FaceInpaintControlNetModelOptions {
   name2lineart_v1_0 = "name2lineart_v1.0",
+  name2lineart_v2_0 = "name2lineart_v2.0",
 }
 
 export const faceInpaintControlNetModelOptionsLabel: Record<FaceInpaintControlNetModelOptions, string> = {
   [FaceInpaintControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
+  [FaceInpaintControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
 };
 
 export enum LoRaModelOptions {
@@ -201,6 +203,10 @@ export const loraModelGroups = [
           {
             label: "A先生LoRA",
             value: LoRaModelOptions.aSensei,
+          },
+          {
+            label: "市真画風LoRA",
+            value: LoRaModelOptions.ichima,
           },
         ],
       },

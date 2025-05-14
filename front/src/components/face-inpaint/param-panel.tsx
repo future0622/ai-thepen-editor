@@ -148,6 +148,7 @@ const FaceInpaintParamPanel = () => {
             <Select
               value={faceInpaintParams.controlNetModel}
               name="controlNetModel"
+              onChange={handleInputChange}
               label="コントロールネットモデル"
               labelId="control-net-model-select-label"
               variant="outlined"
