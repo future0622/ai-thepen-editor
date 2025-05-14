@@ -118,6 +118,7 @@ export enum LoRaModelOptions {
   aida = "aida",
   aSensei = "a-sensei",
   sakai = "sakai",
+  ichima = "ichima",
 }
 
 export const loraModelGroups = [
@@ -229,6 +230,7 @@ export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.tsutsuno]: "筒野LoRA",
   [LoRaModelOptions.aida]: "愛田LoRA",
   [LoRaModelOptions.aSensei]: "A先生LoRA",
+  [LoRaModelOptions.ichima]: "市真画風LoRA",
 };
 
 export const getLoRaLabel = (model: LoRaModelOptions): string => {
@@ -352,4 +354,5 @@ export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
   [LoRaModelOptions.tsutsuno]: ["tsutsuno", "1boy", "monochrome", "solo"],
   [LoRaModelOptions.aida]: ["aida", "1girl", "monochrome", "solo"],
   [LoRaModelOptions.aSensei]: ["a-sensei", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.ichima]: ["ichima", "monochrome", "solo"],
 };
