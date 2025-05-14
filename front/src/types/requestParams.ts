@@ -1,6 +1,7 @@
 import type {
   CharaGeneratingControlNetModelOptions,
   ElementaryBodyType,
+  FaceInpaintControlNetModelOptions,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   LoRaModelOptions,
@@ -53,7 +54,7 @@ export type GeneratingRequestParams = {
 
 export type FaceInpaintRequestParams = {
   num: number;
-  controlNetModel: FixingControlNetModelOptions;
+  controlNetModel: FaceInpaintControlNetModelOptions;
   controlNetStrength: number; // 0-1
   loraModel: LoRaModelOptions;
   loraStrength: number; // 0-1
