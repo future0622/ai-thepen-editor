@@ -1,6 +1,6 @@
 import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
-import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import {
   aws_certificatemanager as acm,
   aws_autoscaling as autoscaling,
