@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
@@ -25,13 +26,17 @@ import {
   type OftenUsePromptSetKeyType,
   faceInpaintControlNetModelOptionsLabel,
   getLoRaLabel,
-  loraModelGroups,
+  getLoraModelGroupsByTeam,
+  getUserTeamFromEmail,
 } from "../../types/const";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
+  const { user } = useAuth0();
+  const team = getUserTeamFromEmail(user?.email || "");
+  const loraModelGroups = getLoraModelGroupsByTeam(team);
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
 

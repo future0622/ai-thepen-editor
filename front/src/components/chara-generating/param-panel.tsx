@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -22,13 +23,17 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   charaGeneratingControlNetModelOptionsLabel,
-  loraModelGroups,
+  getLoraModelGroupsByTeam,
+  getUserTeamFromEmail,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const CharaGeneratingParamPanel = () => {
+  const { user } = useAuth0();
+  const team = getUserTeamFromEmail(user?.email || "");
+  const loraModelGroups = getLoraModelGroupsByTeam(team);
   const [charaGeneratingParams, setCharaGeneratingParams] = useRecoilState(charaGeneratingParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
 

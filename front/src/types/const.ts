@@ -123,96 +123,36 @@ export enum LoRaModelOptions {
   ichima = "ichima",
 }
 
-export const loraModelGroups = [
-  {
-    artist: "三田紀房",
-    works: [
-      {
-        title: "Dr. Eggs",
-        characters: [
-          { label: "新円LoRA", value: LoRaModelOptions.newmadoka },
-          { label: "新岩田LoRA", value: LoRaModelOptions.newiwata },
-          { label: "新浜尾LoRA", value: LoRaModelOptions.newhamao },
-          { label: "円LoRA", value: LoRaModelOptions.madoka },
-          { label: "岩田LoRA", value: LoRaModelOptions.iwata },
-          { label: "浜尾LoRA", value: LoRaModelOptions.hamao },
-          { label: "鶴見LoRA", value: LoRaModelOptions.tsurumi },
-          { label: "山崎LoRA", value: LoRaModelOptions.yamazaki },
-          { label: "梶原LoRA", value: LoRaModelOptions.kajiwara },
-          { label: "平井LoRA", value: LoRaModelOptions.hirai },
-          { label: "三田画風LoRA", value: LoRaModelOptions.mita },
-          { label: "西川LoRA", value: LoRaModelOptions.nishikawa },
-          { label: "酒井LoRA", value: LoRaModelOptions.sakai },
-        ],
-      },
-      {
-        title: "インベスターZ",
-        characters: [
-          {
-            label: "財前LoRA",
-            value: LoRaModelOptions.zaizen,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    artist: "水野ジュンイチロ",
-    works: [
-      {
-        title: "ハジメ部長の憂鬱",
-        characters: [
-          {
-            label: "ハジメLoRA",
-            value: LoRaModelOptions.hajime,
-          },
-          {
-            label: "東山LoRA",
-            value: LoRaModelOptions.higashiyama,
-          },
-          {
-            label: "テツコLoRA",
-            value: LoRaModelOptions.tetsuko,
-          },
-          {
-            label: "佐々木LoRA",
-            value: LoRaModelOptions.sasaki,
-          },
-          {
-            label: "梶原LoRA",
-            value: LoRaModelOptions.kajiwaraJun,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    artist: "市真ケンジ",
-    works: [
-      {
-        title: "群脳教室",
-        characters: [
-          {
-            label: "筒野LoRA",
-            value: LoRaModelOptions.tsutsuno,
-          },
-          {
-            label: "愛田LoRA",
-            value: LoRaModelOptions.aida,
-          },
-          {
-            label: "A先生LoRA",
-            value: LoRaModelOptions.aSensei,
-          },
-          {
-            label: "市真画風LoRA",
-            value: LoRaModelOptions.ichima,
-          },
-        ],
-      },
-    ],
-  },
+const mitaDrEggsLoRas = [
+  LoRaModelOptions.newmadoka,
+  LoRaModelOptions.newiwata,
+  LoRaModelOptions.newhamao,
+  LoRaModelOptions.madoka,
+  LoRaModelOptions.iwata,
+  LoRaModelOptions.hamao,
+  LoRaModelOptions.tsurumi,
+  LoRaModelOptions.yamazaki,
+  LoRaModelOptions.kajiwara,
+  LoRaModelOptions.hirai,
+  LoRaModelOptions.nishikawa,
+  LoRaModelOptions.sakai,
 ];
+const mitaInvesLoRas = [LoRaModelOptions.zaizen];
+const mizunoLoRas = [
+  LoRaModelOptions.hajime,
+  LoRaModelOptions.higashiyama,
+  LoRaModelOptions.tetsuko,
+  LoRaModelOptions.sasaki,
+  LoRaModelOptions.kajiwaraJun,
+];
+
+const ichimaLoRas = [
+  LoRaModelOptions.tsutsuno,
+  LoRaModelOptions.aida,
+  LoRaModelOptions.aSensei,
+  LoRaModelOptions.ichima,
+];
+
 export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.newmadoka]: "新円LoRA",
   [LoRaModelOptions.newiwata]: "新岩田LoRA",
@@ -242,6 +182,63 @@ export const loraLabelsMap: Record<LoRaModelOptions, string> = {
 export const getLoRaLabel = (model: LoRaModelOptions): string => {
   return loraLabelsMap[model] || "";
 };
+
+type LoRaModelGroup = {
+  artist: string;
+  works: {
+    title: string;
+    characters: {
+      label: string;
+      value: LoRaModelOptions;
+    }[];
+  }[];
+};
+
+export const loraModelGroups = [
+  {
+    artist: "三田紀房",
+    works: [
+      {
+        title: "Dr. Eggs",
+        characters: mitaDrEggsLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+      {
+        title: "インベスターZ",
+        characters: mitaInvesLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+    ],
+  },
+  {
+    artist: "水野ジュンイチロ",
+    works: [
+      {
+        title: "ハジメ部長の憂鬱",
+        characters: mizunoLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+    ],
+  },
+  {
+    artist: "市真ケンジ",
+    works: [
+      {
+        title: "群脳教室",
+        characters: ichimaLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+    ],
+  },
+];
 
 export const OFTEN_USE_PROMPT_SET = {
   angle: [
@@ -361,4 +358,53 @@ export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
   [LoRaModelOptions.aida]: ["aida", "1girl", "monochrome", "solo"],
   [LoRaModelOptions.aSensei]: ["a-sensei", "1girl", "monochrome", "solo"],
   [LoRaModelOptions.ichima]: ["ichima", "monochrome", "solo"],
+};
+
+export enum USER_TEAM {
+  admin = "admin",
+  jun = "jun",
+  test = "test",
+  webtoon = "webtoon",
+  other = "other",
+}
+
+export const userTeamLoraModelGroupMap: Record<USER_TEAM, LoRaModelGroup[]> = {
+  [USER_TEAM.admin]: loraModelGroups,
+  [USER_TEAM.jun]: loraModelGroups.filter((group) => group.artist === "水野ジュンイチロ"),
+  [USER_TEAM.test]: loraModelGroups.filter((group) => group.artist === "水野ジュンイチロ"),
+  [USER_TEAM.webtoon]: loraModelGroups.filter((group) => group.artist === "水野ジュンイチロ"),
+  [USER_TEAM.other]: loraModelGroups.filter((group) => group.artist === "水野ジュンイチロ"),
+};
+
+export const getLoraModelGroupsByTeam = (team: USER_TEAM): LoRaModelGroup[] => {
+  return userTeamLoraModelGroupMap[team] || [];
+};
+
+export const getUserTeamFromEmail = (email: string): USER_TEAM => {
+  const adminEmails = [
+    "s.akamatsu@thepen.co.jp",
+    "s.nagai@thepen.co.jp",
+    "eisuke.ueta@jinbay.co.jp",
+    "tamaru_t@intheos.co.jp",
+    "pxx.rai@gmail.com",
+    "h.hikawa@thepen.co.jp",
+    "k.ikuta@visual-bank.co.jp",
+    "m.kasai@visual-bank.co.jp",
+    "n.hosoi@visual-bank.co.jp",
+    "y.saito@visual-bank.co.jp",
+    "a.takeda@visual-bank.co.jp",
+  ];
+
+  const junEmails = ["junfujisawa6251@gmail.com", "yokosexy45@gmail.com"];
+
+  const testEmails = ["t.otsuka@thepen.co.jp", "orange.m0912@gmail.com", "shibuya.shogo@celsys.com"];
+
+  if (adminEmails.includes(email)) return USER_TEAM.admin;
+  if (junEmails.includes(email)) return USER_TEAM.jun;
+  if (testEmails.includes(email)) return USER_TEAM.test;
+
+  // Check for webtoon domain
+  if (email.endsWith("@webtoon.com")) return USER_TEAM.webtoon;
+
+  return USER_TEAM.other;
 };
