@@ -207,7 +207,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     num: 1,
     controlNetModel: FaceInpaintControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.newmadoka,
+    loraModel: LoRaModelOptions.hajime,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     prompt: "",
@@ -227,7 +227,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
   default: {
     controlNetModel: GeneratingControlNetModelOptions.name2lineart_v1_0,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.newmadoka,
+    loraModel: LoRaModelOptions.hajime,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     num: 1,
@@ -324,7 +324,7 @@ export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
   default: {
     controlNetModel: CharaGeneratingControlNetModelOptions.controlbody,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.newmadoka,
+    loraModel: LoRaModelOptions.hajime,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     num: 1,
