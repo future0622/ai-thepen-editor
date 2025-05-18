@@ -1,5 +1,6 @@
 import * as apprunner from "@aws-cdk/aws-apprunner-alpha";
 import * as cdk from "aws-cdk-lib";
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import {
   aws_certificatemanager as acm,
   aws_autoscaling as autoscaling,
@@ -49,6 +50,9 @@ type FargateProps = {
   vpcConnector: apprunner.IVpcConnector;
   repository: ecr.IRepository;
   env: Environment;
+  userTable: dynamodb.Table;
+  groupTable: dynamodb.Table;
+  modelTable: dynamodb.Table;
 };
 export class Application extends Construct {
   constructor(scope: Construct, id: string, props: FargateProps) {
@@ -171,6 +175,11 @@ export class Application extends Construct {
       cpu: 1024,
     });
 
+    // 各テーブルへのアクセス権限を付与
+    props.userTable.grantReadWriteData(taskDefinition.taskRole);
+    props.groupTable.grantReadWriteData(taskDefinition.taskRole);
+    props.modelTable.grantReadWriteData(taskDefinition.taskRole);
+
     const container = taskDefinition.addContainer("Container", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       secrets: {
@@ -238,8 +247,14 @@ export class Application extends Construct {
   }
 }
 
+type ComfyuiEcsProps = {
+  vpc: ec2.IVpc;
+  vpcConnector: apprunner.IVpcConnector;
+  repository: ecr.IRepository;
+  env: Environment;
+};
 export class ComfyuiEcs extends Construct {
-  constructor(scope: Construct, id: string, props: FargateProps) {
+  constructor(scope: Construct, id: string, props: ComfyuiEcsProps) {
     super(scope, id);
 
     // セキュリティグループ
@@ -484,6 +499,9 @@ export class ComfyuiEcs extends Construct {
 
 type BackendStackProps = {
   env: Environment;
+  userTable: dynamodb.Table;
+  groupTable: dynamodb.Table;
+  modelTable: dynamodb.Table;
 } & cdk.StackProps;
 
 export class BackendStack extends cdk.Stack {
@@ -505,6 +523,9 @@ export class BackendStack extends cdk.Stack {
       vpc: vpc.vpc,
       vpcConnector,
       env: props.env,
+      userTable: props.userTable,
+      groupTable: props.groupTable,
+      modelTable: props.modelTable,
     });
 
     const comfyuiRepository = ecr.Repository.fromRepositoryName(this, "ComfyuiRepository", "custom-comfyui-ecs");
