@@ -239,14 +239,14 @@ const GeneratingParamPanel = () => {
             <Slider
               name={"boldness"}
               onChange={handleInputChange}
-              step={0.1}
-              min={-2}
-              max={2}
+              step={0.2}
+              min={-4}
+              max={4}
               value={generatingParams.boldness}
               marks={[
-                { value: -2, label: "-2" },
+                { value: -4, label: "-4" },
                 { value: 0, label: "0" },
-                { value: 2, label: "2" },
+                { value: 4, label: "4" },
               ]}
             />
           </Box>
