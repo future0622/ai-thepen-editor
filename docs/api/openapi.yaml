@@ -1,0 +1,364 @@
+components:
+  schemas:
+    Body_operate_generating_api_v1_operate_generating_post:
+      properties:
+        boldness:
+          default: 1.0
+          description: 強調度
+          title: Boldness
+          type: number
+        control_net_model:
+          allOf:
+          - $ref: '#/components/schemas/ControlNetModelEnum'
+          description: コントロールネットのモデル
+        control_net_strength:
+          default: 1.0
+          description: コントロールネットの強度
+          title: Control Net Strength
+          type: number
+        cropped_area_json:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: クロップ領域のJSON
+          title: Cropped Area Json
+        lora_model:
+          allOf:
+          - $ref: '#/components/schemas/LoraModelEnum'
+          description: LoRAモデル
+        lora_strength:
+          default: 1.0
+          description: LoRAの強度
+          title: Lora Strength
+          type: number
+        negative_prompt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ネガティブプロンプト
+          title: Negative Prompt
+        num:
+          default: 1
+          description: 生成する画像の数
+          title: Num
+          type: integer
+        place_in_panel:
+          default: true
+          description: パネルに配置するか
+          title: Place In Panel
+          type: boolean
+        prompt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: プロンプト
+          title: Prompt
+        seed_value:
+          default: 100000000000000
+          description: シード値
+          title: Seed Value
+          type: integer
+        upload_file:
+          description: 処理する画像ファイル
+          format: binary
+          title: Upload File
+          type: string
+      required:
+      - upload_file
+      - control_net_model
+      - lora_model
+      title: Body_operate_generating_api_v1_operate_generating_post
+      type: object
+    Body_operate_upscale_api_v1_operate_upscale_post:
+      properties:
+        scale:
+          allOf:
+          - $ref: '#/components/schemas/ScaleEnum'
+          default: 2
+          description: 拡大倍率（2, 4, 8のいずれか）
+        upload_file:
+          description: 処理する画像ファイル
+          format: binary
+          title: Upload File
+          type: string
+      required:
+      - upload_file
+      title: Body_operate_upscale_api_v1_operate_upscale_post
+      type: object
+    ControlNetModelEnum:
+      enum:
+      - name2lineart_v1.0
+      - name2lineart_v2.0
+      title: ControlNetModelEnum
+      type: string
+    DBRouterResponseBodyFail:
+      properties:
+        error_cause:
+          description: エラーの原因
+          title: Error Cause
+          type: string
+        error_message:
+          description: エラーメッセージ
+          title: Error Message
+          type: string
+      required:
+      - error_message
+      - error_cause
+      title: DBRouterResponseBodyFail
+      type: object
+    DBRouterResponseBodySuccessful-Input:
+      properties:
+        available_models:
+          items:
+            $ref: '#/components/schemas/MLModelParamsPerType'
+          title: Available Models
+          type: array
+      title: DBRouterResponseBodySuccessful
+      type: object
+    DBRouterResponseBodySuccessful-Output:
+      properties:
+        available_models:
+          items:
+            $ref: '#/components/schemas/MLModelParamsPerType'
+          title: Available Models
+          type: array
+      title: DBRouterResponseBodySuccessful
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    LoraModelEnum:
+      enum:
+      - newmadoka
+      - newiwata
+      - newhamao
+      - iwata
+      - hamao
+      - madoka
+      - zaizen
+      - mita
+      - nishikawa
+      - tsurumi
+      - yamazaki
+      - kajiwara
+      - hirai
+      - hajime
+      - higashiyama
+      - tetsuko
+      - sasaki
+      - kajiwara-jun
+      - tsutsuno
+      - aida
+      - a-sensei
+      - sakai
+      title: LoraModelEnum
+      type: string
+    MLModelParams:
+      properties:
+        display_name:
+          description: フロント画面で表示するモデル名
+          examples:
+          - 新円LoRA
+          title: Display Name
+          type: string
+        file_name:
+          description: S3 に格納されているモデル名
+          examples:
+          - newmadoka_v3.1.safetensors
+          title: File Name
+          type: string
+        model_id:
+          description: モデルのID
+          examples:
+          - newmadoka
+          title: Model Id
+          type: string
+        model_type:
+          description: モデルのタイプ
+          examples:
+          - loras
+          - controlnet
+          title: Model Type
+          type: string
+        params:
+          anyOf:
+          - type: object
+          - type: 'null'
+          description: モデルのパラメータ
+          title: Params
+      required:
+      - model_type
+      - model_id
+      - display_name
+      - file_name
+      - params
+      title: MLModelParams
+      type: object
+    MLModelParamsPerType:
+      properties:
+        model_params:
+          description: タイプに合致するモデルパラメータのリスト
+          items:
+            $ref: '#/components/schemas/MLModelParams'
+          title: Model Params
+          type: array
+        model_type:
+          description: モデルのタイプ
+          examples:
+          - loras
+          - controlnet
+          title: Model Type
+          type: string
+      required:
+      - model_type
+      - model_params
+      title: MLModelParamsPerType
+      type: object
+    ScaleEnum:
+      enum:
+      - 2
+      - 4
+      - 8
+      title: ScaleEnum
+      type: integer
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+      type: object
+  securitySchemes:
+    HTTPBearer:
+      scheme: bearer
+      type: http
+info:
+  title: FastAPI
+  version: 0.1.0
+openapi: 3.1.0
+paths:
+  /api/v1/operate/generating:
+    post:
+      description: 画像を生成するAPI。指定されたモデルで生成し、結果を返します。
+      operationId: operate_generating_api_v1_operate_generating_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_operate_generating_api_v1_operate_generating_post'
+        required: true
+      responses:
+        '200':
+          content:
+            application/zip:
+              example:
+                content_type: application/zip
+                filename: generated_images.zip
+          description: 生成された画像ファイルと設定のzip
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+        '500':
+          description: Internal server error
+      security:
+      - HTTPBearer: []
+      summary: 画像生成
+      tags:
+      - 外部API処理
+  /api/v1/operate/upscale:
+    post:
+      description: 画像を拡大するAPI。指定された倍率で拡大し、結果を返します。
+      operationId: operate_upscale_api_v1_operate_upscale_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_operate_upscale_api_v1_operate_upscale_post'
+        required: true
+      responses:
+        '200':
+          content:
+            image/png:
+              example:
+                content_type: image/png
+                filename: upscaled_image.png
+          description: 拡大後の画像ファイル
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+        '500':
+          description: Internal server error
+      security:
+      - HTTPBearer: []
+      summary: 画像拡大
+      tags:
+      - 外部API処理
+  /v1/db/fetch_available_models/{user_id}:
+    get:
+      operationId: fetch_available_models_v1_db_fetch_available_models__user_id__get
+      parameters:
+      - in: path
+        name: user_id
+        required: true
+        schema:
+          title: User Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DBRouterResponseBodySuccessful-Input'
+          description: Successful Response
+        '404':
+          description: Not found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DBRouterResponseBodyFail'
+          description: Internal Server Error
+      summary: Fetch Available Models
+      tags:
+      - db
+
