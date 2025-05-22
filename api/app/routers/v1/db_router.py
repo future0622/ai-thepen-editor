@@ -26,10 +26,6 @@ group_db = DynamoDBOperator(table_name="groupDB")
 model_db = DynamoDBOperator(table_name="modelDB")
 
 
-class DBRouterRequestBody(BaseModel):
-    user_id: str = Field(description="ユーザーを表す識別子 (個人のメールアドレス等)", examples=["example@thepen.co.jp"])
-
-
 class MLModelParams(BaseModel):
     model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
     model_id: str = Field(description="モデルのID", examples=["newmadoka"])
