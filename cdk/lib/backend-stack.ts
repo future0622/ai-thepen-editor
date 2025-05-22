@@ -104,26 +104,6 @@ export class Application extends Construct {
       stringValue: comfyuiServerAddressValue,
     });
 
-    const awsAccessKeyIdValue = process.env.AWS_ACCESS_KEY_ID;
-    if (!awsAccessKeyIdValue) {
-      throw new Error("AWS_ACCESS_KEY_ID is not set");
-    }
-
-    const awsAccessKeyId = new ssm.StringParameter(this, "AccessKeyId", {
-      parameterName: "ACCESS_KEY_ID",
-      stringValue: awsAccessKeyIdValue,
-    });
-
-    const awsSecretAccessKeyValue = process.env.AWS_SECRET_ACCESS_KEY;
-    if (!awsSecretAccessKeyValue) {
-      throw new Error("AWS_SECRET_ACCESS_KEY is not set");
-    }
-
-    const awsSecretAccessKey = new ssm.StringParameter(this, "SecretAccessKeyValue", {
-      parameterName: "SECRET_ACCESS_KEY",
-      stringValue: awsSecretAccessKeyValue,
-    });
-
     const awsRegionNameValue = "ap-northeast-1";
     const awsRegionName = new ssm.StringParameter(this, "RegionNameValue", {
       parameterName: "REGION_NAME",
@@ -180,6 +160,9 @@ export class Application extends Construct {
     props.groupTable.grantReadWriteData(taskDefinition.taskRole);
     props.modelTable.grantReadWriteData(taskDefinition.taskRole);
 
+    // S3 フルアクセス権限を追加
+    taskDefinition.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
+
     const container = taskDefinition.addContainer("Container", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       secrets: {
@@ -188,8 +171,6 @@ export class Application extends Construct {
         AUTH0_CLIENT_SECRET: ecs.Secret.fromSsmParameter(auth0ClientSecret),
         REPLICATE_API_TOKEN: ecs.Secret.fromSsmParameter(replicateApiToken),
         COMFYUI_SERVER_ADDRESS: ecs.Secret.fromSsmParameter(comfyuiServerAddress),
-        AWS_ACCESS_KEY_ID: ecs.Secret.fromSsmParameter(awsAccessKeyId),
-        AWS_SECRET_ACCESS_KEY: ecs.Secret.fromSsmParameter(awsSecretAccessKey),
         AWS_REGION_NAME: ecs.Secret.fromSsmParameter(awsRegionName),
         AWS_S3_BUCKET_NAME: ecs.Secret.fromSsmParameter(awsS3BucketName),
         API_KEYS: ecs.Secret.fromSsmParameter(apiKeys),
