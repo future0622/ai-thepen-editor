@@ -42,14 +42,6 @@
           "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/COMFYUI_SERVER_ADDRESS"
         },
         {
-          "name": "AWS_ACCESS_KEY_ID",
-          "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/ACCESS_KEY_ID"
-        },
-        {
-          "name": "AWS_SECRET_ACCESS_KEY",
-          "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/SECRET_ACCESS_KEY"
-        },
-        {
           "name": "AWS_REGION_NAME",
           "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/REGION_NAME"
         },
