@@ -2,7 +2,7 @@ import logging
 from typing import Any
 from collections import defaultdict
 
-from fastapi import (APIRouter, Request)
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
@@ -52,21 +52,21 @@ class DBRouterResponseBodyFail(BaseModel):
     error_cause: str = Field(description="エラーの原因")
 
 
-@router.post(
-    path="/fetch_available_models",
+@router.get(
+    path="/fetch_available_models/{user_id}",
     responses={
         200: {"model": DBRouterResponseBodySuccessful, "description": "Successful Response"},
         500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
     },
 )
-async def fetch_available_models(request: Request, request_body: DBRouterRequestBody) -> DBRouterResponseBodySuccessful:
-    logger.info(request_body)
+async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful:
+    logger.info(user_id)
 
     response = DBRouterResponseBodySuccessful()
 
     # (1) extract team_name from user_id
     try:
-        user_group = user_db.read(key=request_body.model_dump())
+        user_group = user_db.read(key={"user_id": user_id})
         if user_group and "team_name" in user_group:
             team_name = user_group["team_name"]
         else:
@@ -86,19 +86,24 @@ async def fetch_available_models(request: Request, request_body: DBRouterRequest
             return response
     except Exception as e:
         logger.error(repr(e))
-        return response
+        detail = DBRouterResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
+        raise HTTPException(status_code=500, detail=detail)
 
     # (3) extract model_params from list of model_ids
     try:
         model_params = model_db.reads(keys=target_models)
     except Exception as e:
         logger.error(repr(e))
-        model_params = []
+        detail = DBRouterResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
+        raise HTTPException(status_code=500, detail=detail)
 
     # extract model parameters
-    if len(model_params) == 0:
-        return response
-
     model_params_per_type = defaultdict(list)
     for model_param in model_params:
         model_params_per_type[model_param["model_type"]].append(MLModelParams(**model_param))
