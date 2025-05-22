@@ -6,11 +6,18 @@ import { EcrStack } from "../lib/ecr-stack";
 import { FrontendStack } from "../lib/frontend-stack";
 import { getEnv } from "../lib/getEnv";
 import { IamStack } from "../lib/iam-stack";
+import { DBStack } from "../lib/db-stack";
 
 const env = getEnv();
 
 const app = new cdk.App();
 new EcrStack(app, "EcrStack", {});
 new IamStack(app, "GitHubActionsDeployer", {});
-new BackendStack(app, "BackendStack", { env });
+const dbStack = new DBStack(app, "DBStack", {});
+new BackendStack(app, "BackendStack", {
+  env,
+  userTable: dbStack.userTable,
+  groupTable: dbStack.groupTable,
+  modelTable: dbStack.modelTable,
+});
 new FrontendStack(app, "FrontendStack", { env });
