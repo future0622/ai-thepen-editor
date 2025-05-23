@@ -141,6 +141,7 @@ const mitaDrEggsLoRas = [
   LoRaModelOptions.hirai,
   LoRaModelOptions.nishikawa,
   LoRaModelOptions.sakai,
+  LoRaModelOptions.mita,
 ];
 const mitaInvesLoRas = [LoRaModelOptions.zaizen];
 const mizunoLoRas = [
