@@ -126,6 +126,10 @@ export enum LoRaModelOptions {
   marushiro = "marushiro",
   sakasaki = "sakasaki",
   washibuchi = "washibuchi",
+  kishida = "kishida",
+  kishidaBrother = "kishida-brother",
+  kishidaMother = "kishida-mother",
+  kishidaFather = "kishida-father",
 }
 
 const mitaDrEggsLoRas = [
@@ -164,6 +168,13 @@ const ichimaLoRas = [
   LoRaModelOptions.washibuchi,
 ];
 
+const kishidaLoRas = [
+  LoRaModelOptions.kishida,
+  LoRaModelOptions.kishidaBrother,
+  LoRaModelOptions.kishidaMother,
+  LoRaModelOptions.kishidaFather,
+];
+
 export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.newmadoka]: "新円LoRA",
   [LoRaModelOptions.newiwata]: "新岩田LoRA",
@@ -193,6 +204,10 @@ export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.marushiro]: "丸城LoRA",
   [LoRaModelOptions.sakasaki]: "坂咲LoRA",
   [LoRaModelOptions.washibuchi]: "鷲淵LoRA",
+  [LoRaModelOptions.kishida]: "岸田LoRA",
+  [LoRaModelOptions.kishidaBrother]: "岸田弟LoRA",
+  [LoRaModelOptions.kishidaMother]: "岸田母LoRA",
+  [LoRaModelOptions.kishidaFather]: "岸田父LoRA",
 };
 
 export const getLoRaLabel = (model: LoRaModelOptions): string => {
@@ -248,6 +263,18 @@ export const loraModelGroups = [
       {
         title: "群脳教室",
         characters: ichimaLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+    ],
+  },
+   {
+    artist: "岸田奈美",
+    works: [
+      {
+        title: "エッセイ漫画",
+        characters: kishidaLoRas.map((lora) => ({
           label: `${getLoRaLabel(lora)}`,
           value: lora,
         })),
@@ -379,6 +406,10 @@ export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
   [LoRaModelOptions.marushiro]: ["marushiro", "1boy", "monochrome", "solo"],
   [LoRaModelOptions.sakasaki]: ["sakasaki", "1boy", "monochrome", "solo"],
   [LoRaModelOptions.washibuchi]: ["washibuchi", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.kishida]: ["kishida", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.kishidaBrother]: ["kishida-brother", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.kishidaMother]: ["kishida-mother", "1girl", "monochrome", "solo"],
+  [LoRaModelOptions.kishidaFather]: ["kishida-father", "1boy", "monochrome", "solo"],
 };
 
 export enum USER_TEAM {
