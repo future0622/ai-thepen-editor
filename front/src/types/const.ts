@@ -269,7 +269,7 @@ export const loraModelGroups = [
       },
     ],
   },
-   {
+  {
     artist: "岸田奈美",
     works: [
       {
