@@ -127,9 +127,9 @@ export enum LoRaModelOptions {
   sakasaki = "sakasaki",
   washibuchi = "washibuchi",
   kishida = "kishida",
-  kishidaBrother = "kishida-brother",
-  kishidaMother = "kishida-mother",
-  kishidaFather = "kishida-father",
+  kishidaBrother = "kishida_brother",
+  kishidaMother = "kishida_mother",
+  kishidaFather = "kishida_father",
 }
 
 const mitaDrEggsLoRas = [

@@ -30,7 +30,17 @@ class LoraModelEnum(str, Enum):
     TSUTSUNO = "tsutsuno"
     AIDA = "aida"
     A_SENSEI = "a-sensei"
-    SAKAI = "sakai"
+    SAKAI = "sakai",
+    ICHIMA = "ichima",
+    B_SAN = "b-san",
+    GAJOIN = "gajoin",
+    MARUSHIRO = "marushiro",
+    SAKASAKI = "sakasaki",
+    WASHIBUCHI = "washibuchi",
+    KISHIDA = "kishida",
+    KISHIDA_BROTHER = "kishida_brother",
+    KISHIDA_MOTHER = "kishida_mother",
+    KISHIDA_FATHER = "kishida_father"
 
 
 class ScaleEnum(int, Enum):
