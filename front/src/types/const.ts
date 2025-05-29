@@ -130,6 +130,7 @@ export enum LoRaModelOptions {
   kishidaBrother = "kishida_brother",
   kishidaMother = "kishida_mother",
   kishidaFather = "kishida_father",
+  tsubasa = "tsubasa",
 }
 
 const mitaDrEggsLoRas = [
@@ -175,6 +176,8 @@ const kishidaLoRas = [
   LoRaModelOptions.kishidaFather,
 ];
 
+const takahashiLoRas = [LoRaModelOptions.tsubasa];
+
 export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.newmadoka]: "新円LoRA",
   [LoRaModelOptions.newiwata]: "新岩田LoRA",
@@ -208,6 +211,7 @@ export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.kishidaBrother]: "岸田弟LoRA",
   [LoRaModelOptions.kishidaMother]: "岸田母LoRA",
   [LoRaModelOptions.kishidaFather]: "岸田父LoRA",
+  [LoRaModelOptions.tsubasa]: "翼LoRA",
 };
 
 export const getLoRaLabel = (model: LoRaModelOptions): string => {
@@ -275,6 +279,18 @@ export const loraModelGroups = [
       {
         title: "エッセイ漫画",
         characters: kishidaLoRas.map((lora) => ({
+          label: `${getLoRaLabel(lora)}`,
+          value: lora,
+        })),
+      },
+    ],
+  },
+  {
+    artist: "高橋陽一",
+    works: [
+      {
+        title: "キャプテン翼",
+        characters: takahashiLoRas.map((lora) => ({
           label: `${getLoRaLabel(lora)}`,
           value: lora,
         })),
@@ -378,38 +394,39 @@ export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingC
 };
 
 export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
-  [LoRaModelOptions.newmadoka]: ["newmadoka", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.newiwata]: ["newiwata", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.newhamao]: ["newhamao", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.iwata]: ["iwata", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.hamao]: ["hamao", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.madoka]: ["madoka", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.zaizen]: ["zaizen", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.newmadoka]: ["newmadoka", "1boy", "solo"],
+  [LoRaModelOptions.newiwata]: ["newiwata", "1girl", "solo"],
+  [LoRaModelOptions.newhamao]: ["newhamao", "1boy", "solo"],
+  [LoRaModelOptions.iwata]: ["iwata", "1girl", "solo"],
+  [LoRaModelOptions.hamao]: ["hamao", "1boy", "solo"],
+  [LoRaModelOptions.madoka]: ["madoka", "1boy", "solo"],
+  [LoRaModelOptions.zaizen]: ["zaizen", "1boy", "solo"],
   [LoRaModelOptions.mita]: ["mita", "monochrome"],
-  [LoRaModelOptions.nishikawa]: ["nishikawa", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.sakai]: ["sakai", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.tsurumi]: ["tsurumi", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.yamazaki]: ["yamazaki", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.kajiwara]: ["kajiwara", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.hirai]: ["hirai", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.hajime]: ["hajime", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.higashiyama]: ["higashiyama", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.tetsuko]: ["tetsuko", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.sasaki]: ["sasaki", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.kajiwaraJun]: ["kajiwara-jun", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.tsutsuno]: ["tsutsuno", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.aida]: ["aida", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.aSensei]: ["a-sensei", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.ichima]: ["ichima", "monochrome", "solo"],
-  [LoRaModelOptions.bSan]: ["b-san", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.gajoin]: ["gajoin", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.marushiro]: ["marushiro", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.sakasaki]: ["sakasaki", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.washibuchi]: ["washibuchi", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.kishida]: ["kishida", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.kishidaBrother]: ["kishida-brother", "1boy", "monochrome", "solo"],
-  [LoRaModelOptions.kishidaMother]: ["kishida-mother", "1girl", "monochrome", "solo"],
-  [LoRaModelOptions.kishidaFather]: ["kishida-father", "1boy", "monochrome", "solo"],
+  [LoRaModelOptions.nishikawa]: ["nishikawa", "1girl", "solo"],
+  [LoRaModelOptions.sakai]: ["sakai", "1boy", "solo"],
+  [LoRaModelOptions.tsurumi]: ["tsurumi", "1girl", "solo"],
+  [LoRaModelOptions.yamazaki]: ["yamazaki", "1boy", "solo"],
+  [LoRaModelOptions.kajiwara]: ["kajiwara", "1boy", "solo"],
+  [LoRaModelOptions.hirai]: ["hirai", "1girl", "solo"],
+  [LoRaModelOptions.hajime]: ["hajime", "1boy", "solo"],
+  [LoRaModelOptions.higashiyama]: ["higashiyama", "1girl", "solo"],
+  [LoRaModelOptions.tetsuko]: ["tetsuko", "1girl", "solo"],
+  [LoRaModelOptions.sasaki]: ["sasaki", "1girl", "solo"],
+  [LoRaModelOptions.kajiwaraJun]: ["kajiwara-jun", "1boy", "solo"],
+  [LoRaModelOptions.tsutsuno]: ["tsutsuno", "1boy", "solo"],
+  [LoRaModelOptions.aida]: ["aida", "1girl", "solo"],
+  [LoRaModelOptions.aSensei]: ["a-sensei", "1girl", "solo"],
+  [LoRaModelOptions.ichima]: ["ichima", "solo"],
+  [LoRaModelOptions.bSan]: ["b-san", "1girl", "solo"],
+  [LoRaModelOptions.gajoin]: ["gajoin", "1boy", "solo"],
+  [LoRaModelOptions.marushiro]: ["marushiro", "1boy", "solo"],
+  [LoRaModelOptions.sakasaki]: ["sakasaki", "1boy", "solo"],
+  [LoRaModelOptions.washibuchi]: ["washibuchi", "1boy", "solo"],
+  [LoRaModelOptions.kishida]: ["kishida", "1girl", "solo"],
+  [LoRaModelOptions.kishidaBrother]: ["kishida-brother", "1boy", "solo"],
+  [LoRaModelOptions.kishidaMother]: ["kishida-mother", "1girl", "solo"],
+  [LoRaModelOptions.kishidaFather]: ["kishida-father", "1boy", "solo"],
+  [LoRaModelOptions.tsubasa]: ["tsubasa", "1boy", "solo"],
 };
 
 export enum USER_TEAM {
