@@ -22,7 +22,6 @@ class GeneratingService:
         num: int,
         control_net_model: str,
         control_net_strength: float,
-        lora_model: str,
         lora_strength: float,
         seed_value: int,
         prompt_tags: list[str],
@@ -30,6 +29,9 @@ class GeneratingService:
         place_in_panel: bool,
         boldness: float,
         cropped_int_area: tuple[int, int, int, int] | None,
+        checkpoint_file_name: str | None = None,
+        lora_file_name: str | None = None,
+        lora_model: str | None = None,  # 移行後に消す
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -56,18 +58,20 @@ class GeneratingService:
 
         output_filepaths, config_filepath = penclient.generating(
             image_filepath=input_filepath,
-            output_folder=tmp_folder_path,
-            num=num,
             control_net_model_name=control_net_model,
-            lora_model_name=lora_model,
             lora_strength=lora_strength,
-            seed_value=seed_value,
             control_net_strength=control_net_strength,
+            num=num,
+            place_in_panel=place_in_panel,
+            boldness=boldness,
+            seed_value=seed_value,
+            output_folder=tmp_folder_path,
             prompt_tags=prompt_tags,
             negative_prompt_tags=negative_prompt_tags,
             cropped_area=cropped_int_area,
-            place_in_panel=place_in_panel,
-            boldness=boldness,
+            checkpoint_file_name=checkpoint_file_name,
+            lora_file_name=lora_file_name,
+            lora_model_name=lora_model,  # 移行後に消す
         )
         self._logger.info(
             f"""

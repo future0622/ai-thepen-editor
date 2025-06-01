@@ -121,21 +121,24 @@ async def operate_generating(
             cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
         else:
             cropped_int_area = None
+        # TODO: LoRA モデルのファイル名と checkpoint 名を受け取れるようにする
         output_filepaths = await generating_service.generating(
-            upload_file.file,
-            upload_file.filename,
-            tmp_folder_path,
-            num,
-            control_net_model.value,
-            control_net_strength,
-            lora_model.value,
-            lora_strength,
-            seed_value,
-            prompt_tags,
-            negative_prompt_tags,
-            place_in_panel,
-            boldness,
-            cropped_int_area,
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            num=num,
+            control_net_model=control_net_model.value,
+            control_net_strength=control_net_strength,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            prompt_tags=prompt_tags,
+            negative_prompt_tags=negative_prompt_tags,
+            place_in_panel=place_in_panel,
+            boldness=boldness,
+            cropped_int_area=cropped_int_area,
+            checkpoint_file_name=None,
+            lora_file_mame=None,
+            lora_model=lora_model.value,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
