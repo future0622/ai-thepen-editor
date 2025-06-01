@@ -192,7 +192,6 @@ async def operate_generating(
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
-    lora_model: str = Form(...),
     lora_strength: float = Form(...),
     seed_value: int = Form(...),
     num: int = Form(...),
@@ -201,6 +200,9 @@ async def operate_generating(
     place_in_panel: bool = Form(...),
     boldness: float = Form(...),
     cropped_area_json: Optional[str] = Form(None),
+    checkpoint_file_name: str = Form(None),
+    lora_file_mame: str = Form(None),
+    lora_model: str = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -212,20 +214,22 @@ async def operate_generating(
         else:
             cropped_int_area = None
         output_filepaths = await generating_service.generating(
-            upload_file.file,
-            upload_file.filename,
-            tmp_folder_path,
-            num,
-            control_net_model,
-            control_net_strength,
-            lora_model,
-            lora_strength,
-            seed_value,
-            prompt_tags,
-            negative_prompt_tags,
-            place_in_panel,
-            boldness,
-            cropped_int_area,
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            num=num,
+            control_net_model=control_net_model,
+            control_net_strength=control_net_strength,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            prompt_tags=prompt_tags,
+            negative_prompt_tags=negative_prompt_tags,
+            place_in_panel=place_in_panel,
+            boldness=boldness,
+            cropped_int_area=cropped_int_area,
+            checkpoint_file_name=checkpoint_file_name,
+            lora_file_mame=lora_file_mame,
+            lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
