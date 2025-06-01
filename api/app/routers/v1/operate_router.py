@@ -247,7 +247,6 @@ async def operate_face_inpaint(
     upload_file: UploadFile = File(...),
     control_net_model: str = Form(...),
     control_net_strength: float = Form(...),
-    lora_model: str = Form(...),
     lora_strength: float = Form(...),
     seed_value: int = Form(...),
     num: int = Form(...),
@@ -258,6 +257,9 @@ async def operate_face_inpaint(
     ref_image: Optional[UploadFile] = File(None),
     place_in_panel: bool = Form(...),
     cropped_area_json: Optional[str] = Form(None),
+    checkpoint_file_name: Optional[str] = Form(None),
+    lora_file_name: Optional[str] = Form(None),
+    lora_model: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
@@ -282,7 +284,6 @@ async def operate_face_inpaint(
             points=int_points,
             control_net_model=control_net_model,
             control_net_strength=control_net_strength,
-            lora_model=lora_model,
             lora_strength=lora_strength,
             seed_value=seed_value,
             prompt_tags=prompt_tags,
@@ -292,6 +293,9 @@ async def operate_face_inpaint(
             cropped_int_area=cropped_int_area,
             ref_image_file_data=ref_image_file_data,
             ref_image_filename=ref_image_filename,
+            checkpoint_file_name=checkpoint_file_name,
+            lora_file_name=lora_file_name,
+            lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
