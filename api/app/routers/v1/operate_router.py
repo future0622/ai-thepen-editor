@@ -201,7 +201,7 @@ async def operate_generating(
     boldness: float = Form(...),
     cropped_area_json: Optional[str] = Form(None),
     checkpoint_file_name: str = Form(None),
-    lora_file_mame: str = Form(None),
+    lora_file_name: str = Form(None),
     lora_model: str = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -228,7 +228,7 @@ async def operate_generating(
             boldness=boldness,
             cropped_int_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
-            lora_file_mame=lora_file_mame,
+            lora_file_name=lora_file_name,
             lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
