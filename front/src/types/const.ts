@@ -80,21 +80,25 @@ export const fixingControlNetModelOptionsLabel: Record<FixingControlNetModelOpti
 export enum GeneratingControlNetModelOptions {
   name2lineart_v1_0 = "name2lineart_v1.0",
   name2lineart_v2_0 = "name2lineart_v2.0",
+  controlbody_v1 = "controlbody_v1",
 }
 
 export const generatingControlNetModelOptionsLabel: Record<GeneratingControlNetModelOptions, string> = {
   [GeneratingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
   [GeneratingControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
+  [GeneratingControlNetModelOptions.controlbody_v1]: "ポーズトレース_v1",
 };
 
 export enum FaceInpaintControlNetModelOptions {
   name2lineart_v1_0 = "name2lineart_v1.0",
   name2lineart_v2_0 = "name2lineart_v2.0",
+  controlbody_v1 = "controlbody_v1",
 }
 
 export const faceInpaintControlNetModelOptionsLabel: Record<FaceInpaintControlNetModelOptions, string> = {
   [FaceInpaintControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
   [FaceInpaintControlNetModelOptions.name2lineart_v2_0]: "ネームto線画_v2",
+  [FaceInpaintControlNetModelOptions.controlbody_v1]: "ポーズトレース_v1",
 };
 
 export enum LoRaModelOptions {
