@@ -225,7 +225,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
 export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
-    controlNetModel: GeneratingControlNetModelOptions.name2lineart_v1_0,
+    controlNetModel: GeneratingControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
     loraModel: LoRaModelOptions.hajime,
     loraStrength: 1,

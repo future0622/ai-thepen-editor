@@ -6,6 +6,7 @@ class TaggingModelEnum(str, Enum):
 class ControlNetModelEnum(str, Enum):
     NAME_2_LINE_V1 = "name2lineart_v1.0"
     NAME_2_LINE_V2 = "name2lineart_v2.0"
+    CONTROL_BODY_v1 = "controlbody_v1.0"
 
 
 class LoraModelEnum(str, Enum):
