@@ -481,9 +481,10 @@ export const getUserTeamFromEmail = (email: string): USER_TEAM => {
     "n.hosoi@visual-bank.co.jp",
     "y.saito@visual-bank.co.jp",
     "a.takeda@visual-bank.co.jp",
+    "yokosexy45@gmail.com",
   ];
 
-  const junEmails = ["junfujisawa6251@gmail.com", "yokosexy45@gmail.com"];
+  const junEmails = ["junfujisawa6251@gmail.com"];
 
   const testEmails = ["t.otsuka@thepen.co.jp", "orange.m0912@gmail.com", "shibuya.shogo@celsys.com"];
 
