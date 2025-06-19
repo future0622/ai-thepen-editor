@@ -137,6 +137,8 @@ export enum LoRaModelOptions {
   tsubasa = "tsubasa",
   nanami = "nanami",
   nijomaru = "nijomaru",
+  hoshikawa = "hoshikawa",
+  hiromori = "hiromori",
 }
 
 const mitaDrEggsLoRas = [
@@ -174,6 +176,8 @@ const ichimaLoRas = [
   LoRaModelOptions.marushiro,
   LoRaModelOptions.sakasaki,
   LoRaModelOptions.washibuchi,
+  LoRaModelOptions.hoshikawa,
+  LoRaModelOptions.hiromori,
 ];
 
 const kishidaLoRas = [
@@ -222,6 +226,8 @@ export const loraLabelsMap: Record<LoRaModelOptions, string> = {
   [LoRaModelOptions.tsubasa]: "翼LoRA",
   [LoRaModelOptions.nanami]: "七海LoRA",
   [LoRaModelOptions.nijomaru]: "二条丸LoRA",
+  [LoRaModelOptions.hoshikawa]: "星川LoRA",
+  [LoRaModelOptions.hiromori]: "広森LoRA",
 };
 
 export const getLoRaLabel = (model: LoRaModelOptions): string => {
@@ -446,6 +452,8 @@ export const LoRaTriggerWords: Record<LoRaModelOptions, string[]> = {
   [LoRaModelOptions.tsubasa]: ["tsubasa", "1boy", "solo"],
   [LoRaModelOptions.nanami]: ["nanami", "1girl", "solo"],
   [LoRaModelOptions.nijomaru]: ["nijomaru", "1boy", "solo"],
+  [LoRaModelOptions.hoshikawa]: ["hoshikawa", "1boy", "solo"],
+  [LoRaModelOptions.hiromori]: ["hiromori", "1girl", "solo"],
 };
 
 export enum USER_TEAM {
