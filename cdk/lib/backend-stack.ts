@@ -308,10 +308,10 @@ export class ComfyuiEcs extends Construct {
     });
 
     // Auto Scaling Group
-    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "g6e.xlarge";
-    const minCapacity = props.env === "dev" ? 1 : 1;
-    const maxCapacity = props.env === "dev" ? 1 : 3;
-    const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
+    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
+    const minCapacity = props.env === "dev" ? 1 : 0;
+    const maxCapacity = props.env === "dev" ? 1 : 2;
+    const memoryLimitMiB = props.env === "dev" ? 15360 : 153600;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
       vpc: props.vpc,
@@ -361,7 +361,7 @@ export class ComfyuiEcs extends Construct {
       containerName: "ComfyuiContainer",
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       gpuCount: 1,
-      memoryReservationMiB: memoryReservationMiB,
+      memoryLimitMiB: memoryLimitMiB,
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "ComfyuiEcs" }),
       secrets: {
         PROJECT_ENV: ecs.Secret.fromSsmParameter(projectEnv),
