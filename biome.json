@@ -1,10 +1,7 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-  "organizeImports": {
-    "enabled": true
-  },
+  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
   "files": {
-    "ignore": ["submodules/**/*", "front/dist/**"]
+    "experimentalScannerIgnores": ["submodules/**/*", "front/dist/**"]
   },
   "json": {
     "formatter": {
