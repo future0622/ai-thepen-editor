@@ -308,9 +308,9 @@ export class ComfyuiEcs extends Construct {
     });
 
     // Auto Scaling Group
-    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "p3.2xlarge";
+    const instanceType = props.env === "dev" ? "g6e.xlarge" : "p3.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 0;
-    const maxCapacity = props.env === "dev" ? 1 : 2;
+    const maxCapacity = props.env === "dev" ? 3 : 2;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 51200;
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -445,11 +445,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // 接続数が 0 の場合
-          change: -2, // インスタンス数を減らす
+          change: -3, // インスタンス数を減らす
         },
         {
           lower: 1, // 接続数が 1 以上 の場合
-          change: 2, // インスタンスを増やす
+          change: 3, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
@@ -465,11 +465,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
-          change: -2, // インスタンスを減らす
+          change: -3, // インスタンスを減らす
         },
         {
           lower: 1, // リクエスト数が 1 以上 の場合
-          change: 2, // インスタンスを増やす
+          change: 3, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
