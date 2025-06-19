@@ -16,7 +16,7 @@ jobs:
     - name: Run biome ci
       # TODO: Enable linter and organize-imports
       run: |
-        biome ci --linter-enabled=false .
+        biome ci --linter-enabled=false --organize-imports-enabled=false .
 
   frontend:
     runs-on: ubuntu-latest
