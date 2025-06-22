@@ -17,13 +17,13 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
 import {
-  EditorMenu,
-  EditorMenuLabel,
-  type GeneratingControlNetModelOptions,
-  OFTEN_USE_PROMPT_SET,
-  type OftenUsePromptSetKeyType,
-  convertAvailableModelsToLoRaModelGroups,
-  generatingControlNetModelOptionsLabel,
+    EditorMenu,
+    EditorMenuLabel,
+    type GeneratingControlNetModelOptions,
+    OFTEN_USE_PROMPT_SET,
+    type OftenUsePromptSetKeyType,
+    convertAvailableModelsToLoRaModelGroups,
+    generatingControlNetModelOptionsLabel,
 } from "../../types/const";
 import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton from "../common/base-image-upload-button";
@@ -88,12 +88,12 @@ const GeneratingParamPanel = () => {
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
+            <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
             <Select
               value={generatingParams.controlNetModel}
               onChange={handleInputChange}
               name="controlNetModel"
-              label="コントロールネットモデル"
+              label="作画制御(構図)ファイル"
               labelId="control-net-model-select-label"
               variant="outlined"
             >
@@ -107,14 +107,14 @@ const GeneratingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="コントロールネットモデル強度"
+            title="作画制御(構図)ファイル強度"
             name="controlNetStrength"
             value={generatingParams.controlNetStrength}
             onStrengthChange={handleInputChange}
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {generatingParams.loraModel?.display_name || "未選択"}</Typography>
+          <Typography>キャラクター定義ファイル: {generatingParams.loraModel?.display_name || "未選択"}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -136,7 +136,7 @@ const GeneratingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="LoRA強度"
+            title="キャラクター定義ファイルの適用度"
             value={generatingParams.loraStrength}
             name="loraStrength"
             onStrengthChange={handleInputChange}
@@ -179,7 +179,7 @@ const GeneratingParamPanel = () => {
             multiline
             rows={6}
             name="prompt"
-            label="プロンプト"
+            label="リクエスト"
             value={generatingParams.prompt}
             variant="outlined"
           />
@@ -191,13 +191,13 @@ const GeneratingParamPanel = () => {
             multiline
             rows={6}
             name="negativePrompt"
-            label="ネガティブプロンプト"
+            label="NGリクエスト"
             value={generatingParams.negativePrompt}
             variant="outlined"
           />
         </Grid>
         <Grid item xs={12}>
-          <Box>選択中のプロンプト: {generatingParams.oftenUsePrompts.join(", ")}</Box>
+          <Box>選択中のリクエスト: {generatingParams.oftenUsePrompts.join(", ")}</Box>
           {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (

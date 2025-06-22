@@ -15,15 +15,15 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-  accessTokenState,
-  canvasUiState,
-  currentInputImageState,
-  currentOutputImageState,
-  faceInpaintDrawLineState,
-  faceInpaintParamsState,
-  faceInpaintProcessState,
-  operationHistoriesState,
-  rightSideMenuState,
+    accessTokenState,
+    canvasUiState,
+    currentInputImageState,
+    currentOutputImageState,
+    faceInpaintDrawLineState,
+    faceInpaintParamsState,
+    faceInpaintProcessState,
+    operationHistoriesState,
+    rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
@@ -54,7 +54,7 @@ const FaceInpaintToolContent = () => {
   const handleOperateFaceInpaint = async () => {
     if (!currentInputImage?.file) return;
     if (!faceInpaintRequestParams.loraModel) {
-      alert("LoRAモデルが選択されていません。");
+      alert("キャラクター定義ファイルが選択されていません。");
       return;
     }
     if (faceInpaintRequestParams.points.length === 0) {

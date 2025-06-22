@@ -40,7 +40,7 @@ const GeneratingToolContent = () => {
   const handleOperateGenerating = async () => {
     if (!currentInputImage?.file) return;
     if (!generatingRequestParams.loraModel) {
-      alert("LoRAモデルが選択されていません。");
+      alert("キャラクター定義ファイルが選択されていません。");
       return;
     }
     setGeneratingProcess((prev) => ({
