@@ -39,16 +39,16 @@ const CharaGeneratingToolContent = () => {
 
   const handleOperateGenerating = async () => {
     if (!currentInputImage?.file) return;
+    if (!charaGeneratingRequestParams.loraModel) {
+      alert("LoRAモデルが選択されていません。");
+      return;
+    }
     setCharaGeneratingProcess((prev) => ({
       ...prev,
       progress: 0,
       isSubmitting: true,
     }));
     try {
-      if (!charaGeneratingRequestParams.loraModel) {
-        alert("LoRAモデルが選択されていません。");
-        return;
-      }
       const generatedOutputs = await AIProcessRequest.charaGenerating(
         accessToken,
         currentInputImage.file,

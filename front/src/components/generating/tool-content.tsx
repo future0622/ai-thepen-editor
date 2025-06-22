@@ -39,16 +39,16 @@ const GeneratingToolContent = () => {
 
   const handleOperateGenerating = async () => {
     if (!currentInputImage?.file) return;
+    if (!generatingRequestParams.loraModel) {
+      alert("LoRAモデルが選択されていません。");
+      return
+    }
     setGeneratingProcess((prev) => ({
       ...prev,
       progress: 0,
       isSubmitting: true,
     }));
     try {
-      if (!generatingRequestParams.loraModel) {
-        alert("LoRAモデルが選択されていません。");
-        return;
-      }
       const generatedOutputs = await AIProcessRequest.generating(
         accessToken,
         currentInputImage.file,

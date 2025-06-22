@@ -53,6 +53,10 @@ const FaceInpaintToolContent = () => {
 
   const handleOperateFaceInpaint = async () => {
     if (!currentInputImage?.file) return;
+    if (!faceInpaintRequestParams.loraModel) {
+      alert("LoRAモデルが選択されていません。");
+      return;
+    }
     if (faceInpaintRequestParams.points.length === 0) {
       alert("部分修正対象が選択されていません。");
       return;
@@ -63,10 +67,6 @@ const FaceInpaintToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      if (!faceInpaintRequestParams.loraModel) {
-        alert("LoRAモデルが選択されていません。");
-        return;
-      }
       const generatedOutputs = await AIProcessRequest.faceInpaint(
         accessToken,
         currentInputImage.file,
