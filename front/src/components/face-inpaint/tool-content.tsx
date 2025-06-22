@@ -15,15 +15,15 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    canvasUiState,
-    currentInputImageState,
-    currentOutputImageState,
-    faceInpaintDrawLineState,
-    faceInpaintParamsState,
-    faceInpaintProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  canvasUiState,
+  currentInputImageState,
+  currentOutputImageState,
+  faceInpaintDrawLineState,
+  faceInpaintParamsState,
+  faceInpaintProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
@@ -311,7 +311,6 @@ const FaceInpaintToolContent = () => {
 
       {/* CONFIRM DIALOG */}
       <Dialog
-        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
         fullWidth
         maxWidth="md"
         open={isOpenConfirmOutputImageDialog}

@@ -273,7 +273,6 @@ const FixingToolContent = () => {
 
       {/* CONFIRM DIALOG */}
       <Dialog
-        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
         fullWidth
         maxWidth="md"
         open={isOpenConfirmOutputImageDialog}

@@ -10,13 +10,13 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    charaGeneratingParamsState,
-    charaGeneratingProcessState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  charaGeneratingParamsState,
+  charaGeneratingProcessState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas-v2";
@@ -164,7 +164,6 @@ const CharaGeneratingToolContent = () => {
       </Grid>
       {/* CONFIRM DIALOG */}
       <Dialog
-        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
         fullWidth
         maxWidth="md"
         open={isOpenConfirmOutputImageDialog}
