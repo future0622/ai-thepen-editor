@@ -72,7 +72,11 @@ AWS コンソールから DynamoDB > 項目を探索 > 編集したいテーブ�
    $ python download_db.py
    ```
 4. [db/data](./data) 配下の各 DB の tsv ファイルを編集する
-5. 以下を実行し、DynamoDB の値を [db/data](./data) の tsv ファイルの値へと更新する
+5. 以下を実行し、DynamoDB の値を [db/data](./data) の tsv ファイルの値へと更新する際のシミュレーションをする
+    ```sh
+    $ python update_db.py --dry_run
+    ```
+6. 問題なければ以下を実行し、そのまま更新
     ```sh
     $ python update_db.py
     ```

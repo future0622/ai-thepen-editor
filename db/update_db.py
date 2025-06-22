@@ -1,3 +1,4 @@
+import argparse
 import logging
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,9 @@ logger.addHandler(handler)
 
 
 class DynamoDBUploader:
-    def __init__(self) -> None:
+    def __init__(self, dry_run: bool = False) -> None:
+        self.dry_run = dry_run
+
         self.db_user = DynamoDBOperator(table_name="userDB")
         self.db_model = DynamoDBOperator(table_name="modelDB")
         self.db_group = DynamoDBOperator(table_name="groupDB")
@@ -90,9 +93,12 @@ class DynamoDBUploader:
 
         return processed_row
 
-    @staticmethod
-    def _update_dynamodb_row(dynamodb_operator: DynamoDBOperator, row: dict[str, Any],
-                             primary_key_names: list[str]) -> None:
+    def _update_dynamodb_row(
+            self,
+            dynamodb_operator: DynamoDBOperator,
+            row: dict[str, Any],
+            primary_key_names: list[str],
+    ) -> None:
         """TSV の 1 行におけるアップデートを実施する
 
         Args:
@@ -109,27 +115,105 @@ class DynamoDBUploader:
 
         elif read_item is None:
             # TSV の行が DynamoDB に存在しない場合: 新規追加する
-            dynamodb_operator.create(row)
-            logger.info(f"{dynamodb_operator.table_name}: [Insert] {row}")
+            if self.dry_run:
+                logger.info(f"{dynamodb_operator.table_name}: [dry rnu][Insert] {primary_key}")
+            else:
+                logger.info(f"{dynamodb_operator.table_name}: [Insert] {row}")
+                dynamodb_operator.create(row)
         else:
-            # 存在するがデータが一致しない: 一致しない値だけを更新する
-            updates = dict()
-            diff = list()
-            for _key, new_value in row.items():
-                already_value = read_item.get(_key)
-                # 値が同じ項目は無視する
-                if already_value == new_value:
-                    continue
-                updates[_key] = new_value
-                diff.append(f"{_key} ({already_value} -> {new_value})")
+            diff = self._create_diff(local_row=row, dynamodb_row=read_item)
+            if diff:
+                if self.dry_run:
+                    logger.info(f"{dynamodb_operator.table_name}: [dry run][Update] {primary_key}\n{diff}")
+                else:
+                    logger.info(f"{dynamodb_operator.table_name}: [Update] {primary_key}\n{diff}")
+                    dynamodb_operator.create(row)
+            else:
+                logger.info(f"{dynamodb_operator.table_name}: [No Change] {primary_key}")
 
-            dynamodb_operator.update(key=primary_key, updates=updates)
-            diff_all = ", ".join(diff)
-            logger.info(f"{dynamodb_operator.table_name}: [Update] {diff_all}")
+    def _create_diff(
+            self,
+            local_row: dict[str, Any],
+            dynamodb_row: dict[str, Any],
+            key_name: str = "",
+    ) -> str:
+        """差分をわかりやすく表示する
+        Args:
+            local_row:    TSV の 1 行
+            dynamodb_row: DynamoDB の 1 行
+            key_name:       対象の key の名前
+
+        Returns:
+            diff
+        """
+        diffs = []
+
+        for _key, local_value in local_row.items():
+            diff = self._create_diff_value(local_value, dynamodb_row.get(_key), f"\t{key_name}.{_key}")
+            diffs.append(diff)
+        for _key, db_value in dynamodb_row.items():
+            if _key in local_row:
+                continue
+            diff = self._create_diff_value(None, db_value, f"\t{key_name}.{_key}")
+            diffs.append(diff)
+
+        return "\n".join(_diff for _diff in diffs if _diff)
+
+    def _create_diff_value(self, local_value: Any, dynamodb_value: Any, key_name: str) -> str | None:
+        """差分をわかりやすく表示する
+        Args:
+            local_value:    TSV の値
+            dynamodb_value: DynamoDB の値
+            key_name:       対象の key の名前
+
+        Returns:
+            diff
+        """
+        if isinstance(local_value, dict):
+            diffs = [
+                self._create_diff_value(_value, dynamodb_value.get(_key), f"\t{key_name}.{_key}")
+                for _key, _value in local_value.items()
+            ]
+            diffs += [
+                self._create_diff_value(None, _value, f"\t{key_name}.{_key}")
+                for _key, _value in dynamodb_value.items()
+                if _key not in local_value
+            ]
+            return "\n".join(diff for diff in diffs if diff)
+        elif isinstance(local_value, list):
+            if isinstance(local_value[0], dict):
+                local_value = [", ".join(f"{k}:{v}" for k, v in sorted(dic.items())) for dic in local_value]
+                dynamodb_value = [", ".join(f"{k}:{v}" for k, v in sorted(dic.items())) for dic in dynamodb_value]
+            diffs = []
+            if _inserts := (set(local_value) - set(dynamodb_value)):
+                diffs += [f"\t{key_name}[*]: _ -> {_value}" for _value in _inserts]
+            if _deletes := (set(dynamodb_value) - set(local_value)):
+                diffs += [f"\t{key_name}[*]: {_value} -> _" for _value in _deletes]
+            return "\n".join(diffs)
+
+        if local_value == dynamodb_value:
+            return None
+        if local_value is None:
+            return f"{key_name}: {dynamodb_value} -> _"
+        if dynamodb_value is None:
+            return f"{key_name}: _ -> {local_value}"
+        return f"{key_name}: {dynamodb_value} -> {local_value}"
+
+
+def create_parser():
+    parser = argparse.ArgumentParser(description='')
+    parser.add_argument(
+        '--dry_run', action="store_true", default=False,
+        help="If true, only simulation without actual insertion into DynamoDB",
+    )
+
+    return parser
 
 
 def main() -> None:
-    uploader = DynamoDBUploader()
+    parser = create_parser()
+    args = parser.parse_args()
+    uploader = DynamoDBUploader(args.dry_run)
     uploader()
 
 
