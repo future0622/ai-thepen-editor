@@ -82,7 +82,10 @@ class DynamoDBDownloader:
         ordered_col_names = known_col_names + sorted(unknown_col_names)
 
         # 行のソート
-        df = df.sort_values(["model_type", "artist_order", "title_order", "model_order"], ascending=[True, True, True]).reset_index()
+        df = df.sort_values(
+            ["model_type", "artist_order", "title_order", "model_order"],
+            ascending=[True, True, True, True],
+        ).reset_index()
 
         # 出力
         df.to_csv(self.tsv_path_model, columns=ordered_col_names, index=False, sep="\t")
