@@ -42,6 +42,7 @@ Pen-Editor 内で利用する DB について取りまとめた Directory
 |Value|`params.artist`|String|作家名 (LoRA のみ)|`三田紀房`|
 |Value|`params.title`|String|漫画名 (LoRA のみ)|`Dr. Eggs`|
 |Value|`params.checkpoint_file_name`|String|チェックポイントの S3 にあるファイル名 (LoRA のみ)|`mita_v3.6-merged.safetensors`|
+|Value|`params.trigger_words`|String|プロンプトとして利用するタグリスト (カンマ区切り)|`a-sensei,1girl,solo`|
 
 ## DB の構築方法
 
@@ -62,12 +63,20 @@ AWS コンソールから DynamoDB > 項目を探索 > 編集したいテーブ�
 ### 自動更新
 
 1. アクセスポータルから admin のアクセスキーを取得して設定しておく
-2. [db/data](../data) 配下の各 DB の tsv ファイルを編集する
-3. 必要な Python Package を Install する (すでに Install 済みの場合は不要)
+2. 必要な Python Package を Install する (すでに Install 済みの場合は不要)
    ```sh
    $ pip install boto3 pandas
    ```
-4. 以下を実行
+3. 以下を実行し、DynamoDB の値を [db/data](./data) の tsv ファイルへ反映する
+   ```sh
+   $ python download_db.py
+   ```
+4. [db/data](./data) 配下の各 DB の tsv ファイルを編集する
+5. 以下を実行し、DynamoDB の値を [db/data](./data) の tsv ファイルの値へと更新する際のシミュレーションをする
+    ```sh
+    $ python update_db.py --dry_run
+    ```
+6. 問題なければ以下を実行し、そのまま更新
     ```sh
     $ python update_db.py
     ```
@@ -86,7 +95,7 @@ Pen-Editor ユーザーごとに利用可能なモデルをコントロールす
 
 1. CloudFront は ログインユーザーのメールアドレス（ユーザー識別子）を Auth0 認証経由で取得し、Request Parameter に含めて Backend API へ HTTP GET Request を送る。
 2. Backend API は 1 で受け取ったユーザー識別子に応じて、userDB -> groupDB -> modelDB と順にアクセスしユーザーの利用可能なモデルリストを取得して CloudFront に返却する。
-   - user が DB に存在しない場合、`other` という team_name が使われる
+    - user が DB に存在しない場合、`other` という team_name が使われる
 3. CloudFront は 2 で受け取ったモデルリストを保持しつつ、画面に表示する。ユーザーは表示されたリストからモデルを選択し、処理を開始。CloudFront は保持していた DB から得た情報を Backend API へ HTTP POST Request して画像処理を実施する。
 
 #### 動作確認
@@ -99,7 +108,6 @@ $ curl https://api.pen-editor.com/v1/db/fetch_available_models/<ここにメー�
 # 例)
 $ curl https://api.pen-editor.com/v1/db/fetch_available_models/pxx.rai@gmail.com | jq
 ```
-
 
 #### 関連リンク
 
