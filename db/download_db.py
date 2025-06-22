@@ -49,7 +49,7 @@ class DynamoDBDownloader:
         df = df.reset_index()
 
         # 出力
-        df.to_csv(self.tsv_path_user, columns=ordered_col_names, index=False)
+        df.to_csv(self.tsv_path_user, columns=ordered_col_names, index=False, sep="\t")
 
     def download_model_db(self) -> pd.DataFrame:
         """modelDB の値を TSV へ反映する"""
@@ -82,7 +82,7 @@ class DynamoDBDownloader:
         df = df.sort_values(["model_type", "artist", "title"], ascending=[True, True, True]).reset_index()
 
         # 出力
-        df.to_csv(self.tsv_path_model, columns=ordered_col_names, index=False)
+        df.to_csv(self.tsv_path_model, columns=ordered_col_names, index=False, sep="\t")
 
         return df
 
@@ -115,7 +115,7 @@ class DynamoDBDownloader:
         df_merge = df_merge.sort_values(["team_name", "artist_names"], ascending=[True, True]).reset_index()
 
         # 出力
-        df_merge.to_csv(self.tsv_path_group, columns=["team_name", "artist_names"], index=False)
+        df_merge.to_csv(self.tsv_path_group, columns=["team_name", "artist_names"], index=False, sep="\t")
 
 
 def main() -> None:
