@@ -36,6 +36,7 @@ export const RECOIL_ATOM_KEYS = {
   FACE_INPAINT_DRAW_LINE: `${ATOM}face-inpaint-draw-line`,
   POSE_EXTRACTION_PARAMS: `${ATOM}pose-extraction-params`,
   CHARA_GENERATING_PARAMS: `${ATOM}chara-generating-params`,
+  AVAILABLE_LORA_MODELS: `${ATOM}available-lora-models`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

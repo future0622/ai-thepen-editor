@@ -45,6 +45,10 @@ const CharaGeneratingToolContent = () => {
       isSubmitting: true,
     }));
     try {
+      if (!charaGeneratingRequestParams.loraModel) {
+        alert("LoRAモデルが選択されていません。");
+        return;
+      }
       const generatedOutputs = await AIProcessRequest.charaGenerating(
         accessToken,
         currentInputImage.file,

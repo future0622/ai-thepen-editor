@@ -9,13 +9,14 @@ import ListItemText from "@mui/material/ListItemText";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import { useState } from "react";
+import { AvailableModelVO } from "../../../types/vos/available-models-vo";
 
 export const LoRaSelectRadioList: React.FC<{
   title: string;
-  characters: { label: string; value: string }[];
-  selectedLoRaValue: string;
+  models: AvailableModelVO[];
+  selectedLoRaValue: AvailableModelVO | null;
   handleInputChange: (event: React.ChangeEvent | Event) => void;
-}> = ({ title, characters, selectedLoRaValue, handleInputChange }) => {
+}> = ({ title, models, selectedLoRaValue, handleInputChange }) => {
   const [open, setOpen] = useState(false);
 
   const handleClickOpenCharacters = () => {
@@ -34,13 +35,13 @@ export const LoRaSelectRadioList: React.FC<{
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <FormControl sx={{ ml: 4 }}>
-          <RadioGroup name="loraModel" value={selectedLoRaValue} onChange={handleChange}>
-            {characters.map((character) => (
+          <RadioGroup name="loraModel" value={selectedLoRaValue?.model_id || ""} onChange={handleChange}>
+            {models.map((model) => (
               <FormControlLabel
-                key={character.value}
-                value={character.value}
-                control={<Radio size="small" checked={character.value === selectedLoRaValue} />}
-                label={character.label}
+                key={model.model_id}
+                value={model.model_id}
+                control={<Radio size="small" checked={model.model_id === selectedLoRaValue?.model_id} />}
+                label={model.display_name}
               />
             ))}
           </RadioGroup>

@@ -1,0 +1,12 @@
+export type AvailableModelVO = {
+  model_type: "loras";
+  model_id: string;
+  display_name: string;
+  file_name: string;
+  params: {
+    title: string;
+    artist: string;
+    checkpoint_file_name: string;
+    trigger_words: string; /// csv
+  };
+};

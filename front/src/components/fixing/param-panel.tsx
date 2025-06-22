@@ -19,7 +19,6 @@ import { fixingParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
-  type LoRaModelOptions,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   fixingControlNetModelOptionsLabel,
@@ -29,7 +28,7 @@ import StrengthSlider from "../common/inputs/strength-slider";
 
 const FixingParamPanel = () => {
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
-  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
+  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<string> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;

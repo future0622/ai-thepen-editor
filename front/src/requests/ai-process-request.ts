@@ -1,5 +1,4 @@
 import JSZip from "jszip";
-import { LoRaTriggerWords } from "../types/const";
 import type {
   CharaGeneratingRequestParams,
   CropRequestParams,
@@ -88,7 +87,8 @@ export const AIProcessRequest = {
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
-    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
+    if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
+    let prompts = requestParams.loraModel.params.trigger_words;
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
@@ -98,7 +98,6 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
-    formData.append("lora_model", requestParams.loraModel);
     formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("seed_value", requestParams.seedValue.toString());
     formData.append("num", requestParams.num.toString());
@@ -106,6 +105,8 @@ export const AIProcessRequest = {
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("place_in_panel", requestParams.placeInPanel.toString());
     formData.append("boldness", requestParams.boldness.toString());
+    formData.append("lora_file_name", requestParams.loraModel.file_name);
+    formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
@@ -135,10 +136,11 @@ export const AIProcessRequest = {
     requestParams: FaceInpaintRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string; filled: string }> {
+    if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = LoRaTriggerWords[requestParams.loraModel].join(",");
+    let prompts = requestParams.loraModel?.params.trigger_words;
     if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
     if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
     const formData = new FormData();
@@ -146,7 +148,8 @@ export const AIProcessRequest = {
     formData.append("num", requestParams.num.toString());
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
-    formData.append("lora_model", requestParams.loraModel);
+    formData.append("lora_file_name", requestParams.loraModel.file_name);
+    formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
     formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("seed_value", requestParams.seedValue.toString());
     formData.append("prompt", prompts);
@@ -263,7 +266,8 @@ export const AIProcessRequest = {
     requestParams: CharaGeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
-    let prompts = `${requestParams.loraModel}`;
+    if (!requestParams.loraModel) throw new Error("Lora model is required for character generating");
+    let prompts = `${requestParams.loraModel.params.trigger_words}`;
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const oftenUsePrompts =
       requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
@@ -273,7 +277,7 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
-    formData.append("lora_model", requestParams.loraModel);
+    formData.append("lora_model", requestParams.loraModel.model_id);
     formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("seed_value", requestParams.seedValue.toString());
     formData.append("num", requestParams.num.toString());
