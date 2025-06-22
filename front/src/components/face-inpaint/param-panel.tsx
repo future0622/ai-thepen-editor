@@ -1,4 +1,3 @@
-import { useAuth0 } from "@auth0/auth0-react";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
@@ -18,33 +17,39 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
+import { availableLoraModelsState, currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
+  convertAvailableModelsToLoRaModelGroups,
   faceInpaintControlNetModelOptionsLabel,
-  getLoRaLabel,
-  getLoraModelGroupsByTeam,
-  getUserTeamFromEmail,
 } from "../../types/const";
+import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
-  const { user } = useAuth0();
-  const team = getUserTeamFromEmail(user?.email || "");
-  const loraModelGroups = getLoraModelGroupsByTeam(team);
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
+  const availableLoraModels = useRecoilValue(availableLoraModelsState);
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
 
   const handleInputChange = (event: React.ChangeEvent | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
-    setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
+    if (name === "loraModel") {
+      const selectedModel = availableLoraModels.find((model: AvailableModelVO) => model.model_id === value);
+      setFaceInpaintParams((prev) => ({
+        ...prev,
+        loraModel: selectedModel || null,
+      }));
+    } else {
+      setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +180,7 @@ const FaceInpaintParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {getLoRaLabel(faceInpaintParams.loraModel)}</Typography>
+          <Typography>LoRAモデル: {faceInpaintParams.loraModel?.display_name || "未選択"}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMore />}>
@@ -186,7 +191,7 @@ const FaceInpaintParamPanel = () => {
                   <LoRaSelectRadioList
                     key={work.title}
                     title={work.title}
-                    characters={work.characters}
+                    models={work.models}
                     selectedLoRaValue={faceInpaintParams.loraModel}
                     handleInputChange={handleInputChange}
                   />

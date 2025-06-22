@@ -1,4 +1,3 @@
-import { useAuth0 } from "@auth0/auth0-react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -15,7 +14,11 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { charaGeneratingParamsState, currentInputImageState } from "../../states/global-state";
+import {
+  availableLoraModelsState,
+  charaGeneratingParamsState,
+  currentInputImageState,
+} from "../../states/global-state";
 import {
   CharaGeneratingControlNetModelOptions,
   EditorMenu,
@@ -23,19 +26,17 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   charaGeneratingControlNetModelOptionsLabel,
-  getLoraModelGroupsByTeam,
-  getUserTeamFromEmail,
+  convertAvailableModelsToLoRaModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const CharaGeneratingParamPanel = () => {
-  const { user } = useAuth0();
-  const team = getUserTeamFromEmail(user?.email || "");
-  const loraModelGroups = getLoraModelGroupsByTeam(team);
   const [charaGeneratingParams, setCharaGeneratingParams] = useRecoilState(charaGeneratingParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
+  const availableLoraModels = useRecoilValue(availableLoraModelsState);
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
 
   const handleInputChange = (
     event: React.ChangeEvent | SelectChangeEvent<CharaGeneratingControlNetModelOptions> | Event,
@@ -43,7 +44,16 @@ const CharaGeneratingParamPanel = () => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
-    setCharaGeneratingParams((prev) => ({ ...prev, [name]: value }));
+    if (name === "loraModel") {
+      const selectedModel = availableLoraModels.find((model) => model.model_id === value);
+      setCharaGeneratingParams((prev) => ({
+        ...prev,
+        loraModel: selectedModel || null,
+      }));
+      return;
+    } else {
+      setCharaGeneratingParams((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,7 +117,7 @@ const CharaGeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル</Typography>
+          <Typography>LoRAモデル: {charaGeneratingParams.loraModel?.display_name || "未選択"}</Typography>{" "}
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -118,7 +128,7 @@ const CharaGeneratingParamPanel = () => {
                   <LoRaSelectRadioList
                     key={work.title}
                     title={work.title}
-                    characters={work.characters}
+                    models={work.models}
                     selectedLoRaValue={charaGeneratingParams.loraModel}
                     handleInputChange={handleInputChange}
                   />

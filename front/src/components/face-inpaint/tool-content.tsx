@@ -63,6 +63,10 @@ const FaceInpaintToolContent = () => {
       isSubmitting: true,
     }));
     try {
+      if (!faceInpaintRequestParams.loraModel) {
+        alert("LoRAモデルが選択されていません。");
+        return;
+      }
       const generatedOutputs = await AIProcessRequest.faceInpaint(
         accessToken,
         currentInputImage.file,

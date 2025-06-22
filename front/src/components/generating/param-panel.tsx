@@ -1,4 +1,3 @@
-import { useAuth0 } from "@auth0/auth0-react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Slider } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
@@ -16,28 +15,26 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { currentInputImageState, generatingParamsState } from "../../states/global-state";
+import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
   type GeneratingControlNetModelOptions,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
+  convertAvailableModelsToLoRaModelGroups,
   generatingControlNetModelOptionsLabel,
-  getLoRaLabel,
-  getLoraModelGroupsByTeam,
-  getUserTeamFromEmail,
 } from "../../types/const";
+import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
-  const { user } = useAuth0();
-  const team = getUserTeamFromEmail(user?.email || "");
-  const loraModelGroups = getLoraModelGroupsByTeam(team);
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
+  const availableLoraModels = useRecoilValue(availableLoraModelsState);
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
 
   const handleInputChange = (
     event: React.ChangeEvent | SelectChangeEvent<GeneratingControlNetModelOptions> | Event,
@@ -45,7 +42,15 @@ const GeneratingParamPanel = () => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
-    setGeneratingParams((prev) => ({ ...prev, [name]: value }));
+    if (name === "loraModel") {
+      const selectedModel = availableLoraModels.find((model: AvailableModelVO) => model.model_id === value);
+      setGeneratingParams((prev) => ({
+        ...prev,
+        loraModel: selectedModel || null,
+      }));
+    } else {
+      setGeneratingParams((prev) => ({ ...prev, [name]: value }));
+    }
   };
 
   const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,7 +114,7 @@ const GeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {getLoRaLabel(generatingParams.loraModel)}</Typography>
+          <Typography>LoRAモデル: {generatingParams.loraModel?.display_name || "未選択"}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -120,7 +125,7 @@ const GeneratingParamPanel = () => {
                   <LoRaSelectRadioList
                     key={work.title}
                     title={work.title}
-                    characters={work.characters}
+                    models={work.models}
                     selectedLoRaValue={generatingParams.loraModel}
                     handleInputChange={handleInputChange}
                   />

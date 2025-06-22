@@ -4,11 +4,11 @@ import type {
   FaceInpaintControlNetModelOptions,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
-  LoRaModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
   UpscaleScaleOptions,
 } from "./const";
+import { AvailableModelVO } from "./vos/available-models-vo";
 
 export type CropRequestParams = {
   cropTargetRect: [number, number, number, number] | null;
@@ -41,7 +41,7 @@ export type MinorAdjustParams = {
 export type GeneratingRequestParams = {
   controlNetModel: GeneratingControlNetModelOptions;
   controlNetStrength: number; // 0-1
-  loraModel: LoRaModelOptions;
+  loraModel: AvailableModelVO | null;
   loraStrength: number; // 0-1
   seedValue: number; // default: 1000000000
   num: number;
@@ -56,7 +56,7 @@ export type FaceInpaintRequestParams = {
   num: number;
   controlNetModel: FaceInpaintControlNetModelOptions;
   controlNetStrength: number; // 0-1
-  loraModel: LoRaModelOptions;
+  loraModel: AvailableModelVO | null;
   loraStrength: number; // 0-1
   seedValue: number; // default: 1000000000
   prompt: string;
@@ -120,7 +120,7 @@ export type PoseExtractionRequestParams = {
 export type CharaGeneratingRequestParams = {
   controlNetModel: CharaGeneratingControlNetModelOptions;
   controlNetStrength: number; // 0-1
-  loraModel: LoRaModelOptions;
+  loraModel: AvailableModelVO | null;
   loraStrength: number; // 0-1
   seedValue: number; // default: 1000000000
   num: number;

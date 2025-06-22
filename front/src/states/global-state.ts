@@ -10,7 +10,6 @@ import {
   FaceInpaintControlNetModelOptions,
   FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
-  LoRaModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
 } from "../types/const";
@@ -29,6 +28,7 @@ import {
   type TaggingRequestParams,
   type UpscaleRequestParams,
 } from "../types/requestParams";
+import type { AvailableModelVO } from "../types/vos/available-models-vo";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import type { OperationProcessVO } from "../types/vos/operation-process-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
@@ -207,7 +207,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     num: 1,
     controlNetModel: FaceInpaintControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.hajime,
+    loraModel: null,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     prompt: "",
@@ -221,13 +221,13 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
   },
 });
 
-// ペン入れ
+// ペン入れフォーム
 export const generatingParamsState = atom<GeneratingRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATING_PARAMS,
   default: {
     controlNetModel: GeneratingControlNetModelOptions.name2lineart_v2_0,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.hajime,
+    loraModel: null,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     num: 1,
@@ -324,7 +324,7 @@ export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
   default: {
     controlNetModel: CharaGeneratingControlNetModelOptions.controlbody,
     controlNetStrength: 0.6,
-    loraModel: LoRaModelOptions.hajime,
+    loraModel: null,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     num: 1,
@@ -333,4 +333,9 @@ export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
     oftenUsePrompts: [],
     placeInPanel: true,
   },
+});
+
+export const availableLoraModelsState = atom<AvailableModelVO[]>({
+  key: RECOIL_ATOM_KEYS.AVAILABLE_LORA_MODELS,
+  default: [],
 });

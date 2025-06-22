@@ -45,6 +45,10 @@ const GeneratingToolContent = () => {
       isSubmitting: true,
     }));
     try {
+      if (!generatingRequestParams.loraModel) {
+        alert("LoRAモデルが選択されていません。");
+        return;
+      }
       const generatedOutputs = await AIProcessRequest.generating(
         accessToken,
         currentInputImage.file,
