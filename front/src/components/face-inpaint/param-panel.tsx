@@ -19,12 +19,12 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
 import {
-    EditorMenu,
-    EditorMenuLabel,
-    OFTEN_USE_PROMPT_SET,
-    type OftenUsePromptSetKeyType,
-    convertAvailableModelsToLoRaModelGroups,
-    faceInpaintControlNetModelOptionsLabel,
+  EditorMenu,
+  EditorMenuLabel,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
+  convertAvailableModelsToLoRaModelGroups,
+  faceInpaintControlNetModelOptionsLabel,
 } from "../../types/const";
 import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";

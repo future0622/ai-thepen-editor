@@ -15,18 +15,18 @@ import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import {
-    availableLoraModelsState,
-    charaGeneratingParamsState,
-    currentInputImageState,
+  availableLoraModelsState,
+  charaGeneratingParamsState,
+  currentInputImageState,
 } from "../../states/global-state";
 import {
-    CharaGeneratingControlNetModelOptions,
-    EditorMenu,
-    EditorMenuLabel,
-    OFTEN_USE_PROMPT_SET,
-    type OftenUsePromptSetKeyType,
-    charaGeneratingControlNetModelOptionsLabel,
-    convertAvailableModelsToLoRaModelGroups,
+  CharaGeneratingControlNetModelOptions,
+  EditorMenu,
+  EditorMenuLabel,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
+  charaGeneratingControlNetModelOptionsLabel,
+  convertAvailableModelsToLoRaModelGroups,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";

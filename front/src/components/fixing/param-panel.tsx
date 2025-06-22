@@ -17,11 +17,11 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { fixingParamsState } from "../../states/global-state";
 import {
-    EditorMenu,
-    EditorMenuLabel,
-    OFTEN_USE_PROMPT_SET,
-    type OftenUsePromptSetKeyType,
-    fixingControlNetModelOptionsLabel,
+  EditorMenu,
+  EditorMenuLabel,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
+  fixingControlNetModelOptionsLabel,
 } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import StrengthSlider from "../common/inputs/strength-slider";

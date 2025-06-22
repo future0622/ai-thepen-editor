@@ -272,11 +272,7 @@ const FixingToolContent = () => {
       </Grid>
 
       {/* CONFIRM DIALOG */}
-      <Dialog
-        fullWidth
-        maxWidth="md"
-        open={isOpenConfirmOutputImageDialog}
-      >
+      <Dialog fullWidth maxWidth="md" open={isOpenConfirmOutputImageDialog}>
         <DialogTitle>画像選択</DialogTitle>
         <DialogContent>
           <Typography fontSize={14} variant="caption">

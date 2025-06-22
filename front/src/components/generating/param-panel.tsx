@@ -17,13 +17,13 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
 import {
-    EditorMenu,
-    EditorMenuLabel,
-    type GeneratingControlNetModelOptions,
-    OFTEN_USE_PROMPT_SET,
-    type OftenUsePromptSetKeyType,
-    convertAvailableModelsToLoRaModelGroups,
-    generatingControlNetModelOptionsLabel,
+  EditorMenu,
+  EditorMenuLabel,
+  type GeneratingControlNetModelOptions,
+  OFTEN_USE_PROMPT_SET,
+  type OftenUsePromptSetKeyType,
+  convertAvailableModelsToLoRaModelGroups,
+  generatingControlNetModelOptionsLabel,
 } from "../../types/const";
 import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton from "../common/base-image-upload-button";
