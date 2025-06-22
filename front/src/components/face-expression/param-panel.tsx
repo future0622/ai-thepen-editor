@@ -11,18 +11,12 @@ import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { faceExpressionParamsState } from "../../states/global-state";
-import {
-  EditorMenu,
-  EditorMenuLabel,
-  FaceExpressionTab,
-  FaceExpressionTabLabel,
-  type LoRaModelOptions,
-} from "../../types/const";
+import { EditorMenu, EditorMenuLabel, FaceExpressionTab, FaceExpressionTabLabel } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const FaceExpressionParamPanel = () => {
   const [faceExpressionParams, setFaceExpressionParams] = useRecoilState(faceExpressionParamsState);
-  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<LoRaModelOptions> | Event) => {
+  const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<string> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
