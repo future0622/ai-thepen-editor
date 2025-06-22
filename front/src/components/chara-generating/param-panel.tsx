@@ -91,12 +91,12 @@ const CharaGeneratingParamPanel = () => {
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
+            <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
             <Select
               value={charaGeneratingParams.controlNetModel}
               onChange={handleInputChange}
               name="controlNetModel"
-              label="コントロールネットモデル"
+              label="作画制御(構図)ファイル"
               labelId="control-net-model-select-label"
               variant="outlined"
             >
@@ -110,14 +110,14 @@ const CharaGeneratingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="コントロールネットモデル強度"
+            title="作画制御(構図)ファイル強度"
             name="controlNetStrength"
             value={charaGeneratingParams.controlNetStrength}
             onStrengthChange={handleInputChange}
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {charaGeneratingParams.loraModel?.display_name || "未選択"}</Typography>{" "}
+          <Typography>キャラクター定義ファイル: {charaGeneratingParams.loraModel?.display_name || "未選択"}</Typography>{" "}
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -139,7 +139,7 @@ const CharaGeneratingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="LoRA強度"
+            title="キャラクター定義ファイルの適用度"
             value={charaGeneratingParams.loraStrength}
             name="loraStrength"
             onStrengthChange={handleInputChange}
@@ -182,7 +182,7 @@ const CharaGeneratingParamPanel = () => {
             multiline
             rows={6}
             name="prompt"
-            label="プロンプト"
+            label="リクエスト"
             value={charaGeneratingParams.prompt}
             variant="outlined"
           />
@@ -194,7 +194,7 @@ const CharaGeneratingParamPanel = () => {
             multiline
             rows={6}
             name="negativePrompt"
-            label="ネガティブプロンプト"
+            label="NGリクエスト"
             value={charaGeneratingParams.negativePrompt}
             variant="outlined"
           />

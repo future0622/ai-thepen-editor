@@ -54,7 +54,7 @@ const FaceInpaintToolContent = () => {
   const handleOperateFaceInpaint = async () => {
     if (!currentInputImage?.file) return;
     if (!faceInpaintRequestParams.loraModel) {
-      alert("LoRAモデルが選択されていません。");
+      alert("キャラクター定義ファイルが選択されていません。");
       return;
     }
     if (faceInpaintRequestParams.points.length === 0) {
@@ -310,12 +310,7 @@ const FaceInpaintToolContent = () => {
       </Grid>
 
       {/* CONFIRM DIALOG */}
-      <Dialog
-        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
-        fullWidth
-        maxWidth="md"
-        open={isOpenConfirmOutputImageDialog}
-      >
+      <Dialog fullWidth maxWidth="md" open={isOpenConfirmOutputImageDialog}>
         <DialogTitle>画像選択</DialogTitle>
         <DialogContent>
           <Typography fontSize={14} variant="caption">

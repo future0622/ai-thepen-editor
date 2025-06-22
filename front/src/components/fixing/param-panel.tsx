@@ -79,11 +79,11 @@ const FixingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
+            <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
             <Select
               value={fixingParams.controlNetModel}
               name="controlNetModel"
-              label="コントロールネットモデル"
+              label="作画制御(構図)ファイル"
               labelId="control-net-model-select-label"
               variant="outlined"
             >
@@ -97,7 +97,7 @@ const FixingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="コントロールネットモデル強度"
+            title="作画制御(構図)ファイル強度"
             name="controlNetStrength"
             value={fixingParams.controlNetStrength}
             onStrengthChange={handleInputChange}
@@ -129,7 +129,7 @@ const FixingParamPanel = () => {
             multiline
             rows={6}
             name="prompt"
-            label="プロンプト"
+            label="リクエスト"
             value={fixingParams.prompt}
             variant="outlined"
           />
@@ -141,13 +141,13 @@ const FixingParamPanel = () => {
             multiline
             rows={6}
             name="negativePrompt"
-            label="ネガティブプロンプト"
+            label="NGリクエスト"
             value={fixingParams.negativePrompt}
             variant="outlined"
           />
         </Grid>
         <Grid item xs={12}>
-          <Box>選択中のプロンプト: {fixingParams.oftenUsePrompts.join(", ")}</Box>
+          <Box>選択中のリクエスト: {fixingParams.oftenUsePrompts.join(", ")}</Box>
           {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (

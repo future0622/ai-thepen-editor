@@ -154,12 +154,12 @@ const FaceInpaintParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel id="control-net-model-select-label">コントロールネットモデル</InputLabel>
+            <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
             <Select
               value={faceInpaintParams.controlNetModel}
               name="controlNetModel"
               onChange={handleInputChange}
-              label="コントロールネットモデル"
+              label="作画制御(構図)ファイル"
               labelId="control-net-model-select-label"
               variant="outlined"
             >
@@ -173,14 +173,14 @@ const FaceInpaintParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="コントロールネットモデル強度"
+            title="作画制御(構図)ファイル強度"
             name="controlNetStrength"
             value={faceInpaintParams.controlNetStrength}
             onStrengthChange={handleInputChange}
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>LoRAモデル: {faceInpaintParams.loraModel?.display_name || "未選択"}</Typography>
+          <Typography>キャラクター定義ファイル: {faceInpaintParams.loraModel?.display_name || "未選択"}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMore />}>
@@ -202,7 +202,7 @@ const FaceInpaintParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="LoRA強度"
+            title="キャラクター定義ファイルの適用度"
             value={faceInpaintParams.loraStrength}
             name="loraStrength"
             onStrengthChange={handleInputChange}
@@ -245,7 +245,7 @@ const FaceInpaintParamPanel = () => {
             multiline
             rows={6}
             name="prompt"
-            label="プロンプト"
+            label="リクエスト"
             value={faceInpaintParams.prompt}
             variant="outlined"
           />
@@ -257,13 +257,13 @@ const FaceInpaintParamPanel = () => {
             multiline
             rows={6}
             name="negativePrompt"
-            label="ネガティブプロンプト"
+            label="NGリクエスト"
             value={faceInpaintParams.negativePrompt}
             variant="outlined"
           />
         </Grid>
         <Grid item xs={12}>
-          <Box>選択中のプロンプト: {faceInpaintParams.oftenUsePrompts.join(", ")}</Box>
+          <Box>選択中のリクエスト: {faceInpaintParams.oftenUsePrompts.join(", ")}</Box>
           {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (
