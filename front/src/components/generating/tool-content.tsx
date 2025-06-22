@@ -41,7 +41,7 @@ const GeneratingToolContent = () => {
     if (!currentInputImage?.file) return;
     if (!generatingRequestParams.loraModel) {
       alert("LoRAモデルが選択されていません。");
-      return
+      return;
     }
     setGeneratingProcess((prev) => ({
       ...prev,
