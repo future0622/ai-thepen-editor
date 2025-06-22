@@ -7,7 +7,7 @@ from boto3.dynamodb.conditions import Key
 class DynamoDBOperator:
     """DynamoDB へのアクセスを行う"""
 
-    def __init__(self, table_name: str, region_name: str = "us-east-1") -> None:
+    def __init__(self, table_name: str, region_name: str = "ap-northeast-1") -> None:
         """
         Args:
             table_name: Table name of DynamoDB
@@ -47,6 +47,21 @@ class DynamoDBOperator:
                 if self.table_name in responses["Responses"]:
                     values.extend(responses["Responses"][self.table_name])
         return values
+
+    def read_all(self) -> list[dict[str, Any]]:
+        """Read all items from DB"""
+        items = []
+        response = self.dynamodb_table.scan()
+        items.extend(response.get("Items", []))
+
+        # データが 1 MB 以上のときは繰り返し取得
+        start_key = response.get("LastEvaluatedKey", None)
+        while start_key:
+            response = self.dynamodb_table.scan(ExclusiveStartKey=start_key)
+            items.extend(response.get("Items", []))
+            start_key = response.get("LastEvaluatedKey", None)
+
+        return items
 
     def query(self, primary_key_name: str, primary_key_value: str) -> list[dict[str, Any]]:
         """Query item in DB

@@ -1,0 +1,127 @@
+import logging
+from pathlib import Path
+
+import pandas as pd
+
+from lib.dynamodb import DynamoDBOperator
+
+ROOT_DIR = Path(__file__).parent
+DATA_DIR = ROOT_DIR / "data"
+
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter("%(message)s"))
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+logger.addHandler(handler)
+
+
+class DynamoDBDownloader:
+    def __init__(self) -> None:
+        self.db_user = DynamoDBOperator(table_name="userDB")
+        self.db_model = DynamoDBOperator(table_name="modelDB")
+        self.db_group = DynamoDBOperator(table_name="groupDB")
+
+        self.tsv_path_user = DATA_DIR / "user.tsv"
+        self.tsv_path_model = DATA_DIR / "model.tsv"
+        self.tsv_path_group = DATA_DIR / "group.tsv"
+
+    def __call__(self) -> None:
+        """userDB, groupDB, modelDB の値を TSV へ反映する"""
+        self.download_user_db()
+        df_model = self.download_model_db()
+        self.download_group_db(df_model)  # model と依存関係あり
+
+    def download_user_db(self) -> None:
+        """userDB の値を TSV へ反映する"""
+        rows = self.db_user.read_all()
+        df = pd.DataFrame(rows)
+
+        # --- 以降、TSV に吐き出すための順番を整える作業 ---
+        # 列のソート
+        known_col_names = ["user_id", "team_name"]
+        unknown_col_names = set(known_col_names) - set(df.columns)
+        ordered_col_names = known_col_names + sorted(unknown_col_names)
+
+        # 行のソート
+        df["__domain__"] = df["user_id"].apply(lambda x: x.split("@")[1])
+        df = df.sort_values(["team_name", "__domain__", "user_id"], ascending=[True, False, True])
+        df.pop("__domain__")
+        df = df.reset_index()
+
+        # 出力
+        df.to_csv(self.tsv_path_user, columns=ordered_col_names, index=False)
+
+    def download_model_db(self) -> pd.DataFrame:
+        """modelDB の値を TSV へ反映する"""
+        rows = self.db_model.read_all()
+        df = pd.DataFrame(rows)
+
+        # params を平坦化する
+        data = []
+        for row in df.to_dict(orient="records"):
+            params = row.pop("params")
+            data.append(row | params)
+        df = pd.DataFrame(data)  # 上書き
+
+        # --- 以降、TSV に吐き出すための順番を整える作業 ---
+        # 列のソート
+        known_col_names = [
+            "model_type",
+            "model_id",
+            "display_name",
+            "file_name",
+            "artist",
+            "title",
+            "checkpoint_file_name",
+            "trigger_words",
+        ]
+        unknown_col_names = set(known_col_names) - set(df.columns)
+        ordered_col_names = known_col_names + sorted(unknown_col_names)
+
+        # 行のソート
+        df = df.sort_values(["model_type", "artist", "title"], ascending=[True, True, True]).reset_index()
+
+        # 出力
+        df.to_csv(self.tsv_path_model, columns=ordered_col_names, index=False)
+
+        return df
+
+    def download_group_db(self, df_model: pd.DataFrame) -> None:
+        """groupDB の値を TSV へ反映する"""
+        rows = self.db_group.read_all()
+        df = pd.DataFrame(rows)
+
+        # target_models を平坦化する
+        df = df.explode("target_models")
+        data = []
+        for row in df.to_dict(orient="records"):
+            target_models = row.pop("target_models")
+            data.append(row | target_models)
+        df = pd.DataFrame(data)  # 上書き
+
+        # df_model とマージする
+        df_merge = pd.merge(df, df_model, on=["model_type", "model_id"], how="left")
+
+        # admin は削除する
+        df_merge = df_merge.query("team_name != 'admin'")
+
+        # チーム名とアーティスト名だけに絞り、重複を排除する
+        df_merge = df_merge[["team_name", "artist"]].drop_duplicates()
+
+        # rename
+        df_merge = df_merge.rename({"artist": "artist_names"}, axis=1)
+
+        # 行のソート
+        df_merge = df_merge.sort_values(["team_name", "artist_names"], ascending=[True, True]).reset_index()
+
+        # 出力
+        df_merge.to_csv(self.tsv_path_group, columns=["team_name", "artist_names"], index=False)
+
+
+def main() -> None:
+    uploader = DynamoDBDownloader()
+    uploader()
+
+
+if __name__ == "__main__":
+    main()

@@ -72,23 +72,23 @@ class DynamoDBUploader:
             row: TSV から読み込んだ一行あたりのデータ
 
         Returns:
-            row: DynamoDB に格納する用に加工したデータ
+            processed_row: DynamoDB に格納する用に加工したデータ
         """
-        # modelDB の 'params' に該当する項目名
-        model_param_column_names = [
-            "artist",
-            "title",
-            "checkpoint_file_name",
+        # modelDB の 'params' に該当しない項目名
+        columns_not_params = [
+            "model_type",
+            "model_id",
+            "display_name",
+            "file_name",
         ]
 
         # 平坦化されている TSV から階層構造となっている 'params' を作成する。
-        params = dict()
-        for col in model_param_column_names:
-            if col in row:
-                params[col] = row.pop(col)
-        row["params"] = params
+        processed_row = dict()
+        for col in columns_not_params:
+            processed_row[col] = row.pop(col)
+        processed_row["params"] = row
 
-        return row
+        return processed_row
 
     @staticmethod
     def _update_dynamodb_row(dynamodb_operator: DynamoDBOperator, row: dict[str, Any],
