@@ -171,11 +171,11 @@ class DynamoDBUploader:
         """
         if isinstance(local_value, dict):
             diffs = [
-                self._create_diff_value(_value, dynamodb_value.get(_key), f"\t{key_name}.{_key}")
+                self._create_diff_value(_value, dynamodb_value.get(_key), f"{key_name}.{_key}")
                 for _key, _value in local_value.items()
             ]
             diffs += [
-                self._create_diff_value(None, _value, f"\t{key_name}.{_key}")
+                self._create_diff_value(None, _value, f"{key_name}.{_key}")
                 for _key, _value in dynamodb_value.items()
                 if _key not in local_value
             ]
@@ -186,9 +186,9 @@ class DynamoDBUploader:
                 dynamodb_value = [", ".join(f"{k}:{v}" for k, v in sorted(dic.items())) for dic in dynamodb_value]
             diffs = []
             if _inserts := (set(local_value) - set(dynamodb_value)):
-                diffs += [f"\t{key_name}[*]: _ -> {_value}" for _value in _inserts]
+                diffs += [f"{key_name}[*]: _ -> {_value}" for _value in _inserts]
             if _deletes := (set(dynamodb_value) - set(local_value)):
-                diffs += [f"\t{key_name}[*]: {_value} -> _" for _value in _deletes]
+                diffs += [f"{key_name}[*]: {_value} -> _" for _value in _deletes]
             return "\n".join(diffs)
 
         if local_value == dynamodb_value:
