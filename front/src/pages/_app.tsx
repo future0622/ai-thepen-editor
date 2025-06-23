@@ -34,6 +34,14 @@ const App = () => {
           const availableModels = await ModelRequest.getAvailableModels(email);
           console.log("Available Models:", availableModels);
           const availableLoraModels = availableModels.find((model) => model.model_type === "loras");
+          // sort models by model_order, artist_order, title_order
+          availableLoraModels?.model_params.sort((a, b) => {
+            return (
+              a.params.model_order - b.params.model_order ||
+              a.params.artist_order - b.params.artist_order ||
+              a.params.title_order - b.params.title_order
+            );
+          });
           setAvailableLoraModels(availableLoraModels?.model_params || []);
         } catch (error) {
           console.error("Error fetching available models:", error);
