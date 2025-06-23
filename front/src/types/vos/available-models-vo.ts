@@ -8,5 +8,8 @@ export type AvailableModelVO = {
     artist: string;
     checkpoint_file_name: string;
     trigger_words: string; /// csv
+    model_order: number;
+    artist_order: number;
+    title_order: number;
   };
 };
