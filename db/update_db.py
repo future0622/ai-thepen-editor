@@ -48,15 +48,6 @@ class DynamoDBUploader:
 
     def update_group_db(self) -> None:
         """groupDB の更新を実施する"""
-        # admin は全部にアクセス可能
-        target_models = [
-            {"model_id": _row["model_id"], "model_type": _row["model_type"]}
-            for _, _row in self.df_model.iterrows()
-        ]
-        row = {"team_name": "admin", "target_models": target_models}
-        self._update_dynamodb_row(self.db_group, row, ["team_name"])
-
-        # 他の team も更新
         for row in self.df_group.to_dict(orient="records"):
             team_name = row["team_name"]
             target_artists = row["artist_names"].split(",")
