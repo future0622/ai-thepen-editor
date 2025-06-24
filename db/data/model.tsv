@@ -35,4 +35,7 @@ loras	kishida_brother	岸田弟	kishida_brother_v1.1.safetensors	岸田奈美	�
 loras	kishida_mother	岸田母	kishida_mother_v1.1.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida-mother,1girl,solo	4	1	3
 loras	kishida_father	岸田父	kishida_father_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida-father,1boy,solo	4	1	4
 loras	nanami	七海	nanami_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	nanami,1girl,solo	4	1	5
+loras	kishida_color	岸田カラー	kishida_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida,1girl, solo	4	1	6
+loras	kishida_brother_color	岸田弟カラー	kishida_brother_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida_brother, 1boy, solo	4	1	7
+loras	kishida_father_color	岸田父カラー	kishida_father_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida_father, 1boy, solo	4	1	8
 loras	tsubasa	翼	tsubasa_v4.1.safetensors	高橋陽一	キャプテン翼	waiNSFWIllustrious_v80.safetensors	tsubasa,1boy,solo	5	1	1

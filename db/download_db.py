@@ -117,6 +117,9 @@ class DynamoDBDownloader:
         # rename
         df_merge = df_merge.rename({"artist": "artist_names"}, axis=1)
 
+        # カラム区切りにマージする
+        df_merge = df_merge.groupby("team_name").agg(lambda x: ",".join(x))
+
         # 行のソート
         df_merge = df_merge.sort_values(["team_name", "artist_names"], ascending=[True, True]).reset_index()
 
