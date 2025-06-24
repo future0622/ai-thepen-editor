@@ -1,5 +1,7 @@
-import boto3
 from typing import Any
+
+import boto3
+from boto3.dynamodb.conditions import Key
 
 
 class DynamoDBOperator:
@@ -47,20 +49,45 @@ class DynamoDBOperator:
                     values.extend(responses["Responses"][self.table_name])
         return values
 
-    def query(self, options: dict[str, Any]) -> list[dict[str, str]] | dict[str, str] | None:
-        """Query item in DB
-        Args:
-             options: Query options as follows:
-                {
-                    'KeyConditionExpression': Key('model_type').eq("loras"),
-                    'ReturnConsumedCapacity': 'TOTAL',
-                }
-        """
-        response = self.dynamodb_table.query(**options)
-        if "Items" in response:
-            return response["Items"]
+    def read_all(self) -> list[dict[str, Any]]:
+        """Read all items from DB"""
+        items = []
+        response = self.dynamodb_table.scan()
+        items.extend(response.get("Items", []))
 
-        return None
+        start_key = response.get("LastEvaluatedKey", None)
+        while start_key:  # データが 1 MB 以上のときは繰り返し取得
+            response = self.dynamodb_table.scan(ExclusiveStartKey=start_key)
+            items.extend(response.get("Items", []))
+            start_key = response.get("LastEvaluatedKey", None)
+
+        return items
+
+    def query(self, primary_key_name: str, primary_key_value: str) -> list[dict[str, Any]]:
+        """Query item in DB
+
+        Args:
+            primary_key_name: Name of primary key
+            primary_key_value: Value of primary key
+        """
+        items = []
+        response = self.dynamodb_table.query(
+            KeyConditionExpression=Key(primary_key_name).eq(primary_key_value),
+            ReturnConsumedCapacity="TOTAL",
+        )
+        items.extend(response.get("Items", []))
+
+        start_key = response.get("LastEvaluatedKey", None)
+        while start_key:  # データが 1 MB 以上のときは繰り返し取得
+            response = self.dynamodb_table.query(
+                KeyConditionExpression=Key(primary_key_name).eq(primary_key_value),
+                ReturnConsumedCapacity="TOTAL",
+                ExclusiveStartKey=start_key,
+            )
+            items.extend(response.get("Items", []))
+            start_key = response.get("LastEvaluatedKey", None)
+
+        return items
 
     def create(self, item: dict[str, str]) -> None:
         """Create item to DB

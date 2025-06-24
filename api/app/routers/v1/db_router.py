@@ -21,9 +21,9 @@ router = APIRouter(
     responses={404: {"description": "Not found"}},
 )
 
-user_db = DynamoDBOperator(table_name="userDB")
-group_db = DynamoDBOperator(table_name="groupDB")
-model_db = DynamoDBOperator(table_name="modelDB")
+user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
+group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
+model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 
 
 class MLModelParams(BaseModel):

@@ -11,6 +11,7 @@ class DynamoDBOperator:
         """
         Args:
             table_name: Table name of DynamoDB
+            region_name: Region name
         """
         self.table_name = table_name
         self.dynamodb = boto3.resource("dynamodb", region_name=region_name)
@@ -54,9 +55,8 @@ class DynamoDBOperator:
         response = self.dynamodb_table.scan()
         items.extend(response.get("Items", []))
 
-        # データが 1 MB 以上のときは繰り返し取得
         start_key = response.get("LastEvaluatedKey", None)
-        while start_key:
+        while start_key:  # データが 1 MB 以上のときは繰り返し取得
             response = self.dynamodb_table.scan(ExclusiveStartKey=start_key)
             items.extend(response.get("Items", []))
             start_key = response.get("LastEvaluatedKey", None)
@@ -78,11 +78,7 @@ class DynamoDBOperator:
         items.extend(response.get("Items", []))
 
         start_key = response.get("LastEvaluatedKey", None)
-        if start_key is None:
-            return items
-
-        # データが 1 MB 以上のときは繰り返し取得
-        while start_key:
+        while start_key:  # データが 1 MB 以上のときは繰り返し取得
             response = self.dynamodb_table.query(
                 KeyConditionExpression=Key(primary_key_name).eq(primary_key_value),
                 ReturnConsumedCapacity="TOTAL",
