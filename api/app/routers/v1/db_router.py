@@ -63,34 +63,38 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
     # (1) extract team_name from user_id
     try:
         user_group = user_db.read(key={"user_id": user_id})
-        if user_group and "team_name" in user_group:
-            team_name = user_group["team_name"]
+        if user_group:
+            team_name = user_group.get("team_name", "other")
         else:
             team_name = "other"
-            logger.error("cannot extract team_name from user_id")
+            logger.error(f"Cannot extract team_name: user_id={user_id}")
     except Exception as e:
         team_name = "other"
         logger.error(repr(e))
 
-    # (2) extract target_models from team_name
     try:
-        group_models = group_db.read(key={"team_name": team_name})
-        if group_models and "target_models" in group_models:
-            target_models = group_models["target_models"]
-        else:
-            logger.error("cannot extract model_ids from team_name")
-            return response
-    except Exception as e:
-        logger.error(repr(e))
-        detail = DBRouterResponseBodyFail(
-            error_message=str(e),
-            error_cause=e.__class__.__name__,
-        ).model_dump()
-        raise HTTPException(status_code=500, detail=detail)
+        if team_name == "admin":
+            # skip: (2) extract target_models from team_name
 
-    # (3) extract model_params from list of model_ids
-    try:
-        model_params = model_db.reads(keys=target_models)
+            # (3) extract model_params from list of model_ids
+            model_params = model_db.read_all()
+
+        else:
+            # (2) extract target_models from team_name
+            group_models = group_db.read(key={"team_name": team_name})
+
+            if not group_models:
+                logger.error(f"Not found: team_name={team_name}")
+                return response
+
+            target_models = group_models.get("target_models")
+            if not target_models:
+                logger.error(f"Cannot extract target_models: team_name={team_name}")
+                return response
+
+            # (3) extract model_params from list of model_ids
+            model_params = model_db.reads(keys=target_models)
+
     except Exception as e:
         logger.error(repr(e))
         detail = DBRouterResponseBodyFail(
@@ -101,8 +105,10 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
 
     # extract model parameters
     model_params_per_type = defaultdict(list)
+
     for model_param in model_params:
-        model_params_per_type[model_param["model_type"]].append(MLModelParams(**model_param))
+        if model_type := model_param.get("model_type"):
+            model_params_per_type[model_type].append(MLModelParams(**model_param))
 
     response.available_models = [
         MLModelParamsPerType(model_type=model_type, model_params=model_params)
