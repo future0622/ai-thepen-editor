@@ -15,4 +15,11 @@ export const FileUtil = {
     const blob = this.dataURLToBlob(dataURL);
     return new File([blob], fileName, { type: blob.type });
   },
+
+  async isPngFile(file: File): Promise<boolean> {
+    const arrayBuffer = await file.slice(0, 8).arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+    const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return pngSignature.every((byte, index) => uint8Array[index] === byte);
+  },
 };
