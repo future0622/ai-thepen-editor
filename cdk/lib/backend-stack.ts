@@ -308,10 +308,10 @@ export class ComfyuiEcs extends Construct {
     });
 
     // Auto Scaling Group
-    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "g6e.xlarge";
+    const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "g6e.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 1;
     const maxCapacity = props.env === "dev" ? 1 : 3;
-    const memoryReservationMiB = props.env === "dev" ? 15360 : 30720;
+    const memoryReservationMiB = props.env === "dev" ? 15360 : 63488; // 15 GB / 62 GB
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
       vpc: props.vpc,
