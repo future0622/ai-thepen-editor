@@ -4,7 +4,7 @@ from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from app.types.enum import ControlNetModelEnum, LoraModelEnum, ScaleEnum
-from app.routers.dependencies import auth, generating_service, upscale_service
+from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service
 from app.shared.utils.file_util import write_zip
 
 
@@ -93,7 +93,7 @@ async def operate_generating(
     prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
     negative_prompt: Annotated[Optional[str], Form(description="ネガティブプロンプト")] = None,
     place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
-    boldness: Annotated[float, Form(description="強調度")] = 1.0,
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
 ) -> StreamingResponse:
     """
@@ -108,7 +108,7 @@ async def operate_generating(
     - **prompt**: プロンプト
     - **negative_prompt**: ネガティブプロンプト
     - **place_in_panel**: パネルに配置するか
-    - **boldness**: 強調度
+    - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
     """
 
@@ -151,3 +151,108 @@ async def operate_generating(
         raise e
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+
+@router.post(
+    path="/partial_correction",
+    summary="部分修正",
+    description="画像の部分修正を行うAPI。指定された領域の顔を修正し、結果を返します。",
+    response_description="修正された画像ファイルと設定のzip",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "description": "修正された画像ファイルと設定のzip",
+            "content": {
+                "application/zip": {
+                    "example": {
+                        "filename": "fixed_images.zip",
+                        "content_type": "application/zip",
+                    }
+                }
+            }
+        },
+    }
+)
+async def operate_partial_correction(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
+    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    control_net_model: Annotated[str, Form(description="コントロールネットのモデル")],
+    lora_model: Annotated[LoraModelEnum, Form(description="LoRAモデル")],
+    points: Annotated[str, Form(description="修正対象の座標ポイント（JSON形式）")],
+    control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1,
+    lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
+    seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
+    num: Annotated[int, Form(description="生成する画像の数")] = 1,
+    ref_image: Annotated[Optional[UploadFile], File(description="参照画像ファイル")] = None,
+    prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
+    negative_prompt: Annotated[Optional[str], Form(description="ネガティブプロンプト")] = None,
+    place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
+    cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+) -> StreamingResponse:
+    """
+    画像の部分修正を行うAPI。指定された領域を修正し、結果を返します。
+    - **upload_file**: 処理する画像ファイル
+    - **control_net_model**: コントロールネットのモデル
+    - **control_net_strength**: コントロールネットの強度
+    - **lora_strength**: LoRAの強度
+    - **seed_value**: シード値
+    - **num**: 生成する画像の数
+    - **prompt**: プロンプト
+    - **negative_prompt**: ネガティブプロンプト
+    - **boldness**: 線の太さ
+    - **points**: 修正対象の座標ポイント（JSON形式）
+    - **ref_image**: 参照画像ファイル
+    - **place_in_panel**: パネルに配置するか
+    - **cropped_area_json**: クロップ領域のJSON
+    - **lora_model**: LoRAモデル
+    """
+
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        int_points: list[int] = json.loads(points)
+        prompt_tags = prompt.split(",") if prompt is not None else []
+        negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+
+        ref_image_file_data = ref_image.file if ref_image is not None else None
+        ref_image_filename = ref_image.filename if ref_image is not None else None
+
+        if cropped_area_json is not None:
+            cropped_area: list[float] = json.loads(cropped_area_json)
+            cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        else:
+            cropped_int_area = None
+
+        output_filepaths = await face_inpaint_service.face_inpaint(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            num=num,
+            points=int_points,
+            control_net_model=control_net_model,
+            control_net_strength=control_net_strength,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            prompt_tags=prompt_tags,
+            negative_prompt_tags=negative_prompt_tags,
+            boldness=boldness,
+            place_in_panel=place_in_panel,
+            cropped_int_area=cropped_int_area,
+            ref_image_file_data=ref_image_file_data,
+            ref_image_filename=ref_image_filename,
+            lora_model=lora_model,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
