@@ -49,10 +49,6 @@ const FixingToolContent = () => {
 
   const handleOperateFixing = async () => {
     if (!currentInputImage?.file) return;
-    if (fixingRequestParams.points.length === 0) {
-      alert("塗りつぶし対象が選択されていません。");
-      return;
-    }
     setFixingProcess((prev) => ({
       ...prev,
       progress: 0,
