@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import shutil
@@ -5,6 +6,7 @@ import uuid
 import zipfile
 from io import BytesIO
 from typing import Optional, Annotated
+from pydantic import BaseModel, Field
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
@@ -70,6 +72,10 @@ async def write_zip(filepaths: list[str]) -> BytesIO:
     zip_buffer.seek(0)
     return zip_buffer
 
+class CropResponseBody(BaseModel):
+    file_data: str = Field(description="Base64エンコードされた画像データ")
+    original_size: tuple[int, int] = Field(description="元の画像のサイズ")
+    filename: str = Field(description="出力ファイル名")
 
 @router.post("/crop")
 async def operate_crop(
@@ -83,9 +89,19 @@ async def operate_crop(
         if crop_area is not None:
             crop_area: list[float] = json.loads(crop_area)  # JSON文字列をリストに変換
             crop_area = tuple(int(abs(i)) for i in crop_area)
-        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
-        response = FileResponse(path=output_filepath)
-        return response
+        output_filepath, original_size = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
+        print(f"output_filepath: {output_filepath}, original_size: {original_size}")
+        
+        with open(output_filepath, "rb") as f:
+            file_data = f.read()
+        
+        file_base64 = base64.b64encode(file_data).decode("utf-8")
+        
+        return CropResponseBody(
+            file_data=file_base64,
+            original_size=original_size,
+            filename=os.path.basename(output_filepath)
+        )
     except Exception as e:
         raise e
     finally:
@@ -313,13 +329,19 @@ async def operate_placing(
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
     cropped_area_json: str = Form(...),
+    original_size_json: Optional[str] = Form(None),  # 元の画像のサイズを受け取る
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
         cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
         cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        if original_size_json is not None:
+            original_size_float: list[float] = json.loads(original_size_json)
+            original_size = tuple(int(abs(i)) for i in original_size_float)
+        else:
+            original_size = None
         output_filepath = await placing_service.place(
-            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area
+            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area, original_size
         )
         response = FileResponse(path=output_filepath)
         return response

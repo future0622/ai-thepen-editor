@@ -32,9 +32,10 @@ class CropService:
             """
         )
         start = time.time()
-        penclient.cropping(input_filepath, crop_area, output_filepath, output_filepath_image_with_bounds)
+        res = penclient.cropping(input_filepath, crop_area, output_filepath, output_filepath_image_with_bounds)
+        original_size = res[3]
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished cropping, it took about {elapsed_time} ########")
 
-        return output_filepath
+        return output_filepath, original_size

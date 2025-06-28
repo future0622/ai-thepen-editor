@@ -41,6 +41,7 @@ const PlacingToolContent = () => {
         accessToken,
         currentInputImage.file,
         currentInputImage.croppedArea,
+        currentInputImage.originalSize,
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -52,6 +53,7 @@ const PlacingToolContent = () => {
       }
       const imageUrl = URL.createObjectURL(placingImage);
       const file = new File([placingImage], currentInputImage.file.name, { type: placingImage.type });
+      console.log(currentInputImage);
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
@@ -61,6 +63,7 @@ const PlacingToolContent = () => {
           operation: EditorMenu.placing,
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
+          originalSize: currentInputImage.originalSize,
           config: null,
           filledImage: null,
         },

@@ -39,6 +39,7 @@ const RightSidebar: FC = () => {
       file: selectedHistory.file,
       url: selectedHistory.contentUrl,
       croppedArea: selectedHistory.croppedArea,
+      originalSize: selectedHistory.originalSize,
     });
 
     // 切り抜き済みの場合は切り抜きコマに対応するチェック

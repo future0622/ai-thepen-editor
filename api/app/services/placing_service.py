@@ -20,6 +20,7 @@ class PlacingService:
         file_name: str,
         tmp_folder_path: str,
         cropped_int_area: tuple[int, int, int, int],
+        original_size: tuple[int, int] | None = None,
     ) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         name, ext = os.path.splitext(file_name)
@@ -34,7 +35,7 @@ class PlacingService:
             """
         )
         start = time.time()
-        penclient.placing(input_filepath, cropped_int_area, output_filepath)
+        penclient.placing(input_filepath, cropped_int_area, output_filepath, original_size)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Placing, it took about {elapsed_time} ########")

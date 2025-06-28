@@ -93,6 +93,7 @@ const GeneratingToolContent = () => {
         file: file,
         isSelecting: false,
         croppedArea: currentInputImage.croppedArea,
+        originalSize: currentInputImage.originalSize,
         operation: EditorMenu.generate,
         createdAt: new Date().toISOString(),
         config: outputConfig,

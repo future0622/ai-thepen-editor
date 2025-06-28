@@ -41,6 +41,7 @@ const BaseImageUploadButton = () => {
         isSelecting: true,
         operation: EditorMenu.upload,
         croppedArea: currentImage?.croppedArea || null,
+        originalSize: currentImage?.originalSize || null,
         createdAt: new Date().toISOString(),
         config: null,
         filledImage: null,
@@ -52,6 +53,7 @@ const BaseImageUploadButton = () => {
       file: file,
       url: previewUrl,
       croppedArea: currentImage?.croppedArea || null,
+      originalSize: currentImage?.originalSize || null,
     }));
     restFixingDrawLine();
     restFaceInpaintDrawLine();

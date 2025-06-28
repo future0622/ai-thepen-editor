@@ -117,6 +117,7 @@ const FaceInpaintToolContent = () => {
         operation: EditorMenu.faceInpaint,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
+        originalSize: currentInputImage.originalSize,
         config: outputConfig.config,
         filledImage: outputConfig.filledImageUrl,
       },

@@ -90,6 +90,7 @@ const MinorAdjustToolContent = () => {
           operation: EditorMenu.minorAdjust,
           createdAt: new Date().toISOString(),
           croppedArea: currentInputImage.croppedArea,
+          originalSize: currentInputImage.originalSize,
           config: null,
           filledImage: null,
         },
