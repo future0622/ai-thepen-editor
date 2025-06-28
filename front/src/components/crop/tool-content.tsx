@@ -69,8 +69,8 @@ const CropToolContent = () => {
         }));
         return;
       }
-      const imageUrl = URL.createObjectURL(croppedImage);
-      const file = new File([croppedImage], currentInputImage.file.name, { type: croppedImage.type });
+      const imageUrl = URL.createObjectURL(croppedImage.blob);
+      const file = new File([croppedImage.blob], currentInputImage.file.name, { type: croppedImage.blob.type });
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
@@ -79,6 +79,7 @@ const CropToolContent = () => {
           isSelecting: false,
           operation: EditorMenu.crop,
           croppedArea: cropRequestParams.cropTargetRect,
+          originalSize: croppedImage.originalSize,
           createdAt: new Date().toISOString(),
           config: null,
           filledImage: null,

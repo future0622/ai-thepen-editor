@@ -5,7 +5,7 @@ import { useSetRecoilState } from "recoil";
 import Loading from "../components/common/loading";
 // biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
 import { ModelRequest } from "../requests/model-request";
-import { availableLoraModelsState } from "../states/global-state";
+import { availableLoraModelsState, userTeamState } from "../states/global-state";
 import Error from "./error";
 import Login from "./login";
 import Main from "./main";
@@ -19,6 +19,7 @@ const App = () => {
     const { isLoading, isAuthenticated, getAccessTokenSilently, user } = useAuth0();
     const navigate = useNavigate();
     const setAvailableLoraModels = useSetRecoilState(availableLoraModelsState);
+    const setUserTeam = useSetRecoilState(userTeamState);
 
     useEffect(() => {
       const checkToken = async () => {
@@ -32,7 +33,6 @@ const App = () => {
       const getAndSetAvailableModels = async (email: string) => {
         try {
           const availableModels = await ModelRequest.getAvailableModels(email);
-          console.log("Available Models:", availableModels);
           const availableLoraModels = availableModels.find((model) => model.model_type === "loras");
           // sort models by model_order, artist_order, title_order
           availableLoraModels?.model_params.sort((a, b) => {
@@ -43,6 +43,8 @@ const App = () => {
             );
           });
           setAvailableLoraModels(availableLoraModels?.model_params || []);
+          const team = await ModelRequest.getUserTeam(email);
+          setUserTeam(team);
         } catch (error) {
           console.error("Error fetching available models:", error);
           navigate("/error");

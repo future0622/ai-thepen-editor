@@ -2,7 +2,6 @@ import type {
   CharaGeneratingControlNetModelOptions,
   ElementaryBodyType,
   FaceInpaintControlNetModelOptions,
-  FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
@@ -24,13 +23,9 @@ export type TaggingRequestParams = {
 
 export type FixingRequestParams = {
   num: number;
-  controlNetModel: FixingControlNetModelOptions;
-  controlNetStrength: number; // 0-1
   currentLineWidth: number; // 10-80
   prompt: string;
-  negativePrompt: string;
   points: number[];
-  oftenUsePrompts: string[];
 };
 
 export type MinorAdjustParams = {

@@ -13,15 +13,34 @@ import type {
 import { AxiosUtil } from "../utils/axios-util";
 
 export const AIProcessRequest = {
-  async crop(accessToken: string, imageFile: File, requestParams: CropRequestParams): Promise<Blob> {
-    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+  async crop(
+    accessToken: string,
+    imageFile: File,
+    requestParams: CropRequestParams,
+  ): Promise<{ blob: Blob; originalSize: [number, number] }> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     if (requestParams.cropTargetRect) formData.append("crop_area", JSON.stringify(requestParams.cropTargetRect));
-    const response = await axios.post<Blob>("/operate/crop", formData).catch(() => {
-      throw new Error("Failed to crop");
-    });
-    return response.data;
+    const response = await axios
+      .post<{ file_data: string; original_size: [number, number]; filename: string }>("/operate/crop", formData)
+      .catch(() => {
+        throw new Error("Failed to crop");
+      });
+
+    // base64をBlobに変換
+    const byteCharacters = atob(response.data.file_data);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: "image/png" });
+
+    return {
+      blob,
+      originalSize: response.data.original_size,
+    };
   },
   async upscale(accessToken: string, imageFile: File, requestParams: UpscaleRequestParams): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
@@ -54,18 +73,11 @@ export const AIProcessRequest = {
   },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = "";
-    if (requestParams.prompt) prompts += `${requestParams.prompt},`;
-    if (oftenUsePrompts) prompts += `${oftenUsePrompts}`;
+    const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
-    formData.append("control_net_model", requestParams.controlNetModel);
-    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("prompt", prompts);
-    formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("points", JSON.stringify(requestParams.points));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
@@ -188,11 +200,20 @@ export const AIProcessRequest = {
     }
     return { images: imageFiles, config: configJson, filled: filledImageUrl };
   },
-  async placing(accessToken: string, imageFile: File, croppedArea: [number, number, number, number]): Promise<Blob> {
+  async placing(
+    accessToken: string,
+    imageFile: File,
+    croppedArea: [number, number, number, number],
+    originalSize: [number, number] | null,
+  ): Promise<Blob> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    console.log("originalSize", originalSize);
+    if (originalSize) {
+      formData.append("original_size", JSON.stringify(originalSize));
+    }
     const response = await axios.post<Blob>("/operate/placing", formData).catch(() => {
       throw new Error("Failed to placing");
     });

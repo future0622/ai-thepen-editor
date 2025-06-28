@@ -59,6 +59,7 @@ export const ThreeDView: React.FC<ThreeDViewProps> = ({ onLoadModel, exposeSaveI
           isSelecting: false,
           operation: EditorMenu.poseExtraction,
           croppedArea: null,
+          originalSize: null,
           createdAt: new Date().toISOString(),
           config: null,
           filledImage: null,

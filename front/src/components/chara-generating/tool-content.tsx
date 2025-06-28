@@ -98,6 +98,7 @@ const CharaGeneratingToolContent = () => {
         file: file,
         isSelecting: false,
         croppedArea: currentInputImage.croppedArea,
+        originalSize: currentInputImage.originalSize,
         operation: EditorMenu.charaGenerating,
         createdAt: new Date().toISOString(),
         config: outputConfig,

@@ -53,6 +53,8 @@ class GeneratingService:
             place_in_panel: {place_in_panel}, 
             boldness: {boldness}, 
             cropped_int_area: {cropped_int_area} 
+            checkpoint_file_name: {checkpoint_file_name},
+            lora_file_name: {lora_file_name},
             """
         )
 

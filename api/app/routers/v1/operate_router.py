@@ -1,10 +1,12 @@
+import base64
 import json
 import os
 import shutil
 import uuid
 import zipfile
 from io import BytesIO
-from typing import Optional
+from typing import Optional, Annotated
+from pydantic import BaseModel, Field
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
@@ -22,6 +24,8 @@ from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
+from app.types.enum import ControlNetModelEnum
+
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -68,6 +72,10 @@ async def write_zip(filepaths: list[str]) -> BytesIO:
     zip_buffer.seek(0)
     return zip_buffer
 
+class CropResponseBody(BaseModel):
+    file_data: str = Field(description="Base64エンコードされた画像データ")
+    original_size: tuple[int, int] = Field(description="元の画像のサイズ")
+    filename: str = Field(description="出力ファイル名")
 
 @router.post("/crop")
 async def operate_crop(
@@ -81,9 +89,19 @@ async def operate_crop(
         if crop_area is not None:
             crop_area: list[float] = json.loads(crop_area)  # JSON文字列をリストに変換
             crop_area = tuple(int(abs(i)) for i in crop_area)
-        output_filepath = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
-        response = FileResponse(path=output_filepath)
-        return response
+        output_filepath, original_size = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
+        print(f"output_filepath: {output_filepath}, original_size: {original_size}")
+        
+        with open(output_filepath, "rb") as f:
+            file_data = f.read()
+        
+        file_base64 = base64.b64encode(file_data).decode("utf-8")
+        
+        return CropResponseBody(
+            file_data=file_base64,
+            original_size=original_size,
+            filename=os.path.basename(output_filepath)
+        )
     except Exception as e:
         raise e
     finally:
@@ -149,17 +167,13 @@ async def operate_fixing(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
-    control_net_model: str = Form(...),
-    control_net_strength: float = Form(...),
     num: int = Form(...),
     points: str = Form(...),
     prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
     prompt_tags = prompt.split(",") if prompt is not None else []
-    negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
         output_filepaths = await fixing_service.fixing(
             upload_file.file,
@@ -167,10 +181,7 @@ async def operate_fixing(
             tmp_folder_path,
             num,
             int_points,
-            control_net_model,
-            control_net_strength,
             prompt_tags,
-            negative_prompt_tags,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -188,21 +199,20 @@ async def operate_fixing(
 @router.post("/generating")
 async def operate_generating(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Security(auth.verify),
-    upload_file: UploadFile = File(...),
-    control_net_model: str = Form(...),
-    control_net_strength: float = Form(...),
-    lora_strength: float = Form(...),
-    seed_value: int = Form(...),
-    num: int = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
-    place_in_panel: bool = Form(...),
-    boldness: float = Form(...),
-    cropped_area_json: Optional[str] = Form(None),
+    auth0_user_id: Annotated[str, Security(auth.verify)],
+    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    control_net_model: Annotated[ControlNetModelEnum, Form(description="コントロールネットのモデル")],
+    control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
+    lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
+    seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
+    num: Annotated[int, Form(description="生成する画像の数")] = 1,
+    prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
+    negative_prompt: Annotated[Optional[str], Form(description="ネガティブプロンプト")] = None,
+    place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
+    cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
     checkpoint_file_name: str = Form(None),
     lora_file_name: str = Form(None),
-    lora_model: str = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -229,7 +239,6 @@ async def operate_generating(
             cropped_int_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
-            lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -320,13 +329,19 @@ async def operate_placing(
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
     cropped_area_json: str = Form(...),
+    original_size_json: Optional[str] = Form(None),  # 元の画像のサイズを受け取る
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
         cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
         cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        if original_size_json is not None:
+            original_size_float: list[float] = json.loads(original_size_json)
+            original_size = tuple(int(abs(i)) for i in original_size_float)
+        else:
+            original_size = None
         output_filepath = await placing_service.place(
-            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area
+            upload_file.file, upload_file.filename, tmp_folder_path, cropped_int_area, original_size
         )
         response = FileResponse(path=output_filepath)
         return response
@@ -397,7 +412,7 @@ async def operate_pose_extract(
     upload_file: UploadFile = File(...),
     return_fbx: bool = Form(True),
     return_glb: bool = Form(True),
-    model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
+    pose_model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
     append_job_id: bool = Form(True),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -408,7 +423,7 @@ async def operate_pose_extract(
             tmp_folder_path,
             return_fbx,
             return_glb,
-            model_name,
+            pose_model_name,
             append_job_id,
         )
         # 出力ファイルのパスをリストに変換

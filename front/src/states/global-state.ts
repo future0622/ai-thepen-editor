@@ -8,7 +8,6 @@ import {
   DEFAULT_UPSCALE,
   ElementaryBodyType,
   FaceInpaintControlNetModelOptions,
-  FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
@@ -149,7 +148,13 @@ export const mainContentWidthState = atom<number>({
 });
 
 export const currentInputImageState = atom<
-  { file: File; url: string; croppedArea: [number, number, number, number] | null } | undefined
+  | {
+      file: File;
+      url: string;
+      croppedArea: [number, number, number, number] | null;
+      originalSize: [number, number] | null;
+    }
+  | undefined
 >({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
   default: undefined,
@@ -181,14 +186,10 @@ export const taggingParamsState = atom<TaggingRequestParams>({
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
-    controlNetModel: FixingControlNetModelOptions.name2lineart_v2_0,
-    controlNetStrength: 0.7,
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
     points: [],
-    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
-    oftenUsePrompts: [],
   },
 });
 
@@ -338,4 +339,9 @@ export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
 export const availableLoraModelsState = atom<AvailableModelVO[]>({
   key: RECOIL_ATOM_KEYS.AVAILABLE_LORA_MODELS,
   default: [],
+});
+
+export const userTeamState = atom<string>({
+  key: RECOIL_ATOM_KEYS.USER_TEAM,
+  default: "",
 });

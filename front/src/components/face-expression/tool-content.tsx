@@ -76,6 +76,7 @@ const FaceExpressionToolContent = () => {
         operation: EditorMenu.faceExpression,
         createdAt: new Date().toISOString(),
         croppedArea: currentInputImage.croppedArea,
+        originalSize: currentInputImage.originalSize,
         config: null,
         filledImage: null,
       },
