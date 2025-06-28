@@ -334,3 +334,8 @@ export const availableLoraModelsState = atom<AvailableModelVO[]>({
   key: RECOIL_ATOM_KEYS.AVAILABLE_LORA_MODELS,
   default: [],
 });
+
+export const userTeamState = atom<string>({
+  key: RECOIL_ATOM_KEYS.USER_TEAM,
+  default: "",
+});

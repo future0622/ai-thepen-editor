@@ -37,6 +37,7 @@ export const RECOIL_ATOM_KEYS = {
   POSE_EXTRACTION_PARAMS: `${ATOM}pose-extraction-params`,
   CHARA_GENERATING_PARAMS: `${ATOM}chara-generating-params`,
   AVAILABLE_LORA_MODELS: `${ATOM}available-lora-models`,
+  USER_TEAM: `${ATOM}user-team`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

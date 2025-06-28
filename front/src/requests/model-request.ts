@@ -13,4 +13,15 @@ export const ModelRequest = {
         throw error;
       });
   },
+  getUserTeam: async (email: string): Promise<string> => {
+    return AxiosUtil.createBase()
+      .get(`/db/fetch_user_team/${email}`)
+      .then((response) => {
+        return response.data.team_name || "other";
+      })
+      .catch((error) => {
+        console.error("Error fetching user team:", error);
+        throw error;
+      });
+  },
 };

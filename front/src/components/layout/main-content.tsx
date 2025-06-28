@@ -11,6 +11,7 @@ import {
   currentOutputImageState,
   leftSideMenuState,
   rightSideMenuState,
+  userTeamState,
 } from "../../states/global-state";
 import {
   EditorMenu,
@@ -76,6 +77,7 @@ const MainContent: React.FC<{
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
+  const userTeam = useRecoilValue(userTeamState);
 
   const resetState = () => {
     setCurrentOutputImage(undefined);
@@ -108,8 +110,8 @@ const MainContent: React.FC<{
       <Box sx={{ overflowX: "auto", width: "100%" }}>
         <Tabs value={parentTab} onChange={(_, newValue) => onChangeParentTab(newValue)}>
           <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
-          <Tab value={ParentTab.beta1} label={ParentTabLabel.get(ParentTab.beta1)} />
-          <Tab value={ParentTab.beta2} label={ParentTabLabel.get(ParentTab.beta2)} />
+          {userTeam === "admin" && <Tab value={ParentTab.beta1} label={ParentTabLabel.get(ParentTab.beta1)} />}
+          {userTeam === "admin" && <Tab value={ParentTab.beta2} label={ParentTabLabel.get(ParentTab.beta2)} />}
         </Tabs>
 
         {parentTab === ParentTab.main && (
