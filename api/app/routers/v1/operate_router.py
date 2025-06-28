@@ -149,17 +149,13 @@ async def operate_fixing(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
-    control_net_model: str = Form(...),
-    control_net_strength: float = Form(...),
     num: int = Form(...),
     points: str = Form(...),
     prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
     prompt_tags = prompt.split(",") if prompt is not None else []
-    negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
     try:
         output_filepaths = await fixing_service.fixing(
             upload_file.file,
@@ -167,10 +163,7 @@ async def operate_fixing(
             tmp_folder_path,
             num,
             int_points,
-            control_net_model,
-            control_net_strength,
             prompt_tags,
-            negative_prompt_tags,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

@@ -8,7 +8,6 @@ import {
   DEFAULT_UPSCALE,
   ElementaryBodyType,
   FaceInpaintControlNetModelOptions,
-  FixingControlNetModelOptions,
   GeneratingControlNetModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
@@ -181,14 +180,10 @@ export const taggingParamsState = atom<TaggingRequestParams>({
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
-    controlNetModel: FixingControlNetModelOptions.name2lineart_v2_0,
-    controlNetStrength: 0.7,
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
     points: [],
-    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
-    oftenUsePrompts: [],
   },
 });
 

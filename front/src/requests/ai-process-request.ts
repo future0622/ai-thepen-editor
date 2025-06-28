@@ -54,18 +54,11 @@ export const AIProcessRequest = {
   },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = "";
-    if (requestParams.prompt) prompts += `${requestParams.prompt},`;
-    if (oftenUsePrompts) prompts += `${oftenUsePrompts}`;
+    const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
-    formData.append("control_net_model", requestParams.controlNetModel);
-    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("prompt", prompts);
-    formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("points", JSON.stringify(requestParams.points));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
