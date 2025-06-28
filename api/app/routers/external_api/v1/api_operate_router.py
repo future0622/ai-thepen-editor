@@ -180,7 +180,7 @@ async def operate_partial_correction(
     upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
     control_net_model: Annotated[str, Form(description="コントロールネットのモデル")],
     lora_model: Annotated[LoraModelEnum, Form(description="LoRAモデル")],
-    points: Annotated[str, Form(description="修正対象の座標ポイント（JSON形式）")],
+    points: Annotated[str, Form(description="修正対象の座標ポイント([x1, y1, x2, y2, ...]形式)")],
     control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1,
     lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
     seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
@@ -196,18 +196,18 @@ async def operate_partial_correction(
     画像の部分修正を行うAPI。指定された領域を修正し、結果を返します。
     - **upload_file**: 処理する画像ファイル
     - **control_net_model**: コントロールネットのモデル
+    - **lora_model**: LoRAモデル
+    - **points**: 修正対象の座標ポイント([x1, y1, x2, y2, ...]形式)
     - **control_net_strength**: コントロールネットの強度
     - **lora_strength**: LoRAの強度
     - **seed_value**: シード値
     - **num**: 生成する画像の数
+    - **ref_image**: 参照画像ファイル
     - **prompt**: プロンプト
     - **negative_prompt**: ネガティブプロンプト
-    - **boldness**: 線の太さ
-    - **points**: 修正対象の座標ポイント（JSON形式）
-    - **ref_image**: 参照画像ファイル
     - **place_in_panel**: パネルに配置するか
+    - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
-    - **lora_model**: LoRAモデル
     """
 
     tmp_folder_path = await create_tmp_folder()

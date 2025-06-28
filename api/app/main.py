@@ -20,7 +20,7 @@ app.add_middleware(
 
 app.include_router(operate_router.router, include_in_schema=False)
 app.include_router(api_operate_router.router, tags=["外部API処理"])
-app.include_router(db_router.router)
+app.include_router(db_router.router, include_in_schema=False)
 
 
 @app.get("/", include_in_schema=False)
