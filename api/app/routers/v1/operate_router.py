@@ -4,7 +4,7 @@ import shutil
 import uuid
 import zipfile
 from io import BytesIO
-from typing import Optional
+from typing import Optional, Annotated
 
 from app.middlewares.authentication import VerifyToken
 from app.services.crop_service import CropService
@@ -22,6 +22,8 @@ from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
+from app.types.enum import ControlNetModelEnum
+
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -181,21 +183,20 @@ async def operate_fixing(
 @router.post("/generating")
 async def operate_generating(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Security(auth.verify),
-    upload_file: UploadFile = File(...),
-    control_net_model: str = Form(...),
-    control_net_strength: float = Form(...),
-    lora_strength: float = Form(...),
-    seed_value: int = Form(...),
-    num: int = Form(...),
-    prompt: Optional[str] = Form(None),
-    negative_prompt: Optional[str] = Form(None),
-    place_in_panel: bool = Form(...),
-    boldness: float = Form(...),
-    cropped_area_json: Optional[str] = Form(None),
+    auth0_user_id: Annotated[str, Security(auth.verify)],
+    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    control_net_model: Annotated[ControlNetModelEnum, Form(description="コントロールネットのモデル")],
+    control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
+    lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
+    seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
+    num: Annotated[int, Form(description="生成する画像の数")] = 1,
+    prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
+    negative_prompt: Annotated[Optional[str], Form(description="ネガティブプロンプト")] = None,
+    place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
+    cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
     checkpoint_file_name: str = Form(None),
     lora_file_name: str = Form(None),
-    lora_model: str = Form(None),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -222,7 +223,6 @@ async def operate_generating(
             cropped_int_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
-            lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -390,7 +390,7 @@ async def operate_pose_extract(
     upload_file: UploadFile = File(...),
     return_fbx: bool = Form(True),
     return_glb: bool = Form(True),
-    model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
+    pose_model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
     append_job_id: bool = Form(True),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -401,7 +401,7 @@ async def operate_pose_extract(
             tmp_folder_path,
             return_fbx,
             return_glb,
-            model_name,
+            pose_model_name,
             append_job_id,
         )
         # 出力ファイルのパスをリストに変換

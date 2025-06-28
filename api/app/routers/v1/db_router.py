@@ -27,6 +27,8 @@ model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 
 
 class MLModelParams(BaseModel):
+    model_config = {"protected_namespaces": ()}
+    
     model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
     model_id: str = Field(description="モデルのID", examples=["newmadoka"])
     display_name: str = Field(description="フロント画面で表示するモデル名", examples=["新円LoRA"])
@@ -35,6 +37,8 @@ class MLModelParams(BaseModel):
 
 
 class MLModelParamsPerType(BaseModel):
+    model_config = {"protected_namespaces": ()}
+    
     model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
     model_params: list[MLModelParams] = Field(description="タイプに合致するモデルパラメータのリスト")
 
@@ -46,6 +50,10 @@ class DBRouterResponseBodySuccessful(BaseModel):
 class DBRouterResponseBodyFail(BaseModel):
     error_message: str = Field(description="エラーメッセージ")
     error_cause: str = Field(description="エラーの原因")
+
+
+class GetUserTeamResponseBody(BaseModel):
+    team_name: str = Field(description="チーム名")
 
 
 @router.get(
@@ -116,3 +124,26 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
     ]
 
     return response
+
+
+@router.get(
+    path="/fetch_user_team/{email}",
+    responses={
+        200: {"model": GetUserTeamResponseBody, "description": "Successful Response"},
+        500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
+    },
+)
+async def get_user_team(email: str) -> GetUserTeamResponseBody:
+    try:
+        user_data = user_db.read(key={"user_id": email})
+        if user_data and "team_name" in user_data:
+            return GetUserTeamResponseBody(team_name=user_data["team_name"])
+        else:
+            return GetUserTeamResponseBody(team_name="other")
+    except Exception as e:
+        logger.error(repr(e))
+        detail = DBRouterResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
+        raise HTTPException(status_code=500, detail=detail)
