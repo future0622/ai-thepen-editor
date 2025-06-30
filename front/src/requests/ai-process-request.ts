@@ -212,7 +212,7 @@ export const AIProcessRequest = {
     formData.append("cropped_area_json", JSON.stringify(croppedArea));
     console.log("originalSize", originalSize);
     if (originalSize) {
-      formData.append("original_size", JSON.stringify(originalSize));
+      formData.append("original_size_json", JSON.stringify(originalSize));
     }
     const response = await axios.post<Blob>("/operate/placing", formData).catch(() => {
       throw new Error("Failed to placing");
