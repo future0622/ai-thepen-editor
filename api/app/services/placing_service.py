@@ -32,6 +32,7 @@ class PlacingService:
             f"""
             input_filepath: {input_filepath},
             cropped_int_area: {cropped_int_area}
+            original_size: {original_size}
             """
         )
         start = time.time()
