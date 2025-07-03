@@ -14,7 +14,6 @@ import {
   transparentProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import { FileUtil } from "../../utils/file-util";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -31,10 +30,6 @@ const TransparentToolContent = () => {
 
   const handleOperateTransparent = async () => {
     if (!currentInputImage?.file) return;
-    if (!(await FileUtil.isPngFile(currentInputImage.file))) {
-      alert("透過処理はPNG形式の画像のみ対応しています。");
-      return;
-    }
     setPlacingProcess((prev) => ({
       ...prev,
       progress: 0,
