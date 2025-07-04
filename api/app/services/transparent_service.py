@@ -17,6 +17,8 @@ class TransparentService:
     async def transparentize(self, file_data, file_name: str, tmp_folder_path: str) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         name, ext = os.path.splitext(file_name)
+        # extをpngに変換
+        ext = ".png" if ext.lower() not in [".png"] else ext.lower()
         output_filepath = os.path.join(tmp_folder_path, f"{name}_transparent{ext}")
         with open(input_filepath, "wb") as f:
             shutil.copyfileobj(file_data, f)
