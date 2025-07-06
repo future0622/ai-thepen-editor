@@ -22,6 +22,7 @@ import {
   RIGHT_SIDEBAR_WIDTH,
 } from "../../types/const";
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
+import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -92,6 +93,8 @@ const MainContent: React.FC<{
       setTab(EditorMenu.faceExpression);
     } else if (newValue === ParentTab.beta2) {
       setTab(EditorMenu.poseExtraction);
+    } else if (newValue === ParentTab.beta3) {
+      setTab(EditorMenu.charaModelPrediction);
     }
 
     setParentTab(newValue);
@@ -112,6 +115,7 @@ const MainContent: React.FC<{
           <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
           {userTeam === "admin" && <Tab value={ParentTab.beta1} label={ParentTabLabel.get(ParentTab.beta1)} />}
           {userTeam === "admin" && <Tab value={ParentTab.beta2} label={ParentTabLabel.get(ParentTab.beta2)} />}
+          {userTeam === "admin" && <Tab value={ParentTab.beta3} label={ParentTabLabel.get(ParentTab.beta3)} />}
         </Tabs>
 
         {parentTab === ParentTab.main && (
@@ -141,6 +145,11 @@ const MainContent: React.FC<{
           <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
             <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
             <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
+          </Tabs>
+        )}
+        {parentTab === ParentTab.beta3 && (
+          <Tabs value={tab} onChange={(_, newValue) => onChangeTab(newValue)}>
+            <Tab value={EditorMenu.charaModelPrediction} label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)} />
           </Tabs>
         )}
 
@@ -191,6 +200,10 @@ const MainContent: React.FC<{
         ) : EditorMenu.charaGenerating === tab ? (
           <Box p={2}>
             <CharaGeneratingToolContent />
+          </Box>
+        ) : EditorMenu.charaModelPrediction === tab ? (
+          <Box p={2}>
+            <CharaModelPredictionToolContent />
           </Box>
         ) : (
           <></>

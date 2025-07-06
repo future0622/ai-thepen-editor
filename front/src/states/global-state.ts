@@ -345,3 +345,13 @@ export const userTeamState = atom<string>({
   key: RECOIL_ATOM_KEYS.USER_TEAM,
   default: "",
 });
+
+// キャラモデル推定。最大5件の画像をパラメータを受け取る
+export const charaModelPredictionParamsState = atom<{
+  imageUrls: string[];
+}>({
+  key: RECOIL_ATOM_KEYS.CHARA_MODEL_PREDICTION_PARAMS,
+  default: {
+    imageUrls: [],
+  },
+});

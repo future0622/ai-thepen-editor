@@ -38,6 +38,7 @@ export const RECOIL_ATOM_KEYS = {
   CHARA_GENERATING_PARAMS: `${ATOM}chara-generating-params`,
   AVAILABLE_LORA_MODELS: `${ATOM}available-lora-models`,
   USER_TEAM: `${ATOM}user-team`,
+  CHARA_MODEL_PREDICTION_PARAMS: `${ATOM}chara-model-prediction-params`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {
