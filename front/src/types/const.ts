@@ -16,11 +16,13 @@ export enum ParentTab {
   main = "main",
   beta1 = "beta1",
   beta2 = "beta2",
+  beta3 = "beta3",
 }
 export const ParentTabLabel = new Map<ParentTab, string>([
   [ParentTab.main, "メイン機能"],
   [ParentTab.beta1, "試用機能①"],
   [ParentTab.beta2, "試用機能②"],
+  [ParentTab.beta3, "試用機能③"],
 ]);
 
 export enum EditorMenu {
@@ -39,6 +41,8 @@ export enum EditorMenu {
   // beta2
   poseExtraction = "poseExtraction",
   charaGenerating = "charaGenerating",
+  // beta3
+  charaModelPrediction = "charaModelPrediction",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -55,6 +59,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
+  [EditorMenu.charaModelPrediction, "キャラクターモデル推定"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;

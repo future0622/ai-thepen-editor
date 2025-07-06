@@ -6,6 +6,7 @@ import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CharaGeneratingParamPanel from "../chara-generating/param-panel";
+import CharaModelPredictionParamPanel from "../chara-model-prediction/param-panel";
 import CropParamPanel from "../crop/param-panel";
 import FaceExpressionParamPanel from "../face-expression/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
@@ -65,6 +66,8 @@ const LeftSidebar: FC<Props> = ({ type }) => {
           <PoseExtractionParamPanel />
         ) : EditorMenu.charaGenerating === type ? (
           <CharaGeneratingParamPanel />
+        ) : EditorMenu.charaModelPrediction === type ? (
+          <CharaModelPredictionParamPanel />
         ) : (
           <></>
         )}
