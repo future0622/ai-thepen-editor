@@ -111,7 +111,6 @@ const CharaModelPredictionToolContent = () => {
                     alt={`Image ${index + 1}`}
                     style={{
                       width: "100%",
-                      height: "120px",
                       objectFit: "cover",
                       borderRadius: "4px",
                       border: "1px solid #ddd",
