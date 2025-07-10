@@ -41,8 +41,12 @@ Pen-Editor 内で利用する DB について取りまとめた Directory
 |Value|`params`|Dict|モデルのパラメータ（モデルのタイプによって中身は異なる）||
 |Value|`params.artist`|String|作家名 (LoRA のみ)|`三田紀房`|
 |Value|`params.title`|String|漫画名 (LoRA のみ)|`Dr. Eggs`|
+|Value|`params.artist_order`|String|作家の表示順|`2`|
+|Value|`params.title_order`|String|作品名の表示順|`3`|
+|Value|`params.model_order`|String|モデルの表示順|`3`|
 |Value|`params.checkpoint_file_name`|String|チェックポイントの S3 にあるファイル名 (LoRA のみ)|`mita_v3.6-merged.safetensors`|
 |Value|`params.trigger_words`|String|プロンプトとして利用するタグリスト (カンマ区切り)|`a-sensei,1girl,solo`|
+|Value|`params.feature_tags`|List[String]|特徴タグ|`['t-shirt', 'glasses']`|
 
 ## DB の構築方法
 
@@ -84,7 +88,7 @@ AWS コンソールから DynamoDB > 項目を探索 > 編集したいテーブ�
 ### 自動更新の注意点
 
 - TSV ファイルの値をそのまま Upload するため、すでに DynamoDB に存在する項目を削除することはできません。
-  - 値を削除したい場合は、手動更新で削除してください。
+    - 値を削除したい場合は、手動更新で削除してください。
 - dev / prod 環境で TSV ファイルを分けるということはしていないので、基本的には同じ TSV ファイルを参照して更新してください。
 
 ## DB の活用方法
