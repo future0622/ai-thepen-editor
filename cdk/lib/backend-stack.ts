@@ -146,6 +146,16 @@ export class Application extends Construct {
       stringValue: runpodEndpointIdValue,
     });
 
+    const openaiApiKeyValue = process.env.OPENAI_API_KEY;
+    if (!openaiApiKeyValue) {
+      throw new Error("OPENAI_API_KEY is not set");
+    }
+
+    const openaiApiKey = new ssm.StringParameter(this, "OpenaiApiKey", {
+      parameterName: "OPENAI_API_KEY",
+      stringValue: openaiApiKeyValue,
+    });
+
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
     });
@@ -176,6 +186,7 @@ export class Application extends Construct {
         API_KEYS: ecs.Secret.fromSsmParameter(apiKeys),
         RUNPOD_API_KEY: ecs.Secret.fromSsmParameter(runpodAPIKey),
         RUNPOD_ENDPOINT_ID: ecs.Secret.fromSsmParameter(runpodEndpointId),
+        OPENAI_API_KEY: ecs.Secret.fromSsmParameter(openaiApiKey),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
