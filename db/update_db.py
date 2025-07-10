@@ -82,6 +82,14 @@ class DynamoDBUploader:
             processed_row[col] = row.pop(col)
         processed_row["params"] = row
 
+        # リスト形式への変換
+        for list_cols in ["feature_tags"]:
+            target_value = processed_row["params"][list_cols]
+            if isinstance(target_value, str):
+                processed_row["params"][list_cols] = [elem.strip() for elem in target_value.split(",")]
+            else:
+                processed_row["params"][list_cols] = []
+
         return processed_row
 
     def _update_dynamodb_row(
@@ -126,7 +134,7 @@ class DynamoDBUploader:
             self,
             local_row: dict[str, Any],
             dynamodb_row: dict[str, Any],
-            key_name: str = "",
+            key_name: str = "\t",
     ) -> str:
         """差分をわかりやすく表示する
         Args:
@@ -140,7 +148,7 @@ class DynamoDBUploader:
         diffs = []
 
         for _key, local_value in local_row.items():
-            diff = self._create_diff_value(local_value, dynamodb_row.get(_key), f"\t{key_name}.{_key}")
+            diff = self._create_diff_value(local_value, dynamodb_row.get(_key), f"{key_name}.{_key}")
             diffs.append(diff)
         for _key, db_value in dynamodb_row.items():
             if _key in local_row:
@@ -161,20 +169,13 @@ class DynamoDBUploader:
             diff
         """
         if isinstance(local_value, dict):
-            diffs = [
-                self._create_diff_value(_value, dynamodb_value.get(_key), f"{key_name}.{_key}")
-                for _key, _value in local_value.items()
-            ]
-            diffs += [
-                self._create_diff_value(None, _value, f"{key_name}.{_key}")
-                for _key, _value in dynamodb_value.items()
-                if _key not in local_value
-            ]
-            return "\n".join(diff for diff in diffs if diff)
+            return self._create_diff(local_value, dynamodb_value, key_name)
         elif isinstance(local_value, list):
-            if isinstance(local_value[0], dict):
+            if local_value and isinstance(local_value[0], dict):
                 local_value = [", ".join(f"{k}:{v}" for k, v in sorted(dic.items())) for dic in local_value]
                 dynamodb_value = [", ".join(f"{k}:{v}" for k, v in sorted(dic.items())) for dic in dynamodb_value]
+            if not dynamodb_value:
+                dynamodb_value = []
             diffs = []
             if _inserts := (set(local_value) - set(dynamodb_value)):
                 diffs += [f"{key_name}[*]: _ -> {_value}" for _value in _inserts]

@@ -63,6 +63,10 @@ class DynamoDBDownloader:
             data.append(row | params)
         df = pd.DataFrame(data)  # 上書き
 
+        # list 形式はカンマ区切りの string に直す
+        for list_cols in ["feature_tags"]:
+            df[list_cols] = df[list_cols].apply(lambda x: ",".join(x) if isinstance(x, list) else "")
+
         # --- 以降、TSV に吐き出すための順番を整える作業 ---
         # 列のソート
         known_col_names = [
@@ -77,6 +81,7 @@ class DynamoDBDownloader:
             "artist_order",
             "title_order",
             "model_order",
+            "feature_tags",
         ]
         unknown_col_names = set(known_col_names) - set(df.columns)
         ordered_col_names = known_col_names + sorted(unknown_col_names)
