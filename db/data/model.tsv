@@ -1,5 +1,5 @@
 model_type	model_id	display_name	file_name	artist	title	checkpoint_file_name	trigger_words	artist_order	title_order	model_order	feature_tags
-loras	madoka	円	madoka_v2.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	madoka,1boy,solo	1	1	1	
+loras	madoka	円	madoka_v2.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	madoka,1boy,solo	1	1	1	test1,test2
 loras	iwata	岩田	iwata_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	iwata,1girl,solo	1	1	2	
 loras	hamao	浜尾	hamao_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hamao,1boy,solo	1	1	3	
 loras	newmadoka	新円	newmadoka_v3.1.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newmadoka,1boy,solo	1	1	4	
@@ -24,7 +24,7 @@ loras	kajiwara-jun	梶原	kajiwara-jun_v1.2.safetensors	水野ジュンイチロ
 loras	sasaki	佐々木	sasaki_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	sasaki,1girl,solo	2	1	5	
 loras	tsutsuno	筒野	tsutsuno_v2.3.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	tsutsuno,1boy,solo	3	1	1	
 loras	aida	愛田	aida_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	aida,1girl,solo	3	1	2	
-loras	a-sensei	A先生	a-sensei_v1.2.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	a-sensei,1girl,solo	3	1	3	test1,test2
+loras	a-sensei	A先生	a-sensei_v1.2.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	a-sensei,1girl,solo	3	1	3
 loras	b-san	B	b-san_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	b-san,1girl,solo	3	1	4	
 loras	washibuchi	鷲淵	washibuchi_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	washibuchi,1boy,solo	3	1	5	
 loras	sakasaki	坂咲	sakasaki_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	sakasaki,1boy,solo	3	1	6	
