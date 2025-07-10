@@ -1,41 +1,53 @@
-model_type	model_id	display_name	file_name	artist	title	checkpoint_file_name	trigger_words	artist_order	title_order	model_order
-loras	madoka	円	madoka_v2.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	madoka,1boy,solo	1	1	1
-loras	iwata	岩田	iwata_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	iwata,1girl,solo	1	1	2
-loras	hamao	浜尾	hamao_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hamao,1boy,solo	1	1	3
-loras	newmadoka	新円	newmadoka_v3.1.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newmadoka,1boy,solo	1	1	4
-loras	newiwata	新岩田	newiwata_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newiwata,1girl,solo	1	1	5
-loras	newhamao	新浜尾	newhamao_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newhamao,1boy,solo	1	1	6
-loras	nishikawa	西川	nishikawa_v1.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	nishikawa,1girl,solo	1	1	7
-loras	yamazaki	山崎	yamazaki_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	yamazaki,1boy,solo	1	1	8
-loras	kajiwara	梶原	kajiwara_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	kajiwara,1boy,solo	1	1	9
-loras	tsurumi	鶴見	tsurumi_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	tsurumi,1girl,solo	1	1	10
-loras	hirai	平井	hirai_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hirai,1girl,solo	1	1	11
-loras	sakai	酒井	sakai_v1.2.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	sakai,1boy,solo	1	1	12
-loras	mita	三田画風	mita_v3.6.safetensors	三田紀房	Dr.Eggs	waiNSFWIllustrious_v80.safetensors	mita,monochrome	1	1	13
-loras	nijomaru	二条丸	nijomaru_v1.1.safetensors	三田紀房	吉野家	mita_v3.6-merged.safetensors	nijomaru,1boy,solo	1	2	1
-loras	zaizen	財前	zaizen.safetensors	三田紀房	インベスターZ	waiNSFWIllustrious_v80.safetensors	zaizen,1boy,solo	1	3	1
-loras	hajime	ハジメ	hajime_v1.2.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	waiNSFWIllustrious_v80.safetensors	hajime,1boy,solo	2	1	1
-loras	higashiyama	東山	higashiyama_v1.0.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	waiNSFWIllustrious_v80.safetensors	higashiyama,1girl,solo	2	1	2
-loras	tetsuko	テツコ	tetsuko_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	waiNSFWIllustrious_v80.safetensors	tetsuko,1girl,solo	2	1	3
-loras	kajiwara-jun	梶原	kajiwara-jun_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	waiNSFWIllustrious_v80.safetensors	kajiwara-jun,1boy,solo	2	1	4
-loras	sasaki	佐々木	sasaki_v1.0.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	waiNSFWIllustrious_v80.safetensors	sasaki,1girl,solo	2	1	5
-loras	tsutsuno	筒野	tsutsuno_v2.3.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	tsutsuno,1boy,solo	3	1	1
-loras	aida	愛田	aida_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	aida,1girl,solo	3	1	2
-loras	a-sensei	A先生	a-sensei_v1.2.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	a-sensei,1girl,solo	3	1	3
-loras	b-san	B	b-san_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	b-san,1girl,solo	3	1	4
-loras	washibuchi	鷲淵	washibuchi_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	washibuchi,1boy,solo	3	1	5
-loras	sakasaki	坂咲	sakasaki_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	sakasaki,1boy,solo	3	1	6
-loras	marushiro	丸城	marushiro_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	marushiro,1boy,solo	3	1	7
-loras	gajoin	我上院	gajoin_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	gajoin,1boy,solo	3	1	8
-loras	ichima	市真画風	ichima_v1.1.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	ichima,solo	3	1	9
-loras	hiromori	広森	hiromori_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	hiromori,1girl,solo	3	1	10
-loras	hoshikawa	星川	hoshikawa_v1.0.safetensors	市真ケンジ	群脳教室	waiNSFWIllustrious_v80.safetensors	hoshikawa,1boy,solo	3	1	11
-loras	kishida	岸田	kishida_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida,1girl,solo	4	1	1
-loras	kishida_brother	岸田弟	kishida_brother_v1.1.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida-brother,1boy,solo	4	1	2
-loras	kishida_mother	岸田母	kishida_mother_v1.1.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida-mother,1girl,solo	4	1	3
-loras	kishida_father	岸田父	kishida_father_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida-father,1boy,solo	4	1	4
-loras	nanami	七海	nanami_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	nanami,1girl,solo	4	1	5
-loras	kishida_color	岸田カラー	kishida_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida,1girl, solo	4	1	6
-loras	kishida_brother_color	岸田弟カラー	kishida_brother_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida_brother, 1boy, solo	4	1	7
-loras	kishida_father_color	岸田父カラー	kishida_father_color_v1.0.safetensors	岸田奈美	エッセイ漫画	waiNSFWIllustrious_v80.safetensors	kishida_father, 1boy, solo	4	1	8
-loras	tsubasa	翼	tsubasa_v4.1.safetensors	高橋陽一	キャプテン翼	waiNSFWIllustrious_v80.safetensors	tsubasa,1boy,solo	5	1	1
+model_type	model_id	display_name	file_name	artist	title	checkpoint_file_name	trigger_words	artist_order	title_order	model_order	feature_tags
+loras	madoka	円	madoka_v2.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	madoka,1boy,solo	1	1	1	
+loras	iwata	岩田	iwata_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	iwata,1girl,solo	1	1	2	
+loras	hamao	浜尾	hamao_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hamao,1boy,solo	1	1	3	
+loras	newmadoka	新円	newmadoka_v3.1.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newmadoka,1boy,solo	1	1	4	
+loras	newiwata	新岩田	newiwata_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newiwata,1girl,solo	1	1	5	
+loras	newhamao	新浜尾	newhamao_v3.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	newhamao,1boy,solo	1	1	6	
+loras	nishikawa	西川	nishikawa_v1.3.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	nishikawa,1girl,solo	1	1	7	
+loras	yamazaki	山崎	yamazaki_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	yamazaki,1boy,solo	1	1	8	
+loras	kajiwara	梶原	kajiwara_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	kajiwara,1boy,solo	1	1	9	
+loras	tsurumi	鶴見	tsurumi_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	tsurumi,1girl,solo	1	1	10	
+loras	hirai	平井	hirai_v3.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hirai,1girl,solo	1	1	11	
+loras	sakai	酒井	sakai_v1.2.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	sakai,1boy,solo	1	1	12	
+loras	mita	三田画風	mita_v3.6.safetensors	三田紀房	Dr.Eggs	pen_base_v1.0-inference.safetensors	mita,monochrome	1	1	13	
+loras	hongo	本郷	hongo_v1.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	hongo,1boy,solo	1	1	14	
+loras	ebihara	海老原	ebihara_v1.1.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	ebihara, 1boy, solo	1	1	15	
+loras	uchimura	内村	uchimura_v1.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	uchimura,1boy,solo	1	1	16	
+loras	nijomaru	二条丸	nijomaru_v1.2.safetensors	三田紀房	二条丸教授の経営学講座	mita_v3.6-merged.safetensors	nijomaru,1boy,solo	1	2	1	
+loras	zaizen	財前	zaizen.safetensors	三田紀房	インベスターZ	pen_base_v1.0-inference.safetensors	zaizen,1boy,solo	1	3	1	
+loras	hajime	ハジメ	hajime_v1.3.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	hajime,1boy,solo	2	1	1	
+loras	higashiyama	東山	higashiyama_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	higashiyama,1girl,solo	2	1	2	
+loras	tetsuko	テツコ	tetsuko_v1.2.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	tetsuko,1girl,solo	2	1	3	
+loras	kajiwara-jun	梶原	kajiwara-jun_v1.2.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	kajiwara-jun,1boy,solo	2	1	4	
+loras	sasaki	佐々木	sasaki_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	sasaki,1girl,solo	2	1	5	
+loras	tsutsuno	筒野	tsutsuno_v2.3.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	tsutsuno,1boy,solo	3	1	1	
+loras	aida	愛田	aida_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	aida,1girl,solo	3	1	2	
+loras	a-sensei	A先生	a-sensei_v1.2.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	a-sensei,1girl,solo	3	1	3	test1,test2
+loras	b-san	B	b-san_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	b-san,1girl,solo	3	1	4	
+loras	washibuchi	鷲淵	washibuchi_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	washibuchi,1boy,solo	3	1	5	
+loras	sakasaki	坂咲	sakasaki_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	sakasaki,1boy,solo	3	1	6	
+loras	marushiro	丸城	marushiro_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	marushiro,1boy,solo	3	1	7	
+loras	gajoin	我上院	gajoin_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	gajoin,1boy,solo	3	1	8	
+loras	ichima	市真画風	ichima_v1.1.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	ichima,solo	3	1	9	
+loras	hiromori	広森	hiromori_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	hiromori,1girl,solo	3	1	10	
+loras	hoshikawa	星川	hoshikawa_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	hoshikawa,1boy,solo	3	1	11	
+loras	kishida	岸田	kishida_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida,1girl,solo	4	1	1	
+loras	kishida_brother	岸田弟	kishida_brother_v1.1.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida-brother,1boy,solo	4	1	2	
+loras	kishida_mother	岸田母	kishida_mother_v1.1.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida-mother,1girl,solo	4	1	3	
+loras	kishida_father	岸田父	kishida_father_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida-father,1boy,solo	4	1	4	
+loras	nanami	七海	nanami_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	nanami,1girl,solo	4	1	5	
+loras	kishida_color	岸田カラー	kishida_color_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida,1girl, solo	4	1	6	
+loras	kishida_brother_color	岸田弟カラー	kishida_brother_color_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida_brother, 1boy, solo	4	1	7	
+loras	kishida_father_color	岸田父カラー	kishida_father_color_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida_father, 1boy, solo	4	1	8	
+loras	kishida_mother_color	岸田母カラー	kishida_mother_color_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida_mother,1girl,solo	4	1	9	
+loras	tsubasa	翼	tsubasa_v4.1.safetensors	高橋陽一	キャプテン翼	pen_base_v1.0-inference.safetensors	tsubasa,1boy,solo	5	1	1	
+loras	hyugachibi	日向(ミニキャラ)	hyugachibi_v1.0.safetensors	高橋陽一	キャプテン翼	pen_base_v1.0-inference.safetensors	hyugachibi,1boy,solo	5	1	2	
+loras	sady	佐渡島庸平	sady_v1.0.safetensors	コルク	山岡	pen_base_v1.0-inference.safetensors	sady,1boy,solo	6	1	1	
+loras	haga	羽賀	haga_v1.0.safetensors	コルク	山岡	pen_base_v1.0-inference.safetensors	haga,1boy,solo	6	1	2	
+loras	hosinoseiya	ホシノセイヤ	hosinoseiya_v1.0.safetensors	コルク	つのだふむ	pen_base_v1.0-inference.safetensors	hosinoseiya,1boy,solo	6	2	1	
+loras	goto	ゴトウ	goto_v1.0.safetensors	コルク	ごとう隼平	pen_base_v1.0-inference.safetensors	goto,1boy,solo	6	3	1	
+loras	ishiwata	イシワタ	ishiwata_v1.0.safetensors	コルク	羽賀翔一	pen_base_v1.0-inference.safetensors	ishiwata,1boy,solo	6	4	1	
+loras	tanabe	タナベ	tanabe_v1.0.safetensors	コルク	ワタベヒツジ	pen_base_v1.0-inference.safetensors	tanabe,1boy,solo	6	5	1	
+loras	miharu	美春	miharu_v1.0.safetensors	コルク	中山ゆき	pen_base_v1.0-inference.safetensors	miharu,1girl,solo	6	6	1	
