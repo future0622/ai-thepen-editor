@@ -69,7 +69,7 @@ AWS コンソールから DynamoDB > 項目を探索 > 編集したいテーブ�
 1. アクセスポータルから admin のアクセスキーを取得して設定しておく
 2. 必要な Python Package を Install する (すでに Install 済みの場合は不要)
    ```sh
-   $ pip install boto3 pandas
+   $ pip install boto3 pandas termcolor
    ```
 3. 以下を実行し、DynamoDB の値を [db/data](./data) の tsv ファイルへ反映する
    ```sh
