@@ -86,7 +86,7 @@ class DynamoDBUploader:
         for list_cols in ["feature_tags"]:
             target_value = processed_row["params"][list_cols]
             if isinstance(target_value, str):
-                processed_row["params"][list_cols] = [elem.strip() for elem in target_value.split(",")]
+                processed_row["params"][list_cols] = [elem.strip() for elem in target_value.split(",") if elem.strip()]
             else:
                 processed_row["params"][list_cols] = []
 
