@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from termcolor import colored
 
 from lib.dynamodb import DynamoDBOperator
 
@@ -15,6 +16,11 @@ handler.setFormatter(logging.Formatter("%(message)s"))
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 logger.addHandler(handler)
+
+
+def colored_log(text: str, color: str = "red") -> None:
+    colored_text = colored(text, color, attrs=["bold"])
+    logger.info(colored_text)
 
 
 class DynamoDBUploader:
@@ -115,17 +121,17 @@ class DynamoDBUploader:
         elif read_item is None:
             # TSV の行が DynamoDB に存在しない場合: 新規追加する
             if self.dry_run:
-                logger.info(f"{dynamodb_operator.table_name}: [dry rnu][Insert] {primary_key}")
+                colored_log(f"{dynamodb_operator.table_name}: [dry rnu][Insert] {primary_key}", color="blue")
             else:
-                logger.info(f"{dynamodb_operator.table_name}: [Insert] {row}")
+                colored_log(f"{dynamodb_operator.table_name}: [Insert] {row}", color="blue")
                 dynamodb_operator.create(row)
         else:
             diff = self._create_diff(local_row=row, dynamodb_row=read_item)
             if diff:
                 if self.dry_run:
-                    logger.info(f"{dynamodb_operator.table_name}: [dry run][Update] {primary_key}\n{diff}")
+                    colored_log(f"{dynamodb_operator.table_name}: [dry run][Update] {primary_key}\n{diff}")
                 else:
-                    logger.info(f"{dynamodb_operator.table_name}: [Update] {primary_key}\n{diff}")
+                    colored_log(f"{dynamodb_operator.table_name}: [Update] {primary_key}\n{diff}")
                     dynamodb_operator.create(row)
             else:
                 logger.info(f"{dynamodb_operator.table_name}: [No Change] {primary_key}")
