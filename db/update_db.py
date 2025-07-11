@@ -99,10 +99,10 @@ class DynamoDBUploader:
         return processed_row
 
     def _update_dynamodb_row(
-            self,
-            dynamodb_operator: DynamoDBOperator,
-            row: dict[str, Any],
-            primary_key_names: list[str],
+        self,
+        dynamodb_operator: DynamoDBOperator,
+        row: dict[str, Any],
+        primary_key_names: list[str],
     ) -> None:
         """TSV の 1 行におけるアップデートを実施する
 
@@ -137,10 +137,10 @@ class DynamoDBUploader:
                 logger.info(f"{dynamodb_operator.table_name}: [No Change] {primary_key}")
 
     def _create_diff(
-            self,
-            local_row: dict[str, Any],
-            dynamodb_row: dict[str, Any],
-            key_name: str = "\t",
+        self,
+        local_row: dict[str, Any],
+        dynamodb_row: dict[str, Any],
+        key_name: str = "\t",
     ) -> str:
         """差分をわかりやすく表示する
         Args:
@@ -199,9 +199,11 @@ class DynamoDBUploader:
 
 
 def create_parser():
-    parser = argparse.ArgumentParser(description='')
+    parser = argparse.ArgumentParser(description="")
     parser.add_argument(
-        '--dry_run', action="store_true", default=False,
+        "--dry_run",
+        action="store_true",
+        default=False,
         help="If true, only simulation without actual insertion into DynamoDB",
     )
 
