@@ -3,7 +3,7 @@ from typing import Annotated, Optional
 from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
-from app.types.enum import ControlNetModelEnum, LoraModelEnum, ScaleEnum
+from app.types.enum import ControlNetModelEnum, ScaleEnum
 from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service
 from app.shared.utils.file_util import write_zip
 
@@ -85,7 +85,7 @@ async def operate_generating(
     auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
     upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
     control_net_model: Annotated[ControlNetModelEnum, Form(description="コントロールネットのモデル")],
-    lora_model: Annotated[LoraModelEnum, Form(description="LoRAモデル")],
+    lora_model: Annotated[str, Form(description="LoRAモデル")],
     control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
     lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
     seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
@@ -179,7 +179,7 @@ async def operate_partial_correction(
     auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
     upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
     control_net_model: Annotated[str, Form(description="コントロールネットのモデル")],
-    lora_model: Annotated[LoraModelEnum, Form(description="LoRAモデル")],
+    lora_model: Annotated[str, Form(description="LoRAモデル")],
     points: Annotated[str, Form(description="修正対象の座標ポイント([x1, y1, x2, y2, ...]形式)")],
     control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1,
     lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
