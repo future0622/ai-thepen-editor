@@ -58,6 +58,7 @@ export class Application extends Construct {
   constructor(scope: Construct, id: string, props: FargateProps) {
     super(scope, id);
 
+    // variables for container
     const auth0DomainValue = props.env === "dev" ? "thepen-dev.jp.auth0.com" : "thepen-prod.jp.auth0.com";
     const auth0Domain = new ssm.StringParameter(this, "Auth0Domain", {
       parameterName: "AUTH0_DOMAIN",
@@ -68,7 +69,6 @@ export class Application extends Construct {
     if (!auth0ClientIdValue) {
       throw new Error("AUTH0_CLIENT_ID is not set");
     }
-
     const auth0ClientId = new ssm.StringParameter(this, "Auth0ClientId", {
       parameterName: "AUTH0_CLIENT_ID",
       stringValue: auth0ClientIdValue,
@@ -78,7 +78,6 @@ export class Application extends Construct {
     if (!auth0ClientSecretValue) {
       throw new Error("AUTH0_CLIENT_SECRET is not set");
     }
-
     const auth0ClientSecret = new ssm.StringParameter(this, "Auth0ClientSecret", {
       parameterName: "AUTH0_CLIENT_SECRET",
       stringValue: auth0ClientSecretValue,
@@ -88,7 +87,6 @@ export class Application extends Construct {
     if (!replicateApiTokenValue) {
       throw new Error("REPLICATE_API_TOKEN is not set");
     }
-
     const replicateApiToken = new ssm.StringParameter(this, "ReplicateApiToken", {
       parameterName: "REPLICATE_API_TOKEN",
       stringValue: replicateApiTokenValue,
@@ -98,7 +96,6 @@ export class Application extends Construct {
     if (!comfyuiServerAddressValue) {
       throw new Error("COMFYUI_SERVER_ADDRESS is not set");
     }
-
     const comfyuiServerAddress = new ssm.StringParameter(this, "ComfyuiServerAddress", {
       parameterName: "COMFYUI_SERVER_ADDRESS",
       stringValue: comfyuiServerAddressValue,
@@ -120,7 +117,6 @@ export class Application extends Construct {
     if (!apiKeysValue) {
       throw new Error("API_KEYS is not set");
     }
-
     const apiKeys = new ssm.StringParameter(this, "ApiKeys", {
       parameterName: "API_KEYS",
       stringValue: apiKeysValue,
@@ -130,7 +126,6 @@ export class Application extends Construct {
     if (!runpodAPIKeyValue) {
       throw new Error("RUNPOD_API_KEY is not set");
     }
-
     const runpodAPIKey = new ssm.StringParameter(this, "RunpodAPIKey", {
       parameterName: "RUNPOD_API_KEY",
       stringValue: runpodAPIKeyValue,
@@ -140,7 +135,6 @@ export class Application extends Construct {
     if (!runpodEndpointIdValue) {
       throw new Error("RUNPOD_ENDPOINT_ID is not set");
     }
-
     const runpodEndpointId = new ssm.StringParameter(this, "RunpodEndpointId", {
       parameterName: "RUNPOD_ENDPOINT_ID",
       stringValue: runpodEndpointIdValue,
@@ -150,29 +144,29 @@ export class Application extends Construct {
     if (!openaiApiKeyValue) {
       throw new Error("OPENAI_API_KEY is not set");
     }
-
     const openaiApiKey = new ssm.StringParameter(this, "OpenaiApiKey", {
       parameterName: "OPENAI_API_KEY",
       stringValue: openaiApiKeyValue,
     });
 
+    // cluster
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
     });
 
+    // task definition
     const taskDefinition = new ecs.FargateTaskDefinition(this, "TaskDef", {
       memoryLimitMiB: 4096,
       cpu: 1024,
     });
-
-    // 各テーブルへのアクセス権限を付与
+    // task definition に対して各テーブルへのアクセス権限を付与
     props.userTable.grantReadWriteData(taskDefinition.taskRole);
     props.groupTable.grantReadWriteData(taskDefinition.taskRole);
     props.modelTable.grantReadWriteData(taskDefinition.taskRole);
-
-    // S3 フルアクセス権限を追加
+    // task definition に対して S3 フルアクセス権限を追加
     taskDefinition.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
 
+    // container
     const container = taskDefinition.addContainer("Container", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       secrets: {
@@ -190,11 +184,11 @@ export class Application extends Construct {
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
-
     container.addPortMappings({
       containerPort: 8000,
     });
 
+    // certificate
     const certificate = acm.Certificate.fromCertificateArn(
       this,
       "Certificate",
@@ -203,11 +197,13 @@ export class Application extends Construct {
         : "arn:aws:acm:ap-northeast-1:779846790210:certificate/0af1237a-e938-462d-9970-8999dc7617b1",
     );
 
+    // route53
     const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
       hostedZoneId: props.env === "dev" ? "Z093676628Z2RYADJC3Y2" : "Z077265214A8RHZSMM3PN",
       zoneName: "pen-editor.com",
     });
 
+    // load balancer
     const loadBalancedEcsService = new ecsPatterns.ApplicationLoadBalancedFargateService(this, "FargateService", {
       cluster,
       taskDefinition: taskDefinition,
@@ -224,15 +220,12 @@ export class Application extends Construct {
       minCapacity: 1,
       maxCapacity: 8,
     });
-
     scalableTarget.scaleOnCpuUtilization("CpuScaling", {
       targetUtilizationPercent: 60,
     });
-
     scalableTarget.scaleOnMemoryUtilization("MemoryScaling", {
       targetUtilizationPercent: 60,
     });
-
     loadBalancedEcsService.targetGroup.configureHealthCheck({
       path: "/healthz",
     });
