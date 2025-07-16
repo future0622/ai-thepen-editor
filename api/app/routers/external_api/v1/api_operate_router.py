@@ -138,7 +138,7 @@ async def operate_generating(
             cropped_int_area=cropped_int_area,
             checkpoint_file_name=None,
             lora_file_name=None,
-            lora_model=lora_model.value,
+            lora_model=lora_model,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
