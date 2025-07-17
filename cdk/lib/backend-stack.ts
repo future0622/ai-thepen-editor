@@ -165,6 +165,21 @@ export class Application extends Construct {
     props.modelTable.grantReadWriteData(taskDefinition.taskRole);
     // task definition に対して S3 フルアクセス権限を追加
     taskDefinition.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
+    // task definition に対して SSM parameter の操作権限を付与する
+    taskDefinition.taskRole.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: [
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:GetParametersByPath",
+          "ssm:PutParameter",
+          "ssm:DeleteParameter",
+          "ssm:DescribeParameters",
+        ],
+        resources: ["*"],
+      }),
+    );
 
     // container
     const container = taskDefinition.addContainer("Container", {
