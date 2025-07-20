@@ -18,6 +18,7 @@ import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ExecuteButtonContainer from "../common/execute-button-container";
 
 const FaceExpressionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -108,25 +109,26 @@ const FaceExpressionToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {faceExpressionProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={faceExpressionProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={1000}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button
-              sx={{ mx: 1 }}
-              onClick={handleOperateFaceExpression}
-              variant="contained"
-              color="primary"
-              tabIndex={-1}
-            >
-              表情調整を実行
-            </Button>
-          )}
+          <ExecuteButtonContainer>
+            {faceExpressionProcess.isSubmitting ? (
+              <LinerProgressBar
+                currentProgress={faceExpressionProcess.progress}
+                maxProgress={DEFAULT_MAX_PROGRESS}
+                progressMilSec={1000}
+                cancelProcess={cancelProcess}
+                setProgress={setProgress}
+              />
+            ) : (
+              <Button
+                onClick={handleOperateFaceExpression}
+                variant="contained"
+                color="primary"
+                tabIndex={-1}
+              >
+                実行
+              </Button>
+            )}
+          </ExecuteButtonContainer>
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>

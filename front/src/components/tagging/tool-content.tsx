@@ -19,6 +19,7 @@ import {
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS } from "../../types/const";
 import LinerProgressBar from "../common/liner-progress-bar";
+import ExecuteButtonContainer from "../common/execute-button-container";
 
 const TaggingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -88,32 +89,30 @@ const TaggingToolContent = () => {
           <Typography width={"100%"}>タグ付け処理を行います</Typography>
         </Grid>
         <Grid item flexGrow={1} />
-        {taggingProcess.isSubmitting ? (
-          <Box mb={2}>
-            <LinerProgressBar
-              currentProgress={taggingProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={200}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          </Box>
-        ) : (
-          <>
-            <Grid item>
-              <Button onClick={handleOperateTagging} variant="contained" color="primary" tabIndex={-1}>
-                タグ付を実行
-              </Button>
-            </Grid>
-            <Grid item>
-              <Tooltip title="クリップボードにコピー">
-                <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={handleCopyToClipboard}>
-                  コピー
+        <Grid item>
+          <ExecuteButtonContainer>
+            {taggingProcess.isSubmitting ? (
+              <LinerProgressBar
+                currentProgress={taggingProcess.progress}
+                maxProgress={DEFAULT_MAX_PROGRESS}
+                progressMilSec={200}
+                cancelProcess={cancelProcess}
+                setProgress={setProgress}
+              />
+            ) : (
+              <>
+                <Button onClick={handleOperateTagging} variant="contained" color="primary" tabIndex={-1}>
+                  実行
                 </Button>
-              </Tooltip>
-            </Grid>
-          </>
-        )}
+                <Tooltip title="クリップボードにコピー">
+                  <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={handleCopyToClipboard}>
+                    コピー
+                  </Button>
+                </Tooltip>
+              </>
+            )}
+          </ExecuteButtonContainer>
+        </Grid>
       </Grid>
       {currentImage?.url && (
         <Grid container spacing={2} mt={0}>

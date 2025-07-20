@@ -9,6 +9,7 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { charaModelPredictionParamsState } from "../../states/global-state";
 import LinerProgressBar from "../common/liner-progress-bar";
+import ExecuteButtonContainer from "../common/execute-button-container";
 
 const CharaModelPredictionToolContent = () => {
   const isCanceledRef = useRef(false);
@@ -78,25 +79,26 @@ const CharaModelPredictionToolContent = () => {
         </Grid>
         <Grid item flex={1} />
         <Grid item>
-          {progressStatus.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={progressStatus.progress}
-              maxProgress={100}
-              progressMilSec={50}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button
-              sx={{ mx: 1 }}
-              onClick={handleOperateFaceExpression}
-              variant="contained"
-              color="primary"
-              tabIndex={-1}
-            >
-              モデル推定を実行
-            </Button>
-          )}
+          <ExecuteButtonContainer>
+            {progressStatus.isSubmitting ? (
+              <LinerProgressBar
+                currentProgress={progressStatus.progress}
+                maxProgress={100}
+                progressMilSec={50}
+                cancelProcess={cancelProcess}
+                setProgress={setProgress}
+              />
+            ) : (
+              <Button
+                onClick={handleOperateFaceExpression}
+                variant="contained"
+                color="primary"
+                tabIndex={-1}
+              >
+                実行
+              </Button>
+            )}
+          </ExecuteButtonContainer>
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>

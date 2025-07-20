@@ -15,6 +15,7 @@ import { DEFAULT_MAX_PROGRESS } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import ThreeDToolContent from "../pose-extraction/three-d/tool-content";
+import ExecuteButtonContainer from "../common/execute-button-container";
 
 const PoseExtractionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -89,25 +90,26 @@ const PoseExtractionToolContent = () => {
             </Grid>
             <Grid item flex={1} />
             <Grid item>
-              {poseExtractionProcess.isSubmitting ? (
-                <LinerProgressBar
-                  currentProgress={poseExtractionProcess.progress}
-                  maxProgress={DEFAULT_MAX_PROGRESS}
-                  progressMilSec={1000}
-                  cancelProcess={cancelProcess}
-                  setProgress={setProgress}
-                />
-              ) : (
-                <Button
-                  sx={{ mx: 1 }}
-                  onClick={handleOperatePoseExtraction}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
-                  ポーズ抽出を実行
-                </Button>
-              )}
+              <ExecuteButtonContainer>
+                {poseExtractionProcess.isSubmitting ? (
+                  <LinerProgressBar
+                    currentProgress={poseExtractionProcess.progress}
+                    maxProgress={DEFAULT_MAX_PROGRESS}
+                    progressMilSec={1000}
+                    cancelProcess={cancelProcess}
+                    setProgress={setProgress}
+                  />
+                ) : (
+                  <Button
+                    onClick={handleOperatePoseExtraction}
+                    variant="contained"
+                    color="primary"
+                    tabIndex={-1}
+                  >
+                    実行
+                  </Button>
+                )}
+              </ExecuteButtonContainer>
             </Grid>
           </Grid>
           <Grid container spacing={2} mt={1}>

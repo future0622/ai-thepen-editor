@@ -21,10 +21,12 @@ import { availableLoraModelsState, currentInputImageState, faceInpaintParamsStat
 import {
   EditorMenu,
   EditorMenuLabel,
+  LAYOUT_BUTTON_BG_COLOR,
+  LAYOUT_HOVER_COLOR,
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   convertAvailableModelsToLoRaModelGroups,
-  faceInpaintControlNetModelOptionsLabel,
+  faceInpaintControlNetModelOptionsLabel
 } from "../../types/const";
 import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
@@ -111,10 +113,8 @@ const FaceInpaintParamPanel = () => {
             top: 0,
             left: "50%",
             transform: "translate(-50%, -50%)", // 中央揃え
-            backgroundColor: "white",
           }}
           fontWeight={"bold"}
-          color="#3f88c5"
         >
           別の参照画像を使用する
         </Typography>
@@ -122,14 +122,19 @@ const FaceInpaintParamPanel = () => {
         {/* 点線ボックス */}
         <Box
           sx={{
-            border: "2px dashed #3f88c5", // 点線の枠
+            border: `2px dashed ${LAYOUT_BUTTON_BG_COLOR}`, // 点線の枠
             borderRadius: 2, // 角丸
             padding: 3, // 内側の余白
           }}
         >
           {/* アップロードボタン */}
           <Box textAlign={"center"}>
-            <Button color="primary" startIcon={<CloudUploadIcon />} component="label" variant="contained">
+            <Button  sx={{
+              backgroundColor: LAYOUT_BUTTON_BG_COLOR,
+                        "&:hover": {
+                          backgroundColor: LAYOUT_HOVER_COLOR,
+                        },
+            }} startIcon={<CloudUploadIcon />} component="label" variant="contained">
               画像アップロード
               <HiddenFileInput
                 type="file"

@@ -25,6 +25,7 @@ import {
 } from "../../states/global-state";
 import { EditorMenu, ZOOM_RATE } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import InputImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -227,21 +228,7 @@ const CropToolContent = () => {
           <Typography>切り抜き処理を行います</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          {cropProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={cropProcess.progress}
-              maxProgress={90}
-              progressMilSec={100}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
-              切り抜き実行
-            </Button>
-          )}
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         {currentInputImage?.url && (
@@ -295,6 +282,21 @@ const CropToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {cropProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={cropProcess.progress}
+            maxProgress={90}
+            progressMilSec={100}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
     </Fragment>
   );
 };

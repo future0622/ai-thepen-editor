@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
@@ -100,22 +101,6 @@ const UpscaleToolContent = () => {
         <Grid item>
           <Typography width={"100%"}>拡大処理を行います</Typography>
         </Grid>
-        <Grid item flex={1} />
-        <Grid item>
-          {upscaleProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={upscaleProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={250}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
-              拡大処理を実行
-            </Button>
-          )}
-        </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
@@ -132,6 +117,21 @@ const UpscaleToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {upscaleProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={upscaleProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={250}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateUpscale} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
     </Fragment>
   );
 };
