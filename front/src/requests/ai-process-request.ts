@@ -219,7 +219,6 @@ export const AIProcessRequest = {
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("cropped_area_json", JSON.stringify(croppedArea));
-    console.log("originalSize", originalSize);
     if (originalSize) {
       formData.append("original_size_json", JSON.stringify(originalSize));
     }

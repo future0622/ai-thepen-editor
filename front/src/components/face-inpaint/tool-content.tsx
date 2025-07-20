@@ -254,7 +254,7 @@ const FaceInpaintToolContent = () => {
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button onClick={handleResetConfirmLine} variant="outlined" color="primary">
+            <Button onClick={handleResetConfirmLine} variant="outlined" sx={{textColor:"black"}}>
               マスク領域をクリア
             </Button>
           </Grid>

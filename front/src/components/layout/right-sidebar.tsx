@@ -17,7 +17,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import { EditorMenu, EditorMenuLabel, LAYOUT_BG_COLOR, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
 import { DateUtil } from "../../utils/date-util";
 
@@ -102,6 +102,7 @@ const RightSidebar: FC = () => {
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: RIGHT_SIDEBAR_WIDTH,
+          backgroundColor: LAYOUT_BG_COLOR,
         },
       }}
       variant="persistent"

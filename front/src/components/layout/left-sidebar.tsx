@@ -4,7 +4,7 @@ import Toolbar from "@mui/material/Toolbar";
 import type { FC } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
-import { EditorMenu, LEFT_SIDEBAR_WIDTH } from "../../types/const";
+import { EditorMenu, LAYOUT_BG_COLOR, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CharaGeneratingParamPanel from "../chara-generating/param-panel";
 import CharaModelPredictionParamPanel from "../chara-model-prediction/param-panel";
 import CropParamPanel from "../crop/param-panel";
@@ -34,6 +34,7 @@ const LeftSidebar: FC<Props> = ({ type }) => {
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: LEFT_SIDEBAR_WIDTH,
+          backgroundColor: LAYOUT_BG_COLOR,
         },
       }}
       variant="persistent"

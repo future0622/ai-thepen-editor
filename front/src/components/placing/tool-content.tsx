@@ -53,7 +53,6 @@ const PlacingToolContent = () => {
       }
       const imageUrl = URL.createObjectURL(placingImage);
       const file = new File([placingImage], currentInputImage.file.name, { type: placingImage.type });
-      console.log(currentInputImage);
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),

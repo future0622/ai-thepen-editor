@@ -5,6 +5,12 @@ export const MAX_FETCH_LIMIT = 100;
 export const MAX_COUNT_LIMIT = 1000;
 export const MAIN_HEIGHT = "calc(100vh - 48px)";
 export const FILE_SIZE_LIMIT = 1024 * 1024 * 20;
+export const LAYOUT_BG_COLOR = "#000000";
+export const LAYOUT_SIDEBAR_CONTENT_BG_COLOR = "#1a1a1a";
+export const LAYOUT_BUTTON_BG_COLOR = "#424242";
+export const LAYOUT_HOVER_COLOR = "#616161";
+export const LAYOUT_MAIN_CONTENT_BG_COLOR = "#cfcfcfff";
+export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#000000";
 
 export enum APISecurity {
   NONE = "NONE",

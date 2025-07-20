@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { leftSideMenuState, rightSideMenuState } from "../../states/global-state";
+import { LAYOUT_BG_COLOR, LAYOUT_HOVER_COLOR, LAYOUT_SIDEBAR_CONTENT_BG_COLOR } from "../../types/const";
 const DefaultHeader = () => {
   const { logout } = useAuth0();
   const navigate = useNavigate();
@@ -35,6 +36,7 @@ const DefaultHeader = () => {
       position="fixed"
       sx={{
         zIndex: (theme) => theme.zIndex.drawer + 1,
+        backgroundColor: LAYOUT_BG_COLOR
       }}
     >
       <Toolbar variant="dense">
@@ -65,7 +67,16 @@ const DefaultHeader = () => {
         >
           PEN editor
         </Typography>
-        <Button sx={{ width: 100 }} color="primary" onClick={handleLogout}>
+        <Button sx={{
+          width: 120,
+          backgroundColor: LAYOUT_SIDEBAR_CONTENT_BG_COLOR,
+            "&:hover": {
+              backgroundColor: LAYOUT_HOVER_COLOR,
+            },
+          }} 
+          color="primary"
+          onClick={handleLogout}
+        >
           ログアウト
         </Button>
         <IconButton color="inherit" aria-label="open drawer" edge="end" onClick={toggleRightSideMenu}>
