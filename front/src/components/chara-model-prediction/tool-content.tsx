@@ -89,12 +89,7 @@ const CharaModelPredictionToolContent = () => {
                 setProgress={setProgress}
               />
             ) : (
-              <Button
-                onClick={handleOperateFaceExpression}
-                variant="contained"
-                color="primary"
-                tabIndex={-1}
-              >
+              <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
                 実行
               </Button>
             )}

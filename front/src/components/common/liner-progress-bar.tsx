@@ -32,17 +32,17 @@ const LinerProgressBar: React.FC<{
   return (
     <Box display="flex" alignItems="center" mt={1}>
       <Box width="200px" mr={1}>
-        <LinearProgress 
-          variant="determinate" 
+        <LinearProgress
+          variant="determinate"
           value={currentProgress}
           sx={{
             height: 8,
             borderRadius: 4,
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
-            '& .MuiLinearProgress-bar': {
+            backgroundColor: "rgba(0, 0, 0, 0.1)",
+            "& .MuiLinearProgress-bar": {
               borderRadius: 4,
-              backgroundColor: '#575859ff',
-            }
+              backgroundColor: "#575859ff",
+            },
           }}
         />
       </Box>

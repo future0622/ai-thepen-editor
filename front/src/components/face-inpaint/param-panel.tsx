@@ -26,7 +26,7 @@ import {
   OFTEN_USE_PROMPT_SET,
   type OftenUsePromptSetKeyType,
   convertAvailableModelsToLoRaModelGroups,
-  faceInpaintControlNetModelOptionsLabel
+  faceInpaintControlNetModelOptionsLabel,
 } from "../../types/const";
 import { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
@@ -129,12 +129,17 @@ const FaceInpaintParamPanel = () => {
         >
           {/* アップロードボタン */}
           <Box textAlign={"center"}>
-            <Button  sx={{
-              backgroundColor: LAYOUT_BUTTON_BG_COLOR,
-                        "&:hover": {
-                          backgroundColor: LAYOUT_HOVER_COLOR,
-                        },
-            }} startIcon={<CloudUploadIcon />} component="label" variant="contained">
+            <Button
+              sx={{
+                backgroundColor: LAYOUT_BUTTON_BG_COLOR,
+                "&:hover": {
+                  backgroundColor: LAYOUT_HOVER_COLOR,
+                },
+              }}
+              startIcon={<CloudUploadIcon />}
+              component="label"
+              variant="contained"
+            >
               画像アップロード
               <HiddenFileInput
                 type="file"

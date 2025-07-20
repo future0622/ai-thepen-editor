@@ -100,12 +100,7 @@ const PoseExtractionToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperatePoseExtraction}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperatePoseExtraction} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )}
