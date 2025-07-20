@@ -14,7 +14,6 @@ import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
 import {
@@ -83,9 +82,12 @@ const GeneratingParamPanel = () => {
   };
 
   return (
-    <Fragment>
-      <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.generate)}ツール
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.generate)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        切り抜いたネームに対して、オートでペン入れを行います
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />
@@ -307,7 +309,7 @@ const GeneratingParamPanel = () => {
           </Box>
         </Grid>
       </Grid>
-    </Fragment>
+    </Box>
   );
 };
 export default GeneratingParamPanel;

@@ -6,7 +6,6 @@ import Grid from "@mui/material/Grid";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import Typography from "@mui/material/Typography";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { upscaleParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, type UpscaleScaleOptions } from "../../types/const";
@@ -21,9 +20,12 @@ const UpscaleParamPanel = () => {
   };
 
   return (
-    <Fragment>
-      <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.upscale)}ツール
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.upscale)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        オートペン入れしたコマを、拡大します
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />
@@ -47,7 +49,7 @@ const UpscaleParamPanel = () => {
           </FormControl>
         </Grid>
       </Grid>
-    </Fragment>
+    </Box>
   );
 };
 export default UpscaleParamPanel;

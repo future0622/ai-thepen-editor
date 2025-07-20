@@ -112,8 +112,8 @@ const MainContent: React.FC<{
     >
       <Toolbar variant="dense" />
       <Box sx={{ overflowX: "auto", width: "100%" }}>
-        <Tabs 
-          value={parentTab} 
+        <Tabs
+          value={parentTab}
           onChange={(_, newValue) => onChangeParentTab(newValue)}
           sx={{
             backgroundColor: "#333333",
@@ -135,10 +135,10 @@ const MainContent: React.FC<{
         </Tabs>
 
         {parentTab === ParentTab.main && (
-          <Tabs 
-            variant="scrollable" 
-            scrollButtons="auto" 
-            value={tab} 
+          <Tabs
+            variant="scrollable"
+            scrollButtons="auto"
+            value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
               backgroundColor: "#666666",
@@ -152,8 +152,8 @@ const MainContent: React.FC<{
           >
             <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
             <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
-            <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
-            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+            {/* <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} /> */}
             <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
             <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
             <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
@@ -167,8 +167,8 @@ const MainContent: React.FC<{
         )}
 
         {parentTab === ParentTab.beta1 && (
-          <Tabs 
-            value={tab} 
+          <Tabs
+            value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
               backgroundColor: "#666666",
@@ -184,8 +184,8 @@ const MainContent: React.FC<{
           </Tabs>
         )}
         {parentTab === ParentTab.beta2 && (
-          <Tabs 
-            value={tab} 
+          <Tabs
+            value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
               backgroundColor: "#666666",
@@ -202,8 +202,8 @@ const MainContent: React.FC<{
           </Tabs>
         )}
         {parentTab === ParentTab.beta3 && (
-          <Tabs 
-            value={tab} 
+          <Tabs
+            value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
               backgroundColor: "#666666",
@@ -219,36 +219,36 @@ const MainContent: React.FC<{
           </Tabs>
         )}
 
-        <Box p={2} minHeight={'80vh'} bgcolor={LAYOUT_MAIN_CONTENT_BG_COLOR} color={LAYOUT_MAIN_CONTENT_TEXT_COLOR}>
+        <Box p={2} minHeight={"80vh"} bgcolor={LAYOUT_MAIN_CONTENT_BG_COLOR} color={LAYOUT_MAIN_CONTENT_TEXT_COLOR}>
           {EditorMenu.crop === tab ? (
-              <CropToolContent />
+            <CropToolContent />
           ) : EditorMenu.minorAdjust === tab ? (
-              <LineRemoveToolContent />
+            <LineRemoveToolContent />
           ) : EditorMenu.tag === tab ? (
-              <TaggingToolContent />
+            <TaggingToolContent />
           ) : EditorMenu.fill === tab ? (
-              <FixingToolContent />
+            <FixingToolContent />
           ) : EditorMenu.generate === tab ? (
-              <GeneratingToolContent />
+            <GeneratingToolContent />
           ) : EditorMenu.faceInpaint === tab ? (
-              <FaceInpaintToolContent />
+            <FaceInpaintToolContent />
           ) : EditorMenu.upscale === tab ? (
-              <UpscaleToolContent />
+            <UpscaleToolContent />
           ) : EditorMenu.transparent === tab ? (
-              <TransparentToolContent />
+            <TransparentToolContent />
           ) : EditorMenu.placing === tab ? (
-              <PlacingToolContent />
+            <PlacingToolContent />
           ) : EditorMenu.faceExpression === tab ? (
-              <FaceExpressionToolContent />
+            <FaceExpressionToolContent />
           ) : EditorMenu.poseExtraction === tab ? (
-              <PoseExtractionToolContent />
+            <PoseExtractionToolContent />
           ) : EditorMenu.charaGenerating === tab ? (
-              <CharaGeneratingToolContent />
+            <CharaGeneratingToolContent />
           ) : EditorMenu.charaModelPrediction === tab ? (
-              <CharaModelPredictionToolContent />
-            ) : (
-              <></>
-            )}
+            <CharaModelPredictionToolContent />
+          ) : (
+            <></>
+          )}
         </Box>
       </Box>
     </MainContentWrapper>

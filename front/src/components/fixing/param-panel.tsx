@@ -22,7 +22,7 @@ const FixingParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.fill)}ツール
+        {EditorMenuLabel.get(EditorMenu.fill)}
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />

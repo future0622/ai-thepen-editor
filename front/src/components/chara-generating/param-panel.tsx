@@ -83,7 +83,7 @@ const CharaGeneratingParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.charaGenerating)}ツール
+        {EditorMenuLabel.get(EditorMenu.charaGenerating)}
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />

@@ -35,7 +35,7 @@ const FaceExpressionParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.faceExpression)}ツール
+        {EditorMenuLabel.get(EditorMenu.faceExpression)}
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />

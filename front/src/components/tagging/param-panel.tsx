@@ -18,7 +18,7 @@ const TaggingParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.tag)}ツール
+        {EditorMenuLabel.get(EditorMenu.tag)}
       </Typography>
 
       <Box mt={3}>

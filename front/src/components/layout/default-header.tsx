@@ -36,7 +36,7 @@ const DefaultHeader = () => {
       position="fixed"
       sx={{
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        backgroundColor: LAYOUT_BG_COLOR
+        backgroundColor: LAYOUT_BG_COLOR,
       }}
     >
       <Toolbar variant="dense">
@@ -67,13 +67,14 @@ const DefaultHeader = () => {
         >
           PEN editor
         </Typography>
-        <Button sx={{
-          width: 120,
-          backgroundColor: LAYOUT_SIDEBAR_CONTENT_BG_COLOR,
+        <Button
+          sx={{
+            width: 120,
+            backgroundColor: LAYOUT_SIDEBAR_CONTENT_BG_COLOR,
             "&:hover": {
               backgroundColor: LAYOUT_HOVER_COLOR,
             },
-          }} 
+          }}
           color="primary"
           onClick={handleLogout}
         >

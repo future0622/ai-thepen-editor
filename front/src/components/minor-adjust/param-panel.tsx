@@ -28,7 +28,10 @@ const MinorAdjustParamPanel = () => {
   return (
     <Box p={2}>
       <Typography width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.minorAdjust)}ツール
+        {EditorMenuLabel.get(EditorMenu.minorAdjust)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        切り抜いたコマを、消しゴム又はペンで修正します
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />

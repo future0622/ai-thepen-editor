@@ -61,9 +61,9 @@ const BaseImageUploadButton = () => {
 
   return (
     <Box textAlign={"center"}>
-      <Button 
-        startIcon={<CloudUploadIcon />} 
-        component="label" 
+      <Button
+        startIcon={<CloudUploadIcon />}
+        component="label"
         variant="contained"
         sx={{
           backgroundColor: LAYOUT_BUTTON_BG_COLOR,
