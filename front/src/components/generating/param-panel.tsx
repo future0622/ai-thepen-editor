@@ -13,6 +13,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
@@ -32,6 +33,7 @@ import StrengthSlider from "../common/inputs/strength-slider";
 
 const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
+  const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
@@ -47,7 +49,10 @@ const GeneratingParamPanel = () => {
       setGeneratingParams((prev) => ({
         ...prev,
         loraModel: selectedModel || null,
+        featureTags: [],
       }));
+      const featureTags = selectedModel?.params.feature_tags || [];
+      setFeatureTagOptions(featureTags);
     } else {
       setGeneratingParams((prev) => ({ ...prev, [name]: value }));
     }
@@ -173,16 +178,33 @@ const GeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="prompt"
-            label="リクエスト"
-            value={generatingParams.prompt}
-            variant="outlined"
-          />
+          <Box position="relative">
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              multiline
+              rows={6}
+              name="prompt"
+              label="リクエスト"
+              value={generatingParams.prompt}
+              variant="outlined"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={generatingParams.NL_mode}
+                  onChange={(e) => setGeneratingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                  name="NL_mode"
+                />
+              }
+              label="日本語モード"
+              sx={{
+                position: "absolute",
+                bottom: 2,
+                right: 2,
+              }}
+            />
+          </Box>
         </Grid>
         <Grid item xs={12}>
           <TextField
@@ -224,6 +246,34 @@ const GeneratingParamPanel = () => {
               </Accordion>
             );
           })}
+        </Grid>
+        <Grid item xs={12}>
+          <Accordion sx={{ my: 1 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
+              <Typography>特徴タグ: {generatingParams.featureTags.join(", ")}</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              {featureTagOptions.map((featureTag) => (
+                <Box key={`${featureTag}`} mb={1}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={generatingParams.featureTags.includes(featureTag)}
+                        onChange={() => {
+                          const newTags = generatingParams.featureTags.includes(featureTag)
+                            ? generatingParams.featureTags.filter((tag) => tag !== featureTag)
+                            : [...generatingParams.featureTags, featureTag];
+                          setGeneratingParams((prev) => ({ ...prev, featureTags: newTags }));
+                        }}
+                        value={featureTag}
+                      />
+                    }
+                    label={featureTag}
+                  />
+                </Box>
+              ))}
+            </AccordionDetails>
+          </Accordion>
         </Grid>
         <Grid item xs={12}>
           <FormControlLabel

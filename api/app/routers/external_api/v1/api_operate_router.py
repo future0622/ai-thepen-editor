@@ -114,7 +114,6 @@ async def operate_generating(
 
     tmp_folder_path = await create_tmp_folder()
     try:
-        prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
         if cropped_area_json is not None:
             cropped_area: list[float] = json.loads(cropped_area_json)
@@ -131,7 +130,7 @@ async def operate_generating(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompt_tags=prompt_tags,
+            prompts=prompt or "",
             negative_prompt_tags=negative_prompt_tags,
             place_in_panel=place_in_panel,
             boldness=boldness,
@@ -139,6 +138,8 @@ async def operate_generating(
             checkpoint_file_name=None,
             lora_file_name=None,
             lora_model=lora_model,
+            default_tags_list=None, # 外部API未対応
+            NL_mode=False, # 外部API未対応
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -213,7 +214,6 @@ async def operate_partial_correction(
     tmp_folder_path = await create_tmp_folder()
     try:
         int_points: list[int] = json.loads(points)
-        prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
 
         ref_image_file_data = ref_image.file if ref_image is not None else None
@@ -235,7 +235,7 @@ async def operate_partial_correction(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompt_tags=prompt_tags,
+            prompts=prompt or "",
             negative_prompt_tags=negative_prompt_tags,
             boldness=boldness,
             place_in_panel=place_in_panel,
@@ -243,6 +243,8 @@ async def operate_partial_correction(
             ref_image_file_data=ref_image_file_data,
             ref_image_filename=ref_image_filename,
             lora_model=lora_model,
+            default_tags_list=None,  # 外部API未対応
+            NL_mode=False,  # 外部API未対応
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

@@ -43,8 +43,10 @@ export type GeneratingRequestParams = {
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];
+  featureTags: string[]; // 特徴タグ
   placeInPanel: boolean;
   boldness: number; // -10~10
+  NL_mode: boolean; // NLモードを使用するか
 };
 
 export type FaceInpaintRequestParams = {
@@ -57,11 +59,13 @@ export type FaceInpaintRequestParams = {
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];
+  featureTags: string[]; // 特徴タグ
   boldness: number; // -10~10
   points: number[];
   currentLineWidth: number;
   refImage: { file: File; url: string } | null;
   placeInPanel: boolean;
+  NL_mode: boolean; // NLモードを使用するか
 };
 
 export type CanvasUiStateType = {

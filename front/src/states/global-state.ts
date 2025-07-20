@@ -214,11 +214,13 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     prompt: "",
     points: [],
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    featureTags: [],
     oftenUsePrompts: [],
     boldness: 0,
     currentLineWidth: 80,
     refImage: null,
     placeInPanel: true,
+    NL_mode: true, // NLモードを使用するか
   },
 });
 
@@ -234,9 +236,11 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     num: 1,
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    featureTags: [],
     oftenUsePrompts: [],
     placeInPanel: true,
     boldness: 0,
+    NL_mode: true, // NLモードを使用するか
   },
 });
 

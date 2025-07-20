@@ -1,5 +1,5 @@
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import ExpandMore from "@mui/icons-material/ExpandMore";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -15,6 +15,7 @@ import Select from "@mui/material/Select";
 import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { availableLoraModelsState, currentInputImageState, faceInpaintParamsState } from "../../states/global-state";
@@ -33,6 +34,8 @@ import StrengthSlider from "../common/inputs/strength-slider";
 
 const FaceInpaintParamPanel = () => {
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
+  const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
+
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
@@ -46,7 +49,10 @@ const FaceInpaintParamPanel = () => {
       setFaceInpaintParams((prev) => ({
         ...prev,
         loraModel: selectedModel || null,
+        featureTags: [],
       }));
+      const featureTags = selectedModel?.params.feature_tags || [];
+      setFeatureTagOptions(featureTags);
     } else {
       setFaceInpaintParams((prev) => ({ ...prev, [name]: value }));
     }
@@ -183,7 +189,7 @@ const FaceInpaintParamPanel = () => {
           <Typography>キャラクター定義ファイル: {faceInpaintParams.loraModel?.display_name || "未選択"}</Typography>
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
-              <AccordionSummary expandIcon={<ExpandMore />}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography>{group.artist}</Typography>
               </AccordionSummary>
               <AccordionDetails sx={{ pt: 0 }}>
@@ -239,16 +245,33 @@ const FaceInpaintParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="prompt"
-            label="リクエスト"
-            value={faceInpaintParams.prompt}
-            variant="outlined"
-          />
+          <Box position="relative">
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              multiline
+              rows={6}
+              name="prompt"
+              label="リクエスト"
+              value={faceInpaintParams.prompt}
+              variant="outlined"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={faceInpaintParams.NL_mode}
+                  onChange={(e) => setFaceInpaintParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                  name="NL_mode"
+                />
+              }
+              label="日本語モード"
+              sx={{
+                position: "absolute",
+                bottom: 2,
+                right: 2,
+              }}
+            />
+          </Box>
         </Grid>
         <Grid item xs={12}>
           <TextField
@@ -268,7 +291,7 @@ const FaceInpaintParamPanel = () => {
             const typedKey = key as OftenUsePromptSetKeyType;
             return (
               <Accordion key={typedKey} sx={{ my: 1 }}>
-                <AccordionSummary expandIcon={<ExpandMore />} aria-controls="panel2-content" id="panel2-header">
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
                   <Typography>{typedKey}</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
@@ -290,6 +313,34 @@ const FaceInpaintParamPanel = () => {
               </Accordion>
             );
           })}
+        </Grid>
+        <Grid item xs={12}>
+          <Accordion sx={{ my: 1 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
+              <Typography>特徴タグ: {faceInpaintParams.featureTags.join(", ")}</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              {featureTagOptions.map((featureTag) => (
+                <Box key={`${featureTag}`} mb={1}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={faceInpaintParams.featureTags.includes(featureTag)}
+                        onChange={() => {
+                          const newTags = faceInpaintParams.featureTags.includes(featureTag)
+                            ? faceInpaintParams.featureTags.filter((tag) => tag !== featureTag)
+                            : [...faceInpaintParams.featureTags, featureTag];
+                          setFaceInpaintParams((prev) => ({ ...prev, featureTags: newTags }));
+                        }}
+                        value={featureTag}
+                      />
+                    }
+                    label={featureTag}
+                  />
+                </Box>
+              ))}
+            </AccordionDetails>
+          </Accordion>
         </Grid>
         <Grid item xs={12}>
           <FormControlLabel

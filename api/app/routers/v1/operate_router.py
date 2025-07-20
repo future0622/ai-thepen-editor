@@ -213,11 +213,13 @@ async def operate_generating(
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
     checkpoint_file_name: str = Form(None),
     lora_file_name: str = Form(None),
+    default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
-        prompt_tags = prompt.split(",") if prompt is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        default_tags_list = default_tags.split(",") if default_tags is not None else []
         if cropped_area_json is not None:
             cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
             cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
@@ -232,13 +234,15 @@ async def operate_generating(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompt_tags=prompt_tags,
+            prompts=prompt,
             negative_prompt_tags=negative_prompt_tags,
             place_in_panel=place_in_panel,
             boldness=boldness,
             cropped_int_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
+            default_tags_list=default_tags_list,
+            NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -263,7 +267,7 @@ async def operate_face_inpaint(
     lora_strength: float = Form(...),
     seed_value: int = Form(...),
     num: int = Form(...),
-    prompt: Optional[str] = Form(None),
+    prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
     negative_prompt: Optional[str] = Form(None),
     boldness: float = Form(...),
     points: str = Form(...),
@@ -273,10 +277,12 @@ async def operate_face_inpaint(
     checkpoint_file_name: Optional[str] = Form(None),
     lora_file_name: Optional[str] = Form(None),
     lora_model: Optional[str] = Form(None),
+    default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
-    prompt_tags = prompt.split(",") if prompt is not None else []
+    default_tags_list = default_tags.split(",") if default_tags is not None else []
     negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
 
     # ref_image
@@ -299,7 +305,7 @@ async def operate_face_inpaint(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompt_tags=prompt_tags,
+            prompts=prompt,
             negative_prompt_tags=negative_prompt_tags,
             boldness=boldness,
             place_in_panel=place_in_panel,
@@ -309,6 +315,8 @@ async def operate_face_inpaint(
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
             lora_model=lora_model,
+            default_tags_list=default_tags_list,
+            NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

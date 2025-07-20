@@ -11,5 +11,6 @@ export type AvailableModelVO = {
     model_order: number;
     artist_order: number;
     title_order: number;
+    feature_tags: string[]; // 特徴タグ
   };
 };

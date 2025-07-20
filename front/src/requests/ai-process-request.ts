@@ -100,12 +100,14 @@ export const AIProcessRequest = {
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
-    let prompts = requestParams.loraModel.params.trigger_words;
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
-    if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
+    const defaultTags = [
+      ...requestParams.oftenUsePrompts,
+      ...requestParams.featureTags,
+      requestParams.loraModel.params.trigger_words,
+    ]
+      .filter(Boolean)
+      .join(", ");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("control_net_model", requestParams.controlNetModel);
@@ -113,12 +115,14 @@ export const AIProcessRequest = {
     formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("seed_value", requestParams.seedValue.toString());
     formData.append("num", requestParams.num.toString());
-    formData.append("prompt", prompts);
+    formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("place_in_panel", requestParams.placeInPanel.toString());
     formData.append("boldness", requestParams.boldness.toString());
     formData.append("lora_file_name", requestParams.loraModel.file_name);
     formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
+    formData.append("default_tags", defaultTags);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
@@ -150,11 +154,13 @@ export const AIProcessRequest = {
   ): Promise<{ images: Blob[]; config: string; filled: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const oftenUsePrompts =
-      requestParams.oftenUsePrompts.length > 0 ? `${requestParams.oftenUsePrompts.join(",")}` : "";
-    let prompts = requestParams.loraModel?.params.trigger_words;
-    if (requestParams.prompt) prompts += `,${requestParams.prompt}`;
-    if (oftenUsePrompts) prompts += `,${oftenUsePrompts}`;
+    const defaultTags = [
+      ...requestParams.oftenUsePrompts,
+      ...requestParams.featureTags,
+      requestParams.loraModel.params.trigger_words,
+    ]
+      .filter(Boolean)
+      .join(", ");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
@@ -164,12 +170,15 @@ export const AIProcessRequest = {
     formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
     formData.append("lora_strength", requestParams.loraStrength.toString());
     formData.append("seed_value", requestParams.seedValue.toString());
-    formData.append("prompt", prompts);
+    formData.append("prompt", requestParams.prompt);
     formData.append("negative_prompt", requestParams.negativePrompt);
     formData.append("boldness", requestParams.boldness.toString());
     formData.append("points", JSON.stringify(requestParams.points));
     formData.append("ref_image", requestParams.refImage?.file ?? "");
     formData.append("place_in_panel", requestParams.placeInPanel.toString());
+    formData.append("default_tags", defaultTags);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
+
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
 
     const response = await axios.post<Blob>("/operate/face-inpaint", formData).catch(() => {

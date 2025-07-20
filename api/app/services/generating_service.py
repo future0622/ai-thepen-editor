@@ -24,7 +24,7 @@ class GeneratingService:
         control_net_strength: float,
         lora_strength: float,
         seed_value: int,
-        prompt_tags: list[str],
+        prompts: str,
         negative_prompt_tags: list[str],
         place_in_panel: bool,
         boldness: float,
@@ -32,6 +32,8 @@ class GeneratingService:
         checkpoint_file_name: str | None = None,
         lora_file_name: str | None = None,
         lora_model: str | None = None,  # 移行後に消す
+        default_tags_list: list[str] | None = None,
+        NL_mode: bool = False,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -48,13 +50,15 @@ class GeneratingService:
             lora_model: {lora_model}, 
             lora_strength: {lora_strength}, 
             seed_value: {seed_value}, 
-            prompt_tags: {prompt_tags}, 
+            prompts: {prompts}, 
             negative_prompt_tags: {negative_prompt_tags}, 
             place_in_panel: {place_in_panel}, 
             boldness: {boldness}, 
             cropped_int_area: {cropped_int_area} 
             checkpoint_file_name: {checkpoint_file_name},
             lora_file_name: {lora_file_name},
+            default_tags_list: {default_tags_list},
+            NL_mode: {NL_mode}
             """
         )
 
@@ -68,12 +72,14 @@ class GeneratingService:
             boldness=boldness,
             seed_value=seed_value,
             output_folder=tmp_folder_path,
-            prompt_tags=prompt_tags,
+            prompts=prompts,
+            default_tags=default_tags_list,
             negative_prompt_tags=negative_prompt_tags,
             cropped_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
             lora_model_name=lora_model,  # 移行後に消す
+            NL_mode=NL_mode,
         )
         self._logger.info(
             f"""

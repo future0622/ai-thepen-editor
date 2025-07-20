@@ -27,7 +27,7 @@ class FaceInpaintService:
         control_net_strength: float,
         lora_strength: float,
         seed_value: int,
-        prompt_tags: list[str],
+        prompts: str,
         negative_prompt_tags: list[str],
         boldness: float,
         place_in_panel: bool,
@@ -37,6 +37,8 @@ class FaceInpaintService:
         checkpoint_file_name: str | None = None,
         lora_file_name: str | None = None,
         lora_model: str | None = None,  # 移行後に消す
+        default_tags_list: list[str] | None = None,
+        NL_mode: bool = False,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -59,13 +61,15 @@ class FaceInpaintService:
             lora_model: {lora_model}, 
             lora_strength: {lora_strength}, 
             seed_value: {seed_value},
-            prompt_tags: {prompt_tags}, 
+            prompts: {prompts}, 
             negative_prompt_tags: {negative_prompt_tags}, 
             boldness: {boldness},
             fixed_points: {points[:2]} ... {points[-2:]}
             ref_image_file: {ref_image_filepath}
             place_in_panel: {place_in_panel}, 
-            cropped_int_area: {cropped_int_area} 
+            cropped_int_area: {cropped_int_area},
+            default_tags_list: {default_tags_list},
+            NL_mode: {NL_mode},
             """
         )
         output_filepaths, filled_filepath, config_filepath = penclient.face_inpainting(
@@ -80,12 +84,14 @@ class FaceInpaintService:
             place_in_panel=place_in_panel,
             output_folder=tmp_folder_path,
             ref_image_filepath=ref_image_filepath,
-            prompt_tags=prompt_tags,
+            prompts=prompts,
+            default_tags=default_tags_list,
             negative_prompt_tags=negative_prompt_tags,
             cropped_area=cropped_int_area,
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
             lora_model_name=lora_model,  # 移行後に消す
+            NL_mode=NL_mode,
         )
         self._logger.info(
             f"""
