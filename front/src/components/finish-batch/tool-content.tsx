@@ -1,6 +1,6 @@
 import { Box, Button, Grid, Typography } from "@mui/material";
 import { FC, Fragment, useState } from "react";
-import { useRecoilState, useRecoilValue } from "recoil";
+import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
@@ -21,7 +21,7 @@ const FinishBatchToolContent: FC = () => {
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const upscaleParams = useRecoilValue(upscaleParamsState);
 
-  const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
+  const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentStep, setCurrentStep] = useState("");
   const [progress, setProgress] = useState(0);
