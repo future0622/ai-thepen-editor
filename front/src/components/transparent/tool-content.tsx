@@ -30,7 +30,10 @@ const TransparentToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateTransparent = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setPlacingProcess((prev) => ({
       ...prev,
       progress: 0,
@@ -94,7 +97,7 @@ const TransparentToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>背景透明化処理を行います</Typography>
+          <Typography width={"100%"}>実行を押してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>

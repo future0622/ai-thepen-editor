@@ -54,7 +54,10 @@ const CropToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateCrop = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setCropProcess((prev) => ({
       ...prev,
       progress: 0,
@@ -225,7 +228,7 @@ const CropToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography>切り抜き処理を行います</Typography>
+          <Typography>ネームから、切り抜きたい領域をドラッグで選択して下さい</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>

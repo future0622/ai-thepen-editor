@@ -4,7 +4,6 @@ import Typography from "@mui/material/Typography";
 import { useRef } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
@@ -16,6 +15,7 @@ import {
   upscaleProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -32,7 +32,10 @@ const UpscaleToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateUpscale = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setPlacingProcess((prev) => ({
       ...prev,
       progress: 0,
@@ -99,7 +102,7 @@ const UpscaleToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>拡大処理を行います</Typography>
+          <Typography width={"100%"}>実行を押してください</Typography>
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>

@@ -12,10 +12,10 @@ import {
   poseExtractionProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS } from "../../types/const";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import ThreeDToolContent from "../pose-extraction/three-d/tool-content";
-import ExecuteButtonContainer from "../common/execute-button-container";
 
 const PoseExtractionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -27,7 +27,10 @@ const PoseExtractionToolContent = () => {
   const [fbxContentUrl, setFbxContentUrl] = useState<string | null>(null);
 
   const handleOperatePoseExtraction = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setPoseExtractionProcess((prev) => ({
       ...prev,
       progress: 0,

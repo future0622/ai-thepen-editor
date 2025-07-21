@@ -49,7 +49,10 @@ const FixingToolContent = () => {
   const canvasState = useRecoilValue(canvasUiState);
 
   const handleOperateFixing = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setFixingProcess((prev) => ({
       ...prev,
       progress: 0,

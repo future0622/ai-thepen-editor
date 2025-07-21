@@ -132,7 +132,7 @@ const RightSidebar: FC = () => {
               </Box>
               <Grid container>
                 <Grid item>
-                  <Button color="primary" variant="text" onClick={() => handleDownloadHistory(history.id)}>
+                  <Button sx={{ color: "white" }} variant="text" onClick={() => handleDownloadHistory(history.id)}>
                     ダウンロード
                   </Button>
                 </Grid>

@@ -28,6 +28,7 @@ import CharaModelPredictionToolContent from "../chara-model-prediction/tool-cont
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
+import FinishBatchToolContent from "../finish-batch/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
@@ -71,7 +72,9 @@ const MainContentWrapper = styled("main", {
 const MainContent: React.FC<{
   setTab: (newValue: EditorMenu) => void;
   tab: EditorMenu;
-}> = ({ setTab, tab }) => {
+  finishSubTab: "all" | "upscale" | "transparent" | "placing";
+  setFinishSubTab: (newValue: "all" | "upscale" | "transparent" | "placing") => void;
+}> = ({ setTab, tab, finishSubTab, setFinishSubTab }) => {
   const [parentTab, setParentTab] = React.useState(ParentTab.main);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
@@ -90,14 +93,9 @@ const MainContent: React.FC<{
     resetState();
     if (newValue === ParentTab.main) {
       setTab(EditorMenu.crop);
-    } else if (newValue === ParentTab.beta1) {
-      setTab(EditorMenu.faceExpression);
-    } else if (newValue === ParentTab.beta2) {
-      setTab(EditorMenu.poseExtraction);
-    } else if (newValue === ParentTab.beta3) {
-      setTab(EditorMenu.charaModelPrediction);
+    } else if (newValue === ParentTab.sub) {
+      setTab(EditorMenu.tag);
     }
-
     setParentTab(newValue);
   };
   const onChangeTab = (newValue: EditorMenu): void => {
@@ -129,9 +127,7 @@ const MainContent: React.FC<{
           }}
         >
           <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
-          {userTeam === "admin" && <Tab value={ParentTab.beta1} label={ParentTabLabel.get(ParentTab.beta1)} />}
-          {userTeam === "admin" && <Tab value={ParentTab.beta2} label={ParentTabLabel.get(ParentTab.beta2)} />}
-          {userTeam === "admin" && <Tab value={ParentTab.beta3} label={ParentTabLabel.get(ParentTab.beta3)} />}
+          {userTeam === "admin" && <Tab value={ParentTab.sub} label={ParentTabLabel.get(ParentTab.sub)} />}
         </Tabs>
 
         {parentTab === ParentTab.main && (
@@ -152,21 +148,13 @@ const MainContent: React.FC<{
           >
             <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
             <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
-            {/* <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
-            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} /> */}
             <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
             <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
-            <Tab value={EditorMenu.upscale} label={EditorMenuLabel.get(EditorMenu.upscale)} />
-            <Tab value={EditorMenu.transparent} label={EditorMenuLabel.get(EditorMenu.transparent)} />
-            <Tab
-              disabled={!currentInputImage?.croppedArea}
-              value={EditorMenu.placing}
-              label={EditorMenuLabel.get(EditorMenu.placing)}
-            />
+            <Tab value={EditorMenu.finishBatch} label={EditorMenuLabel.get(EditorMenu.finishBatch)} />
           </Tabs>
         )}
 
-        {parentTab === ParentTab.beta1 && (
+        {parentTab === ParentTab.sub && (
           <Tabs
             value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
@@ -180,42 +168,38 @@ const MainContent: React.FC<{
               },
             }}
           >
+            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+            <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
             <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
-          </Tabs>
-        )}
-        {parentTab === ParentTab.beta2 && (
-          <Tabs
-            value={tab}
-            onChange={(_, newValue) => onChangeTab(newValue)}
-            sx={{
-              backgroundColor: "#666666",
-              "& .MuiTab-root": {
-                color: "#cccccc",
-                "&.Mui-selected": {
-                  color: "#ffffff",
-                },
-              },
-            }}
-          >
             <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
             <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
+            <Tab value={EditorMenu.charaModelPrediction} label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)} />
           </Tabs>
         )}
-        {parentTab === ParentTab.beta3 && (
+
+        {parentTab === ParentTab.main && tab === EditorMenu.finishBatch && (
           <Tabs
-            value={tab}
-            onChange={(_, newValue) => onChangeTab(newValue)}
+            value={finishSubTab}
+            onChange={(_, newValue) => setFinishSubTab(newValue)}
             sx={{
-              backgroundColor: "#666666",
+              backgroundColor: "#888888",
               "& .MuiTab-root": {
                 color: "#cccccc",
+                minWidth: "auto",
+                px: 3,
                 "&.Mui-selected": {
                   color: "#ffffff",
                 },
               },
+              "& .MuiTabs-indicator": {
+                backgroundColor: "#ffffff",
+              },
             }}
           >
-            <Tab value={EditorMenu.charaModelPrediction} label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)} />
+            <Tab value="all" label="全て実行" />
+            <Tab value="upscale" label="拡大" />
+            <Tab value="transparent" label="背景透明化" />
+            <Tab value="placing" label="ネームへの再配置" disabled={!currentInputImage?.croppedArea} />
           </Tabs>
         )}
 
@@ -232,12 +216,18 @@ const MainContent: React.FC<{
             <GeneratingToolContent />
           ) : EditorMenu.faceInpaint === tab ? (
             <FaceInpaintToolContent />
-          ) : EditorMenu.upscale === tab ? (
-            <UpscaleToolContent />
-          ) : EditorMenu.transparent === tab ? (
-            <TransparentToolContent />
-          ) : EditorMenu.placing === tab ? (
-            <PlacingToolContent />
+          ) : EditorMenu.finishBatch === tab ? (
+            finishSubTab === "all" ? (
+              <FinishBatchToolContent />
+            ) : finishSubTab === "upscale" ? (
+              <UpscaleToolContent />
+            ) : finishSubTab === "transparent" ? (
+              <TransparentToolContent />
+            ) : finishSubTab === "placing" ? (
+              <PlacingToolContent />
+            ) : (
+              <FinishBatchToolContent />
+            )
           ) : EditorMenu.faceExpression === tab ? (
             <FaceExpressionToolContent />
           ) : EditorMenu.poseExtraction === tab ? (

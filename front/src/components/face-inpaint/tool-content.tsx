@@ -53,7 +53,10 @@ const FaceInpaintToolContent = () => {
   const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     if (!faceInpaintRequestParams.loraModel) {
       alert("キャラクター定義ファイルが選択されていません。");
       return;
@@ -230,7 +233,15 @@ const FaceInpaintToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>部分修正を行います</Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・オートペン入れしたい領域をペンで塗りつぶしてください
+          </Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・キャラクターを選択して下さい
+          </Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・ネームの様子を説明してください
+          </Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>

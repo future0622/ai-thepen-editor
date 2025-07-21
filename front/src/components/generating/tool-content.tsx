@@ -39,7 +39,10 @@ const GeneratingToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateGenerating = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     if (!generatingRequestParams.loraModel) {
       alert("キャラクター定義ファイルが選択されていません。");
       return;
@@ -125,7 +128,8 @@ const GeneratingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>ペン入れ処理を行います</Typography>
+          <Typography width={"100%"}>・キャラクターを選択して下さい</Typography>
+          <Typography width={"100%"}>・ネームの様子を説明してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>

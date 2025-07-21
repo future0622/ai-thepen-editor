@@ -15,6 +15,7 @@ const MainPage = () => {
   const { isAuthenticated } = useAuth0();
   const currentUser = useRecoilValue(currentUserState);
   const [tab, setTab] = React.useState(EditorMenu.crop);
+  const [finishSubTab, setFinishSubTab] = React.useState<"all" | "upscale" | "transparent" | "placing">("all");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   React.useEffect(() => {}, [isAuthenticated, currentUser]);
@@ -25,9 +26,9 @@ const MainPage = () => {
         <CssBaseline />
         <DefaultHeader />
         {/* LEFT SIDE MENU */}
-        <LeftSidebar type={tab} />
+        <LeftSidebar type={tab} finishSubTab={finishSubTab} />
         {/* MAIN  */}
-        <MainContent tab={tab} setTab={setTab} />
+        <MainContent tab={tab} setTab={setTab} finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
         {/* RIGHT SIDE MENU */}
         <RightSidebar />
       </Box>

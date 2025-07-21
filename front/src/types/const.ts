@@ -20,34 +20,29 @@ export enum APISecurity {
 
 export enum ParentTab {
   main = "main",
-  beta1 = "beta1",
-  beta2 = "beta2",
-  beta3 = "beta3",
+  sub = "sub",
 }
 export const ParentTabLabel = new Map<ParentTab, string>([
   [ParentTab.main, "メイン機能"],
-  [ParentTab.beta1, "試用機能①"],
-  [ParentTab.beta2, "試用機能②"],
-  [ParentTab.beta3, "試用機能③"],
+  [ParentTab.sub, "サブ機能"],
 ]);
 
 export enum EditorMenu {
   upload = "upload",
   crop = "crop",
   minorAdjust = "minorAdjust",
-  tag = "tag",
-  fill = "fill",
   generate = "generate",
   faceInpaint = "faceInpaint",
   upscale = "upscale",
   transparent = "transparent",
   placing = "placing",
-  // beta1
+  finishBatch = "finishBatch",
+  // sub
+  tag = "tag",
+  fill = "fill",
   faceExpression = "faceExpression",
-  // beta2
   poseExtraction = "poseExtraction",
   charaGenerating = "charaGenerating",
-  // beta3
   charaModelPrediction = "charaModelPrediction",
 }
 
@@ -55,13 +50,14 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.upload, "アップロード"],
   [EditorMenu.crop, "コマの切り抜き"],
   [EditorMenu.minorAdjust, "コマの修正"],
-  // [EditorMenu.tag, "タグ付け"],
-  // [EditorMenu.fill, "ラフ修正"],
+  [EditorMenu.fill, "画像修正"],
+  [EditorMenu.tag, "タグ付け"],
   [EditorMenu.generate, "オートペン入れ"],
   [EditorMenu.faceInpaint, "オートペン入れ（一部のみ）"],
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "ネームへの再配置"],
+  [EditorMenu.finishBatch, "仕上げ"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],

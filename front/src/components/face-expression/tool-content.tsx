@@ -15,10 +15,10 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
-import ExecuteButtonContainer from "../common/execute-button-container";
 
 const FaceExpressionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -31,7 +31,10 @@ const FaceExpressionToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateFaceExpression = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setFaceExpressionProcess((prev) => ({
       ...prev,
       progress: 0,
