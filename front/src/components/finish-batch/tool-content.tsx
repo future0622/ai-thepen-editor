@@ -79,23 +79,19 @@ const FinishBatchToolContent: FC = () => {
     setProgress(0);
 
     try {
-      let processedResult = {
-        file: currentInputImage.file,
-        url: currentInputImage.url,
-      };
-
       // 拡大処理
       setProgress(10);
-      const upscaleResult = await executeUpscale(processedResult.file);
-      if (upscaleResult) {
-        processedResult = upscaleResult;
+      const upscaleResult = await executeUpscale(currentInputImage.file);
+      if (!upscaleResult) {
+        setCurrentStep("拡大処理に失敗しました");
+        return;
       }
 
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
-          contentUrl: processedResult.url,
-          file: processedResult.file,
+          contentUrl: upscaleResult.url,
+          file: upscaleResult.file,
           isSelecting: false,
           operation: EditorMenu.upscale,
           createdAt: new Date().toISOString(),
@@ -109,16 +105,17 @@ const FinishBatchToolContent: FC = () => {
 
       // 背景透明化処理
       setProgress(40);
-      const transparentResult = await executeTransparent(processedResult.file);
-      if (transparentResult) {
-        processedResult = transparentResult;
+      const transparentResult = await executeTransparent(upscaleResult.file);
+      if (!transparentResult) {
+        setCurrentStep("背景透明化処理に失敗しました");
+        return;
       }
 
       setOperationHistories((prev) => [
         {
           id: (prev.length + 1).toString(),
-          contentUrl: processedResult.url,
-          file: processedResult.file,
+          contentUrl: transparentResult.url,
+          file: transparentResult.file,
           isSelecting: false,
           operation: EditorMenu.transparent,
           createdAt: new Date().toISOString(),
@@ -133,36 +130,42 @@ const FinishBatchToolContent: FC = () => {
       // ネームへの再配置処理（切り抜き済みの場合のみ）
       setProgress(70);
       if (currentInputImage.croppedArea && currentInputImage.originalSize) {
-        const placingResult = await executePlacing(processedResult.file);
-        if (placingResult) {
-          processedResult = placingResult;
+        const placingResult = await executePlacing(transparentResult.file);
+        if (!placingResult) {
+          setCurrentStep("ネームへの再配置処理に失敗しました");
+          return;
         }
+        setOperationHistories((prev) => [
+          {
+            id: (prev.length + 1).toString(),
+            contentUrl: placingResult.url,
+            file: placingResult.file,
+            isSelecting: false,
+            operation: EditorMenu.placing,
+            createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
+            originalSize: currentInputImage.originalSize,
+            config: null,
+            filledImage: null,
+          },
+          ...prev.map((history) => history),
+        ]);
+        setProgress(100);
+        setCurrentStep("処理完了");
+
+        // 結果を設定
+        setCurrentOutputImage({
+          file: placingResult.file,
+          url: placingResult.url,
+        });
+      } else {
+        setCurrentStep("切り抜き情報がありません。ネームへの再配置処理をスキップします。");
+        setProgress(100);
+        setCurrentOutputImage({
+          file: transparentResult.file,
+          url: transparentResult.url,
+        });
       }
-
-      setOperationHistories((prev) => [
-        {
-          id: (prev.length + 1).toString(),
-          contentUrl: processedResult.url,
-          file: processedResult.file,
-          isSelecting: false,
-          operation: EditorMenu.placing,
-          createdAt: new Date().toISOString(),
-          croppedArea: currentInputImage.croppedArea,
-          originalSize: currentInputImage.originalSize,
-          config: null,
-          filledImage: null,
-        },
-        ...prev.map((history) => history),
-      ]);
-
-      setProgress(100);
-      setCurrentStep("処理完了");
-
-      // 結果を設定
-      setCurrentOutputImage({
-        file: processedResult.file,
-        url: processedResult.url,
-      });
     } catch (error) {
       console.error("Batch process error:", error);
       setCurrentStep("エラーが発生しました");
