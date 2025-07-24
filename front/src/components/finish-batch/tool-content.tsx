@@ -42,7 +42,7 @@ const FinishBatchToolContent: FC = () => {
   const executeTransparent = async (file: File) => {
     setCurrentStep("背景透明化処理中...");
     if (!currentInputImage?.file) return;
-    const response = await AIProcessRequest.transparent(accessToken, currentInputImage.file);
+    const response = await AIProcessRequest.transparent(accessToken, file);
     if (response) {
       const blob = new Blob([response], { type: "image/png" });
       const transparentFile = new File([blob], file.name, { type: "image/png" });
@@ -57,7 +57,7 @@ const FinishBatchToolContent: FC = () => {
     setCurrentStep("ネームへの再配置処理中...");
     const response = await AIProcessRequest.placing(
       accessToken,
-      currentInputImage.file,
+      file,
       currentInputImage.croppedArea,
       currentInputImage.originalSize,
     );
