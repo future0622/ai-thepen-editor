@@ -74,6 +74,9 @@ const themeOptions: ThemeOptions = {
             },
           },
         },
+        icon: {
+          color: "#ffffff",
+        },
       },
     },
     MuiButton: {
@@ -93,6 +96,36 @@ const themeOptions: ThemeOptions = {
       styleOverrides: {
         ul: {
           justifyContent: "center",
+        },
+      },
+    },
+    MuiAccordionSummary: {
+      styleOverrides: {
+        expandIconWrapper: {
+          color: "#ffffff",
+        },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: {
+          color: "#ffffff",
+          "&.Mui-disabled": {
+            color: "#999999",
+          },
+        },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: {
+          color: "#ffffff",
+          "&.Mui-checked": {
+            color: "#ffffff",
+          },
+          "&.Mui-disabled": {
+            color: "#666666",
+          },
         },
       },
     },

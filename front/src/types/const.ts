@@ -10,7 +10,7 @@ export const LAYOUT_SIDEBAR_CONTENT_BG_COLOR = "#1a1a1a";
 export const LAYOUT_BUTTON_BG_COLOR = "#424242";
 export const LAYOUT_HOVER_COLOR = "#616161";
 export const LAYOUT_MAIN_CONTENT_BG_COLOR = "#cfcfcfff";
-export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#000000";
+export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#333333";
 
 export enum APISecurity {
   NONE = "NONE",

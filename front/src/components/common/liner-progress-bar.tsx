@@ -30,7 +30,7 @@ const LinerProgressBar: React.FC<{
   };
 
   return (
-    <Box display="flex" alignItems="center" mt={1}>
+    <Box display="flex" alignItems="center" mt={1} bgcolor={"#f5f5f5"} borderRadius={4} p={1}>
       <Box width="200px" mr={1}>
         <LinearProgress
           variant="determinate"

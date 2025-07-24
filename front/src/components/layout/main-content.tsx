@@ -114,11 +114,13 @@ const MainContent: React.FC<{
           value={parentTab}
           onChange={(_, newValue) => onChangeParentTab(newValue)}
           sx={{
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
             backgroundColor: "#333333",
             "& .MuiTab-root": {
               color: "#cccccc",
               "&.Mui-selected": {
-                color: "#ffffff",
+          color: "#ffffff",
               },
             },
             "& .MuiTabs-indicator": {
@@ -137,6 +139,8 @@ const MainContent: React.FC<{
             value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
+              borderTopLeftRadius: 12,
+              borderTopRightRadius: 12,
               backgroundColor: "#666666",
               "& .MuiTab-root": {
                 color: "#cccccc",

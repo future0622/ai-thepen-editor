@@ -102,9 +102,9 @@ export const AIProcessRequest = {
     if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const defaultTags = [
+      requestParams.loraModel.params.trigger_words,
       ...requestParams.oftenUsePrompts,
       ...requestParams.featureTags,
-      requestParams.loraModel.params.trigger_words,
     ]
       .filter(Boolean)
       .join(", ");
@@ -155,9 +155,9 @@ export const AIProcessRequest = {
     if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const defaultTags = [
+      requestParams.loraModel.params.trigger_words,
       ...requestParams.oftenUsePrompts,
       ...requestParams.featureTags,
-      requestParams.loraModel.params.trigger_words,
     ]
       .filter(Boolean)
       .join(", ");

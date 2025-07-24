@@ -134,7 +134,7 @@ const InputImageCanvas: React.FC<{
 
   return (
     <Box
-      height={"70vh"}
+      height={"60vh"}
       width={"100%"}
       style={{
         border: "1px solid lightgray",
