@@ -141,6 +141,41 @@ export const OFTEN_USE_PROMPT_SET = {
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
 
+// 日本語ラベルマッピング
+export const OFTEN_USE_PROMPT_SET_CATEGORY_LABELS: Record<OftenUsePromptSetKeyType, string> = {
+  angle: "アングル",
+  perspective: "目線",
+  composition: "体の範囲",
+  mouth: "口（唇）",
+};
+
+export const OFTEN_USE_PROMPT_SET_LABELS: Record<string, string> = {
+  // angle
+  "from front": "正面から",
+  "from behind": "真後ろから",
+  "diagonally in front": "ななめ前から",
+  "diagonally behind": "ななめ後ろから",
+  "from side": "真横から",
+  "from above": "上から",
+  "from below": "下から",
+  // perspective
+  "looking straight": "まっすぐ見る",
+  "looking down": "下を見る",
+  "looking up": "上を見る",
+  "looking at viewer": "こちらを見る",
+  "looking to the side": "横を見る",
+  "closed eyes": "目を閉じる",
+  // composition
+  "close-up": "顔のアップ",
+  face: "頭～肩",
+  "upper body": "上半身",
+  "full body": "全身",
+  // mouth
+  "open mouth": "口を開ける",
+  "parted lips": "口を少し開ける",
+  "closed mouth": "口を閉じる",
+};
+
 export const DEFAULT_NEGATIVE_PROMPT = [
   "Worst Quality",
   "Low Quality",

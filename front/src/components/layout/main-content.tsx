@@ -120,7 +120,7 @@ const MainContent: React.FC<{
             "& .MuiTab-root": {
               color: "#cccccc",
               "&.Mui-selected": {
-          color: "#ffffff",
+                color: "#ffffff",
               },
             },
             "& .MuiTabs-indicator": {
