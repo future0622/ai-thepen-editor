@@ -170,10 +170,10 @@ async def operate_fixing(
     num: int = Form(...),
     points: str = Form(...),
     prompt: Optional[str] = Form(None),
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
-    prompt_tags = prompt.split(",") if prompt is not None else []
     try:
         output_filepaths = await fixing_service.fixing(
             upload_file.file,
@@ -181,7 +181,8 @@ async def operate_fixing(
             tmp_folder_path,
             num,
             int_points,
-            prompt_tags,
+            prompt=prompt or "",
+            NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -234,7 +235,7 @@ async def operate_generating(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompts=prompt,
+            prompts=prompt or "",
             negative_prompt_tags=negative_prompt_tags,
             place_in_panel=place_in_panel,
             boldness=boldness,
@@ -305,7 +306,7 @@ async def operate_face_inpaint(
             control_net_strength=control_net_strength,
             lora_strength=lora_strength,
             seed_value=seed_value,
-            prompts=prompt,
+            prompts=prompt or "",
             negative_prompt_tags=negative_prompt_tags,
             boldness=boldness,
             place_in_panel=place_in_panel,

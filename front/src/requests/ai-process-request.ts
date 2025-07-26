@@ -78,6 +78,7 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
     formData.append("points", JSON.stringify(requestParams.points));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");

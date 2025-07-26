@@ -1,3 +1,4 @@
+import { Checkbox, FormControlLabel } from "@mui/material";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import { type SelectChangeEvent } from "@mui/material/Select";
@@ -65,16 +66,33 @@ const FixingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="prompt"
-            label="リクエスト"
-            value={fixingParams.prompt}
-            variant="outlined"
-          />
+          <Box position="relative">
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              multiline
+              rows={6}
+              name="prompt"
+              label="リクエスト"
+              value={fixingParams.prompt}
+              variant="outlined"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={fixingParams.NL_mode}
+                  onChange={(e) => setFixingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                  name="NL_mode"
+                />
+              }
+              label="日本語モード"
+              sx={{
+                position: "absolute",
+                bottom: 2,
+                right: 2,
+              }}
+            />
+          </Box>
         </Grid>
       </Grid>
     </Box>

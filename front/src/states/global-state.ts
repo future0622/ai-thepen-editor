@@ -189,6 +189,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
+    NL_mode: false, // NLモードを使用するか
     points: [],
   },
 });
@@ -220,7 +221,7 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     currentLineWidth: 80,
     refImage: null,
     placeInPanel: true,
-    NL_mode: true, // NLモードを使用するか
+    NL_mode: false, // NLモードを使用するか
   },
 });
 
@@ -240,7 +241,7 @@ export const generatingParamsState = atom<GeneratingRequestParams>({
     oftenUsePrompts: [],
     placeInPanel: true,
     boldness: 0,
-    NL_mode: true, // NLモードを使用するか
+    NL_mode: false, // NLモードを使用するか
   },
 });
 

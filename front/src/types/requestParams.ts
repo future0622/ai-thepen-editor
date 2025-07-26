@@ -25,6 +25,7 @@ export type FixingRequestParams = {
   num: number;
   currentLineWidth: number; // 10-80
   prompt: string;
+  NL_mode: boolean; // NLモードを使用するか
   points: number[];
 };
 
