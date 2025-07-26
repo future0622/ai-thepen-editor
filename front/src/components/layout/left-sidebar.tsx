@@ -14,17 +14,15 @@ import BatchProcessParamPanel from "../finish-batch/param-panel";
 import FixingParamPanel from "../fixing/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
 import LineRemoveParamPanel from "../minor-adjust/param-panel";
-import PlacingParamPanel from "../placing/param-panel";
 import PoseExtractionParamPanel from "../pose-extraction/param-panel";
 import TaggingParamPanel from "../tagging/param-panel";
-import TransparentParamPanel from "../transparent/param-panel";
-import UpscaleParamPanel from "../upscale/param-panel";
 type Props = {
   type: EditorMenu;
   finishSubTab: "all" | "upscale" | "transparent" | "placing";
+  setFinishSubTab?: (value: "all" | "upscale" | "transparent" | "placing") => void;
 };
 
-const LeftSidebar: FC<Props> = ({ type, finishSubTab }) => {
+const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
 
   return (
@@ -57,19 +55,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab }) => {
           <GeneratingParamPanel />
         ) : EditorMenu.faceInpaint === type ? (
           <FaceInpaintParamPanel />
-        ) : EditorMenu.upscale === type ? (
-          <UpscaleParamPanel />
-        ) : EditorMenu.transparent === type ? (
-          <TransparentParamPanel />
-        ) : EditorMenu.placing === type ? (
-          <PlacingParamPanel />
         ) : EditorMenu.finishBatch === type ? (
-          <>
-            {finishSubTab === "all" && <BatchProcessParamPanel />}
-            {finishSubTab === "upscale" && <UpscaleParamPanel />}
-            {finishSubTab === "transparent" && <TransparentParamPanel />}
-            {finishSubTab === "placing" && <PlacingParamPanel />}
-          </>
+          <BatchProcessParamPanel finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
         ) : EditorMenu.faceExpression === type ? (
           <FaceExpressionParamPanel />
         ) : EditorMenu.poseExtraction === type ? (

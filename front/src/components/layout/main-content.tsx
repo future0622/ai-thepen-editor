@@ -129,7 +129,7 @@ const MainContent: React.FC<{
           }}
         >
           <Tab value={ParentTab.main} label={ParentTabLabel.get(ParentTab.main)} />
-          {userTeam === "admin" && <Tab value={ParentTab.sub} label={ParentTabLabel.get(ParentTab.sub)} />}
+          <Tab value={ParentTab.sub} label={ParentTabLabel.get(ParentTab.sub)} />
         </Tabs>
 
         {parentTab === ParentTab.main && (
@@ -173,11 +173,18 @@ const MainContent: React.FC<{
             }}
           >
             <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
-            <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
-            <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
-            <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
-            <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
-            <Tab value={EditorMenu.charaModelPrediction} label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)} />
+            {userTeam === "admin" && (
+              <>
+                <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+                <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
+                <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
+                <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
+                <Tab
+                  value={EditorMenu.charaModelPrediction}
+                  label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)}
+                />
+              </>
+            )}
           </Tabs>
         )}
 

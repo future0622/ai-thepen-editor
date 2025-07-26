@@ -26,7 +26,7 @@ const MainPage = () => {
         <CssBaseline />
         <DefaultHeader />
         {/* LEFT SIDE MENU */}
-        <LeftSidebar type={tab} finishSubTab={finishSubTab} />
+        <LeftSidebar type={tab} finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
         {/* MAIN  */}
         <MainContent tab={tab} setTab={setTab} finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
         {/* RIGHT SIDE MENU */}
