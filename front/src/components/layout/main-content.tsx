@@ -10,7 +10,7 @@ import {
   currentOutputImageState,
   leftSideMenuState,
   rightSideMenuState,
-  userTeamState
+  userTeamState,
 } from "../../states/global-state";
 import {
   EditorMenu,
