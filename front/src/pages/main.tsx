@@ -28,7 +28,7 @@ const MainPage = () => {
         {/* LEFT SIDE MENU */}
         <LeftSidebar type={tab} finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
         {/* MAIN  */}
-        <MainContent tab={tab} setTab={setTab} finishSubTab={finishSubTab} setFinishSubTab={setFinishSubTab} />
+        <MainContent tab={tab} setTab={setTab} finishSubTab={finishSubTab} />
         {/* RIGHT SIDE MENU */}
         <RightSidebar />
       </Box>

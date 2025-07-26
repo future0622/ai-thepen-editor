@@ -7,11 +7,10 @@ import React, { useRef } from "react";
 import { useRecoilValue, useResetRecoilState, useSetRecoilState } from "recoil";
 import {
   canvasUiState,
-  currentInputImageState,
   currentOutputImageState,
   leftSideMenuState,
   rightSideMenuState,
-  userTeamState,
+  userTeamState
 } from "../../states/global-state";
 import {
   EditorMenu,
@@ -73,14 +72,12 @@ const MainContent: React.FC<{
   setTab: (newValue: EditorMenu) => void;
   tab: EditorMenu;
   finishSubTab: "all" | "upscale" | "transparent" | "placing";
-  setFinishSubTab: (newValue: "all" | "upscale" | "transparent" | "placing") => void;
-}> = ({ setTab, tab, finishSubTab, setFinishSubTab }) => {
+}> = ({ setTab, tab, finishSubTab }) => {
   const [parentTab, setParentTab] = React.useState(ParentTab.main);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const containerRef = useRef<HTMLDivElement>(null);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
-  const currentInputImage = useRecoilValue(currentInputImageState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
   const userTeam = useRecoilValue(userTeamState);
 
@@ -185,32 +182,6 @@ const MainContent: React.FC<{
                 />
               </>
             )}
-          </Tabs>
-        )}
-
-        {parentTab === ParentTab.main && tab === EditorMenu.finishBatch && (
-          <Tabs
-            value={finishSubTab}
-            onChange={(_, newValue) => setFinishSubTab(newValue)}
-            sx={{
-              backgroundColor: "#888888",
-              "& .MuiTab-root": {
-                color: "#cccccc",
-                minWidth: "auto",
-                px: 3,
-                "&.Mui-selected": {
-                  color: "#ffffff",
-                },
-              },
-              "& .MuiTabs-indicator": {
-                backgroundColor: "#ffffff",
-              },
-            }}
-          >
-            <Tab value="all" label="全て実行" />
-            <Tab value="upscale" label="拡大" />
-            <Tab value="transparent" label="背景透明化" />
-            <Tab value="placing" label="ネームへの再配置" disabled={!currentInputImage?.croppedArea} />
           </Tabs>
         )}
 
