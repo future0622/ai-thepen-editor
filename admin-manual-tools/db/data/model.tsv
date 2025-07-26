@@ -16,7 +16,8 @@ loras	hongo	本郷	hongo_v1.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.
 loras	ebihara	海老原	ebihara_v1.1.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	ebihara, 1boy, solo	1	1	15	middle-aged man,short hair,wavy hair
 loras	uchimura	内村	uchimura_v1.0.safetensors	三田紀房	Dr.Eggs	mita_v3.6-merged.safetensors	uchimura,1boy,solo	1	1	16	middle parted hair,wavy bangs,middle-aged man,a single pen neatly tucked in the breast pocket
 loras	nijomaru	二条丸	nijomaru_v1.2.safetensors	三田紀房	二条丸教授の経営学講座	mita_v3.6-merged.safetensors	nijomaru,1boy,solo	1	2	1	long hair,facial hair,wrinkles,kimono,haori,hakama,tabi,zori,oldman
-loras	zaizen	財前	zaizen.safetensors	三田紀房	インベスターZ	pen_base_v1.0-inference.safetensors	zaizen,1boy,solo	1	3	1	
+loras	#001	#001	#001_v1.0.safetensors	三田紀房	モブキャラ	mita_v3.6-merged.safetensors	#001, mita, 1girl,solo	1	4	1	long hair,black eyes
+loras	#002	#002	#002_v1.1.safetensors	三田紀房	モブキャラ	mita_v3.6-merged.safetensors	#002, mita, 1boy,solo	1	4	2	elderly,glasses,bald,round face,large nose
 loras	hajime	ハジメ	hajime_v1.3.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	hajime,1boy,solo	2	1	1	collared shirt,short sleeves,name tag,black pants,sneakers,black hair,glasses
 loras	higashiyama	東山	higashiyama_v1.1.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	higashiyama,1girl,solo	2	1	2	glasses,parted bangs,black hair,sleeveless,turtleneck,white pants,black top,belt,high-waist pants,boots,necklace,watch,name tag,earrings
 loras	tetsuko	テツコ	tetsuko_v1.2.safetensors	水野ジュンイチロ	ハジメ部長の憂鬱	pen_base_v1.0-inference.safetensors	tetsuko,1girl,solo	2	1	3	white hair,elderly woman,short hair,swept back hairstyle,black earrings,white dress,elbow sleeve,pumps
@@ -33,6 +34,7 @@ loras	gajoin	我上院	gajoin_v1.0.safetensors	市真ケンジ	群脳教室	pen_
 loras	ichima	市真画風	ichima_v1.1.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	ichima,	3	1	9	solo
 loras	hiromori	広森	hiromori_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	hiromori,1girl,solo	3	1	10	collared shirt,necktie,skirt,short sleeves,pigtails,black-to-white ombre hair,rimless glasses,loafers,without socks
 loras	hoshikawa	星川	hoshikawa_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	hoshikawa,1boy,solo	3	1	11	suit,collard shirt,long sleeves,necktie,pants,laceless leather shoes,worried,side-parted hair,wavy bangs
+loras	hoshiko	星子	hoshiko_v1.0.safetensors	市真ケンジ	群脳教室	pen_base_v1.0-inference.safetensors	hoshiko,1girl,solo	3	1	12	straight long hair,sailor-style school uniform,scarf,pleated skirt,barefoot
 loras	kishida	岸田	kishida_v1.0.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida,1girl,solo	4	1	1	short hair,dress
 loras	kishida_brother	岸田弟	kishida_brother_v1.1.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida-brother,1boy,solo	4	1	2	short hair,curly hair,t-shirt,long pants,short sleeves
 loras	kishida_mother	岸田母	kishida_mother_v1.1.safetensors	岸田奈美	エッセイ漫画	pen_base_v1.0-inference.safetensors	kishida-mother,1girl,solo	4	1	3	medium hair,t-shirt,long pants,long sleeves,wheelchair
