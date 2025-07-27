@@ -172,9 +172,21 @@ const MainContent: React.FC<{
             <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
-              <Tab key={EditorMenu.faceExpression} value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />,
-              <Tab key={EditorMenu.poseExtraction} value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />,
-              <Tab key={EditorMenu.charaGenerating} value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />,
+              <Tab
+                key={EditorMenu.faceExpression}
+                value={EditorMenu.faceExpression}
+                label={EditorMenuLabel.get(EditorMenu.faceExpression)}
+              />,
+              <Tab
+                key={EditorMenu.poseExtraction}
+                value={EditorMenu.poseExtraction}
+                label={EditorMenuLabel.get(EditorMenu.poseExtraction)}
+              />,
+              <Tab
+                key={EditorMenu.charaGenerating}
+                value={EditorMenu.charaGenerating}
+                label={EditorMenuLabel.get(EditorMenu.charaGenerating)}
+              />,
               <Tab
                 key={EditorMenu.charaModelPrediction}
                 value={EditorMenu.charaModelPrediction}
