@@ -1,20 +1,22 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { Fragment } from "react/jsx-runtime";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const CropParamPanel = () => {
   return (
-    <Fragment>
-      <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.crop)}ツール
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.crop)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        ネームから、オートペン入れしたい領域を切り抜きます
       </Typography>
 
       <Box mt={3}>
         <BaseImageUploadButton />
       </Box>
-    </Fragment>
+    </Box>
   );
 };
 export default CropParamPanel;

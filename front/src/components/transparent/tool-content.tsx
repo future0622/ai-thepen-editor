@@ -14,6 +14,7 @@ import {
   transparentProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -29,7 +30,10 @@ const TransparentToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateTransparent = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setPlacingProcess((prev) => ({
       ...prev,
       progress: 0,
@@ -93,24 +97,10 @@ const TransparentToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>背景透明化処理を行います</Typography>
+          <Typography width={"100%"}>実行を押してください</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          {transparentProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={transparentProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={250}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
-              背景透明化処理を実行
-            </Button>
-          )}
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
@@ -127,6 +117,21 @@ const TransparentToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {transparentProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={transparentProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={250}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
     </Fragment>
   );
 };

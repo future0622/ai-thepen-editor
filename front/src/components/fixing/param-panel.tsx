@@ -1,10 +1,10 @@
+import { Checkbox, FormControlLabel } from "@mui/material";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import { type SelectChangeEvent } from "@mui/material/Select";
 import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { fixingParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
@@ -20,9 +20,12 @@ const FixingParamPanel = () => {
   };
 
   return (
-    <Fragment>
-      <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.fill)}ツール
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.fill)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        画像の全体または一部を、リクエスト文の内容に沿って修正します
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />
@@ -63,19 +66,36 @@ const FixingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <TextField
-            fullWidth
-            onChange={handleInputChange}
-            multiline
-            rows={6}
-            name="prompt"
-            label="リクエスト"
-            value={fixingParams.prompt}
-            variant="outlined"
-          />
+          <Box position="relative">
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              multiline
+              rows={6}
+              name="prompt"
+              label="リクエスト"
+              value={fixingParams.prompt}
+              variant="outlined"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={fixingParams.NL_mode}
+                  onChange={(e) => setFixingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                  name="NL_mode"
+                />
+              }
+              label="日本語モード"
+              sx={{
+                position: "absolute",
+                bottom: 2,
+                right: 2,
+              }}
+            />
+          </Box>
         </Grid>
       </Grid>
-    </Fragment>
+    </Box>
   );
 };
 export default FixingParamPanel;

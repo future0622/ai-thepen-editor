@@ -22,7 +22,8 @@ class FixingService:
         tmp_folder_path: str,
         num: int,
         points: list[int],
-        prompt_tags: list[str],
+        prompt: str,
+        NL_mode: bool,
     ) -> str:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -34,7 +35,8 @@ class FixingService:
             input_filepath: {input_filepath},
             line_width=line_width,
             num: {num}, 
-            prompt_tags: {prompt_tags}, 
+            prompt_tags: {prompt}, 
+            NL_mode: {NL_mode},
             fixed_points: {points[:2]} ... {points[-2:]}
             """
         )
@@ -43,10 +45,8 @@ class FixingService:
             fixed_points=points,
             output_folder=tmp_folder_path,
             num=num,
-            prompt_tags=prompt_tags,
-            # control_net_model_name=control_net_model,
-            # strength=control_net_strength,
-            # negative_prompt_tags=negative_prompt_tags,
+            prompt_tags=prompt,
+            NL_mode=NL_mode
         )
 
         elapsed_time = get_elapsed_time(start)

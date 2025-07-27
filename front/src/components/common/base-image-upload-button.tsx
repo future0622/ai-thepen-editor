@@ -9,7 +9,7 @@ import {
   fixingDrawLineState,
   operationHistoriesState,
 } from "../../states/global-state";
-import { EditorMenu } from "../../types/const";
+import { EditorMenu, LAYOUT_BUTTON_BG_COLOR, LAYOUT_HOVER_COLOR } from "../../types/const";
 
 export const HiddenFileInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -61,7 +61,17 @@ const BaseImageUploadButton = () => {
 
   return (
     <Box textAlign={"center"}>
-      <Button color="primary" startIcon={<CloudUploadIcon />} component="label" variant="contained">
+      <Button
+        startIcon={<CloudUploadIcon />}
+        component="label"
+        variant="contained"
+        sx={{
+          backgroundColor: LAYOUT_BUTTON_BG_COLOR,
+          "&:hover": {
+            backgroundColor: LAYOUT_HOVER_COLOR,
+          },
+        }}
+      >
         画像アップロード
         <HiddenFileInput
           type="file"

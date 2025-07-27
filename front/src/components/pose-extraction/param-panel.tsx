@@ -22,7 +22,7 @@ const PoseExtractionParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.poseExtraction)}ツール
+        {EditorMenuLabel.get(EditorMenu.poseExtraction)}
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />

@@ -27,6 +27,7 @@ import {
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -52,7 +53,10 @@ const FaceInpaintToolContent = () => {
   const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     if (!faceInpaintRequestParams.loraModel) {
       alert("キャラクター定義ファイルが選択されていません。");
       return;
@@ -229,24 +233,18 @@ const FaceInpaintToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>部分修正を行います</Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・オートペン入れしたい領域をペンで塗りつぶしてください
+          </Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・キャラクターを選択して下さい
+          </Typography>
+          <Typography width={"100%"} textAlign={"left"}>
+            ・ネームの様子を説明してください
+          </Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          {faceInpaintProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={faceInpaintProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={1000}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
-              部分修正を実行
-            </Button>
-          )}
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6} container>
@@ -254,7 +252,7 @@ const FaceInpaintToolContent = () => {
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button onClick={handleResetConfirmLine} variant="outlined" color="primary">
+            <Button onClick={handleResetConfirmLine} variant="outlined" sx={{ textColor: "black" }}>
               マスク領域をクリア
             </Button>
           </Grid>
@@ -300,7 +298,7 @@ const FaceInpaintToolContent = () => {
             <Typography>参照画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button onClick={handleResetRefImage} variant="outlined" color="primary">
+            <Button onClick={handleResetRefImage} variant="outlined" sx={{ textColor: "black" }}>
               参照画像をクリア
             </Button>
           </Grid>
@@ -309,6 +307,21 @@ const FaceInpaintToolContent = () => {
           </Grid>
         </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {faceInpaintProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={faceInpaintProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
 
       {/* CONFIRM DIALOG */}
       <Dialog fullWidth maxWidth="md" open={isOpenConfirmOutputImageDialog}>

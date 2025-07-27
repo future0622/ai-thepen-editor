@@ -5,6 +5,12 @@ export const MAX_FETCH_LIMIT = 100;
 export const MAX_COUNT_LIMIT = 1000;
 export const MAIN_HEIGHT = "calc(100vh - 48px)";
 export const FILE_SIZE_LIMIT = 1024 * 1024 * 20;
+export const LAYOUT_BG_COLOR = "#000000";
+export const LAYOUT_SIDEBAR_CONTENT_BG_COLOR = "#1a1a1a";
+export const LAYOUT_BUTTON_BG_COLOR = "#424242";
+export const LAYOUT_HOVER_COLOR = "#616161";
+export const LAYOUT_MAIN_CONTENT_BG_COLOR = "#cfcfcfff";
+export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#333333";
 
 export enum APISecurity {
   NONE = "NONE",
@@ -14,48 +20,44 @@ export enum APISecurity {
 
 export enum ParentTab {
   main = "main",
-  beta1 = "beta1",
-  beta2 = "beta2",
-  beta3 = "beta3",
+  sub = "sub",
 }
 export const ParentTabLabel = new Map<ParentTab, string>([
   [ParentTab.main, "メイン機能"],
-  [ParentTab.beta1, "試用機能①"],
-  [ParentTab.beta2, "試用機能②"],
-  [ParentTab.beta3, "試用機能③"],
+  [ParentTab.sub, "サブ機能"],
 ]);
 
 export enum EditorMenu {
   upload = "upload",
   crop = "crop",
   minorAdjust = "minorAdjust",
-  tag = "tag",
-  fill = "fill",
   generate = "generate",
   faceInpaint = "faceInpaint",
   upscale = "upscale",
   transparent = "transparent",
   placing = "placing",
-  // beta1
+  finishBatch = "finishBatch",
+  // sub
+  tag = "tag",
+  fill = "fill",
   faceExpression = "faceExpression",
-  // beta2
   poseExtraction = "poseExtraction",
   charaGenerating = "charaGenerating",
-  // beta3
   charaModelPrediction = "charaModelPrediction",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.upload, "アップロード"],
-  [EditorMenu.crop, "切り抜き"],
-  [EditorMenu.minorAdjust, "マニュアル調整"],
+  [EditorMenu.crop, "コマの切り抜き"],
+  [EditorMenu.minorAdjust, "コマの修正"],
+  [EditorMenu.fill, "画像修正"],
   [EditorMenu.tag, "タグ付け"],
-  [EditorMenu.fill, "ラフ修正"],
-  [EditorMenu.generate, "ペン入れ"],
-  [EditorMenu.faceInpaint, "部分修正"],
+  [EditorMenu.generate, "オートペン入れ"],
+  [EditorMenu.faceInpaint, "オートペン入れ（一部のみ）"],
   [EditorMenu.upscale, "拡大"],
   [EditorMenu.transparent, "背景透明化"],
-  [EditorMenu.placing, "コマ配置"],
+  [EditorMenu.placing, "ネームへの再配置"],
+  [EditorMenu.finishBatch, "仕上げ"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
@@ -138,6 +140,41 @@ export const OFTEN_USE_PROMPT_SET = {
   mouth: ["open mouth", "parted lips", "closed mouth"],
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
+
+// 日本語ラベルマッピング
+export const OFTEN_USE_PROMPT_SET_CATEGORY_LABELS: Record<OftenUsePromptSetKeyType, string> = {
+  angle: "アングル",
+  perspective: "目線",
+  composition: "体の範囲",
+  mouth: "口（唇）",
+};
+
+export const OFTEN_USE_PROMPT_SET_LABELS: Record<string, string> = {
+  // angle
+  "from front": "正面から",
+  "from behind": "真後ろから",
+  "diagonally in front": "ななめ前から",
+  "diagonally behind": "ななめ後ろから",
+  "from side": "真横から",
+  "from above": "上から",
+  "from below": "下から",
+  // perspective
+  "looking straight": "まっすぐ見る",
+  "looking down": "下を見る",
+  "looking up": "上を見る",
+  "looking at viewer": "こちらを見る",
+  "looking to the side": "横を見る",
+  "closed eyes": "目を閉じる",
+  // composition
+  "close-up": "顔のアップ",
+  face: "頭～肩",
+  "upper body": "上半身",
+  "full body": "全身",
+  // mouth
+  "open mouth": "口を開ける",
+  "parted lips": "口を少し開ける",
+  "closed mouth": "口を閉じる",
+};
 
 export const DEFAULT_NEGATIVE_PROMPT = [
   "Worst Quality",

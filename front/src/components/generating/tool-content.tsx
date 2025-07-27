@@ -19,6 +19,7 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -38,7 +39,10 @@ const GeneratingToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperateGenerating = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     if (!generatingRequestParams.loraModel) {
       alert("キャラクター定義ファイルが選択されていません。");
       return;
@@ -124,24 +128,11 @@ const GeneratingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>ペン入れ処理を行います</Typography>
+          <Typography width={"100%"}>・キャラクターを選択して下さい</Typography>
+          <Typography width={"100%"}>・ネームの様子を説明してください</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          {generatingProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={generatingProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={1000}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
-              ペン入れ実行
-            </Button>
-          )}
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
@@ -158,6 +149,21 @@ const GeneratingToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {generatingProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={generatingProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
       {/* CONFIRM DIALOG */}
       <Dialog fullWidth maxWidth="md" open={isOpenConfirmOutputImageDialog}>
         <DialogTitle>画像選択</DialogTitle>

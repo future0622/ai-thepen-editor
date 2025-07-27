@@ -42,7 +42,7 @@ const CharaModelPredictionParamPanel = () => {
   return (
     <Fragment>
       <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.charaModelPrediction)}ツール
+        {EditorMenuLabel.get(EditorMenu.charaModelPrediction)}
       </Typography>
       <Box mt={3}>
         <input

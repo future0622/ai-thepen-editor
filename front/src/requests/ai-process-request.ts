@@ -78,6 +78,7 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
     formData.append("points", JSON.stringify(requestParams.points));
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
@@ -102,9 +103,9 @@ export const AIProcessRequest = {
     if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const defaultTags = [
+      requestParams.loraModel.params.trigger_words,
       ...requestParams.oftenUsePrompts,
       ...requestParams.featureTags,
-      requestParams.loraModel.params.trigger_words,
     ]
       .filter(Boolean)
       .join(", ");
@@ -155,9 +156,9 @@ export const AIProcessRequest = {
     if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const defaultTags = [
+      requestParams.loraModel.params.trigger_words,
       ...requestParams.oftenUsePrompts,
       ...requestParams.featureTags,
-      requestParams.loraModel.params.trigger_words,
     ]
       .filter(Boolean)
       .join(", ");
@@ -219,7 +220,6 @@ export const AIProcessRequest = {
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("cropped_area_json", JSON.stringify(croppedArea));
-    console.log("originalSize", originalSize);
     if (originalSize) {
       formData.append("original_size_json", JSON.stringify(originalSize));
     }

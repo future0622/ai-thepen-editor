@@ -3,7 +3,6 @@ import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Slider from "@mui/material/Slider";
 import Typography from "@mui/material/Typography";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useSetRecoilState } from "recoil";
 import { canvasUiState, minorAdjustParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, type MinorAdjustMode } from "../../types/const";
@@ -27,9 +26,12 @@ const MinorAdjustParamPanel = () => {
   };
 
   return (
-    <Fragment>
-      <Typography mt={4} width={"100%"} textAlign={"center"}>
-        {EditorMenuLabel.get(EditorMenu.minorAdjust)}ツール
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
+        {EditorMenuLabel.get(EditorMenu.minorAdjust)}
+      </Typography>
+      <Typography mt={1} width={"100%"} textAlign={"left"}>
+        切り抜いたコマを、消しゴム又はペンで修正します
       </Typography>
       <Box mt={3}>
         <BaseImageUploadButton />
@@ -66,7 +68,7 @@ const MinorAdjustParamPanel = () => {
           />
         </Grid>
       </Grid>
-    </Fragment>
+    </Box>
   );
 };
 export default MinorAdjustParamPanel;

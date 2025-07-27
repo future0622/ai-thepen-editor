@@ -27,6 +27,7 @@ import {
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
+import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -48,7 +49,10 @@ const FixingToolContent = () => {
   const canvasState = useRecoilValue(canvasUiState);
 
   const handleOperateFixing = async () => {
-    if (!currentInputImage?.file) return;
+    if (!currentInputImage?.file) {
+      alert("画像が選択されていません。");
+      return;
+    }
     setFixingProcess((prev) => ({
       ...prev,
       progress: 0,
@@ -202,30 +206,29 @@ const FixingToolContent = () => {
         <Grid item>
           <Typography width={"100%"}>ラフ修正を行います</Typography>
         </Grid>
-        <Grid item flex={1} />
-        <Grid item>
-          {fixingProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={fixingProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={1000}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button sx={{ mx: 1 }} onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-              ラフ修正を実行
-            </Button>
-          )}
-        </Grid>
       </Grid>
+      <ExecuteButtonContainer>
+        {fixingProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={fixingProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
+            ラフ修正を実行
+          </Button>
+        )}
+      </ExecuteButtonContainer>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6} container>
           <Grid item xs={6}>
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button onClick={handleResetConfirmLine} variant="outlined" color="primary">
+            <Button onClick={handleResetConfirmLine} variant="outlined" sx={{ textColor: "black" }}>
               マスク領域をクリア
             </Button>
           </Grid>

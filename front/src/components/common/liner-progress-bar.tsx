@@ -30,12 +30,24 @@ const LinerProgressBar: React.FC<{
   };
 
   return (
-    <Box display="flex" alignItems="center" mt={1}>
-      <Box width="300px" mr={1}>
-        <LinearProgress variant="determinate" color="primary" value={currentProgress} />
+    <Box display="flex" alignItems="center" mt={1} bgcolor={"#f5f5f5"} borderRadius={4} p={1}>
+      <Box width="200px" mr={1}>
+        <LinearProgress
+          variant="determinate"
+          value={currentProgress}
+          sx={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: "rgba(0, 0, 0, 0.1)",
+            "& .MuiLinearProgress-bar": {
+              borderRadius: 4,
+              backgroundColor: "#575859ff",
+            },
+          }}
+        />
       </Box>
       <Box minWidth={32}>
-        <Typography variant="body2" color="textSecondary">{`${currentProgress}%`}</Typography>
+        <Typography variant="body2" color="black" fontWeight="medium">{`${currentProgress}%`}</Typography>
       </Box>
       <Box minWidth={32}>
         <Tooltip title="実行中の処理をキャンセルします">
