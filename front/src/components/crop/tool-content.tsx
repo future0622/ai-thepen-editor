@@ -256,11 +256,11 @@ const CropToolContent = () => {
                   size="small"
                   onClick={handlePanning}
                   sx={{
-                    backgroundColor: canvasState.isPanning ? '#1976d2' : 'transparent',
-                    color: canvasState.isPanning ? 'white' : '#666666',
-                    '&:hover': {
-                      backgroundColor: canvasState.isPanning ? '#1565c0' : 'rgba(255, 255, 255, 0.08)',
-                    }
+                    backgroundColor: canvasState.isPanning ? "#1976d2" : "transparent",
+                    color: canvasState.isPanning ? "white" : "#666666",
+                    "&:hover": {
+                      backgroundColor: canvasState.isPanning ? "#1565c0" : "rgba(255, 255, 255, 0.08)",
+                    },
                   }}
                 >
                   <PanToolOutlinedIcon fontSize="small" />

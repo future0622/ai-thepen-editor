@@ -29,7 +29,7 @@ const TaggingParamPanel = () => {
       <Box mt={2}>
         <input
           accept="image/*"
-          style={{ display: 'none' }}
+          style={{ display: "none" }}
           id="tagging-image-upload"
           type="file"
           onChange={handleImageUpload}
@@ -40,12 +40,12 @@ const TaggingParamPanel = () => {
             component="span"
             fullWidth
             sx={{
-              color: '#cccccc',
-              borderColor: '#666666',
-              '&:hover': {
-                borderColor: '#888888',
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              }
+              color: "#cccccc",
+              borderColor: "#666666",
+              "&:hover": {
+                borderColor: "#888888",
+                backgroundColor: "rgba(255, 255, 255, 0.08)",
+              },
             }}
           >
             画像アップロード

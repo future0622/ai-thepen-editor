@@ -56,11 +56,11 @@ const LinerProgressBar: React.FC<{
             size="small"
             onClick={handleClickCancel}
             sx={{
-              backgroundColor: '#ff4444',
-              color: 'white',
-              '&:hover': {
-                backgroundColor: '#cc3333',
-              }
+              backgroundColor: "#ff4444",
+              color: "white",
+              "&:hover": {
+                backgroundColor: "#cc3333",
+              },
             }}
           >
             <CloseOutlinedIcon fontSize="small" />

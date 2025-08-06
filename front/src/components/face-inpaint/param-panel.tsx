@@ -223,11 +223,7 @@ const FaceInpaintParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Box
-              display="flex"
-              flexDirection="column"
-              alignItems="end"
-            >
+            <Box display="flex" flexDirection="column" alignItems="end">
               <TextField
                 fullWidth
                 onChange={handleInputChange}
@@ -341,7 +337,10 @@ const FaceInpaintParamPanel = () => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Box>選択中のリクエスト: {faceInpaintParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}</Box>
+                <Box>
+                  選択中のリクエスト:{" "}
+                  {faceInpaintParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}
+                </Box>
                 {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
                   const typedKey = key as OftenUsePromptSetKeyType;
                   return (
@@ -384,7 +383,7 @@ const FaceInpaintParamPanel = () => {
                         size="small"
                         variant="outlined"
                         onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
-                        sx={{ fontSize: '0.75rem' }}
+                        sx={{ fontSize: "0.75rem" }}
                       >
                         全選択
                       </Button>
@@ -392,7 +391,7 @@ const FaceInpaintParamPanel = () => {
                         size="small"
                         variant="outlined"
                         onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: [] }))}
-                        sx={{ fontSize: '0.75rem' }}
+                        sx={{ fontSize: "0.75rem" }}
                       >
                         全解除
                       </Button>

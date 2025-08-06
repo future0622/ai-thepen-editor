@@ -66,11 +66,7 @@ const FixingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="end"
-          >
+          <Box display="flex" flexDirection="column" alignItems="end">
             <TextField
               fullWidth
               onChange={handleInputChange}

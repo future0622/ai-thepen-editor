@@ -193,9 +193,9 @@ const FinishBatchToolContent: FC = () => {
           {currentInputImage?.url && (
             <InputImageCanvas
               imageUrl={currentInputImage.url}
-              mouseDownAction={() => { }}
-              mouseMoveAction={() => { }}
-              mouseUpAction={() => { }}
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
             ></InputImageCanvas>
           )}
         </Grid>
