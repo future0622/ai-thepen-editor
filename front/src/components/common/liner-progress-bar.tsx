@@ -51,7 +51,18 @@ const LinerProgressBar: React.FC<{
       </Box>
       <Box minWidth={32}>
         <Tooltip title="実行中の処理をキャンセルします">
-          <IconButton aria-label="delete" size="small" onClick={handleClickCancel}>
+          <IconButton
+            aria-label="delete"
+            size="small"
+            onClick={handleClickCancel}
+            sx={{
+              backgroundColor: '#ff4444',
+              color: 'white',
+              '&:hover': {
+                backgroundColor: '#cc3333',
+              }
+            }}
+          >
             <CloseOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
