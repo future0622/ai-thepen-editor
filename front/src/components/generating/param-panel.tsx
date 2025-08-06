@@ -145,7 +145,11 @@ const GeneratingParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Box position="relative">
+            <Box
+              display="flex"
+              flexDirection="column"
+              alignItems="end"
+            >
               <TextField
                 fullWidth
                 onChange={handleInputChange}
@@ -165,11 +169,6 @@ const GeneratingParamPanel = () => {
                   />
                 }
                 label="日本語モード"
-                sx={{
-                  position: "absolute",
-                  bottom: 2,
-                  right: 2,
-                }}
               />
             </Box>
           </Grid>

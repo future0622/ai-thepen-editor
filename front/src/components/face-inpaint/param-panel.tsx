@@ -223,7 +223,11 @@ const FaceInpaintParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Box position="relative">
+            <Box
+              display="flex"
+              flexDirection="column"
+              alignItems="end"
+            >
               <TextField
                 fullWidth
                 onChange={handleInputChange}
@@ -243,11 +247,6 @@ const FaceInpaintParamPanel = () => {
                   />
                 }
                 label="日本語モード"
-                sx={{
-                  position: "absolute",
-                  bottom: 2,
-                  right: 2,
-                }}
               />
             </Box>
           </Grid>
