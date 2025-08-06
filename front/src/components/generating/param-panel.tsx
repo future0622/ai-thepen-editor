@@ -264,7 +264,7 @@ const GeneratingParamPanel = () => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Box>選択中のリクエスト: {generatingParams.oftenUsePrompts.join(", ")}</Box>
+                <Box>選択中のリクエスト: {generatingParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}</Box>
                 {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
                   const typedKey = key as OftenUsePromptSetKeyType;
                   return (

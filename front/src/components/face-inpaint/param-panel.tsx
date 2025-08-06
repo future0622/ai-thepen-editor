@@ -341,7 +341,7 @@ const FaceInpaintParamPanel = () => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Box>選択中のリクエスト: {faceInpaintParams.oftenUsePrompts.join(", ")}</Box>
+                <Box>選択中のリクエスト: {faceInpaintParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}</Box>
                 {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
                   const typedKey = key as OftenUsePromptSetKeyType;
                   return (
