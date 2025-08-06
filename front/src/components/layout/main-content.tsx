@@ -1,3 +1,4 @@
+import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import Box from "@mui/material/Box";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
@@ -148,9 +149,21 @@ const MainContent: React.FC<{
             }}
           >
             <Tab value={EditorMenu.crop} label={EditorMenuLabel.get(EditorMenu.crop)} />
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <ArrowRightAltIcon />
+            </Box>
             <Tab value={EditorMenu.minorAdjust} label={EditorMenuLabel.get(EditorMenu.minorAdjust)} />
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <ArrowRightAltIcon />
+            </Box>
             <Tab value={EditorMenu.generate} label={EditorMenuLabel.get(EditorMenu.generate)} />
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <ArrowRightAltIcon />
+            </Box>
             <Tab value={EditorMenu.faceInpaint} label={EditorMenuLabel.get(EditorMenu.faceInpaint)} />
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <ArrowRightAltIcon />
+            </Box>
             <Tab value={EditorMenu.finishBatch} label={EditorMenuLabel.get(EditorMenu.finishBatch)} />
           </Tabs>
         )}
