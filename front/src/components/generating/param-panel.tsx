@@ -4,6 +4,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -302,6 +303,24 @@ const GeneratingParamPanel = () => {
                     <Typography>特徴タグ: {generatingParams.featureTags.join(", ")}</Typography>
                   </AccordionSummary>
                   <AccordionDetails>
+                    <Box mb={2} display="flex" gap={1}>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
+                        sx={{ fontSize: '0.75rem' }}
+                      >
+                        全選択
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: [] }))}
+                        sx={{ fontSize: '0.75rem' }}
+                      >
+                        全解除
+                      </Button>
+                    </Box>
                     {featureTagOptions.map((featureTag) => (
                       <Box key={`${featureTag}`} mb={1}>
                         <FormControlLabel

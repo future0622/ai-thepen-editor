@@ -379,6 +379,24 @@ const FaceInpaintParamPanel = () => {
                     <Typography>特徴タグ: {faceInpaintParams.featureTags.join(", ")}</Typography>
                   </AccordionSummary>
                   <AccordionDetails>
+                    <Box mb={2} display="flex" gap={1}>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
+                        sx={{ fontSize: '0.75rem' }}
+                      >
+                        全選択
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: [] }))}
+                        sx={{ fontSize: '0.75rem' }}
+                      >
+                        全解除
+                      </Button>
+                    </Box>
                     {featureTagOptions.map((featureTag) => (
                       <Box key={`${featureTag}`} mb={1}>
                         <FormControlLabel
