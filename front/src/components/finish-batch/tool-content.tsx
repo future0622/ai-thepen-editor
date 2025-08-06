@@ -95,7 +95,6 @@ const FinishBatchToolContent: FC = () => {
         return;
       }
 
-
       // ネームへの再配置処理（切り抜き済みの場合のみ）
       setProgress(70);
       if (currentInputImage.croppedArea && currentInputImage.originalSize) {
@@ -193,9 +192,9 @@ const FinishBatchToolContent: FC = () => {
           {currentInputImage?.url && (
             <InputImageCanvas
               imageUrl={currentInputImage.url}
-              mouseDownAction={() => {}}
-              mouseMoveAction={() => {}}
-              mouseUpAction={() => {}}
+              mouseDownAction={() => { }}
+              mouseMoveAction={() => { }}
+              mouseUpAction={() => { }}
             ></InputImageCanvas>
           )}
         </Grid>
