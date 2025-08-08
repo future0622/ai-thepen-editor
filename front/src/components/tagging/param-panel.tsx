@@ -1,9 +1,10 @@
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { useRecoilState } from "recoil";
 import { currentInputImageState } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel } from "../../types/const";
+import { EditorMenu, EditorMenuLabel, LAYOUT_BUTTON_BG_COLOR, LAYOUT_HOVER_COLOR } from "../../types/const";
 
 const TaggingParamPanel = () => {
   const [, setCurrentInputImage] = useRecoilState(currentInputImageState);
@@ -36,17 +37,15 @@ const TaggingParamPanel = () => {
         />
         <label htmlFor="tagging-image-upload">
           <Button
-            variant="outlined"
-            component="span"
-            fullWidth
             sx={{
-              color: "#cccccc",
-              borderColor: "#666666",
+              backgroundColor: LAYOUT_BUTTON_BG_COLOR,
               "&:hover": {
-                borderColor: "#888888",
-                backgroundColor: "rgba(255, 255, 255, 0.08)",
+                backgroundColor: LAYOUT_HOVER_COLOR,
               },
             }}
+            startIcon={<CloudUploadIcon />}
+            component="label"
+            variant="contained"
           >
             画像アップロード
           </Button>
