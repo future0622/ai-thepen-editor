@@ -100,7 +100,7 @@ const MinorAdjustToolContent = () => {
     const dataURL = tempStage.toDataURL();
     if (!setStageUrl) return;
     setStageUrl(dataURL);
-  }
+  };
 
   const undo = () => {
     if (confirmedMinorAdjustTargetLines.length === 0) return;
