@@ -6,9 +6,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
-import type { Layer } from "konva/lib/Layer";
 import type { KonvaEventObject } from "konva/lib/Node";
-import type { Stage } from "konva/lib/Stage";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -28,7 +26,7 @@ import {
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas from "../common/input-image-canvas-v2";
+import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -37,6 +35,7 @@ const FixingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
+  const inputImageCanvasRef = useRef<InputImageCanvasRef>(null);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
@@ -137,8 +136,9 @@ const FixingToolContent = () => {
     if (!pos) return;
     setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
   };
-  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
-    if (!currentInputImage) return;
+  const confirmOnMouseUp = () => {
+    if (!inputImageCanvasRef.current || !currentInputImage) return;
+    const { stageRef, layerRef } = inputImageCanvasRef.current;
     const currentPoints = currentFillTargetLines.flat();
     const newFillTargetLines = [
       ...fixingDrawLine.confirmedFillTargetLines,
@@ -235,6 +235,7 @@ const FixingToolContent = () => {
           <Grid item xs={12} mt={1}>
             {currentInputImage?.url && (
               <ImageCanvas
+                ref={inputImageCanvasRef}
                 imageUrl={currentInputImage.url}
                 mouseDownAction={pointOnMouseDown}
                 mouseMoveAction={drawOnMouseMove}

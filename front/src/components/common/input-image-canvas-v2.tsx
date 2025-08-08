@@ -1,29 +1,28 @@
 import Box from "@mui/material/Box";
 import type Konva from "konva";
-import type { Layer as LayerType } from "konva/lib/Layer";
 import type { KonvaEventObject } from "konva/lib/Node";
-import type { Stage as StageType } from "konva/lib/Stage";
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Circle, Image, Layer, Stage } from "react-konva";
 import { useRecoilState } from "recoil";
 import useImage from "use-image";
 import { canvasUiState } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
 
-const InputImageCanvas: React.FC<{
+export interface InputImageCanvasRef {
+  stageRef: React.RefObject<Konva.Stage>;
+  layerRef: React.RefObject<Konva.Layer>;
+}
+
+const InputImageCanvas = forwardRef<InputImageCanvasRef, {
   imageUrl: string;
   mouseDownAction: (e: KonvaEventObject<MouseEvent>) => void;
   mouseMoveAction: (e: KonvaEventObject<MouseEvent>) => void;
-  mouseUpAction: (
-    stageRef?: React.RefObject<StageType>,
-    layerRef?: React.RefObject<LayerType>,
-    imageUrl?: string,
-  ) => void;
+  mouseUpAction: (e: KonvaEventObject<MouseEvent>) => void;
   children?: React.ReactNode;
   useHoverCircle?: boolean;
   lineWidth?: number;
   isPenMode?: boolean;
-}> = ({
+}>(({
   imageUrl,
   mouseDownAction,
   mouseMoveAction,
@@ -32,9 +31,14 @@ const InputImageCanvas: React.FC<{
   useHoverCircle,
   lineWidth,
   isPenMode,
-}) => {
+}, ref) => {
   const stageRef = useRef<Konva.Stage>(null);
   const layerRef = useRef<Konva.Layer>(null);
+
+  useImperativeHandle(ref, () => ({
+    stageRef,
+    layerRef,
+  }));
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
@@ -114,13 +118,8 @@ const InputImageCanvas: React.FC<{
     mouseMoveAction(e);
   };
 
-  const handleMouseUp = () => {
-    mouseUpAction(
-      stageRef, //line remove利用
-      layerRef, //line remove利用
-      imageUrl, //line remove利用
-    );
-
+  const handleMouseUp = (e: KonvaEventObject<MouseEvent>) => {
+    mouseUpAction(e);
     setIsDrawing(false);
   };
 
@@ -184,6 +183,6 @@ const InputImageCanvas: React.FC<{
       </Stage>
     </Box>
   );
-};
+});
 
 export default InputImageCanvas;

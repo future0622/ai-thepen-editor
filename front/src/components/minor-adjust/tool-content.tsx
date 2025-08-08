@@ -8,9 +8,7 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
-import type { Layer } from "konva/lib/Layer";
 import type { KonvaEventObject } from "konva/lib/Node";
-import type { Stage } from "konva/lib/Stage";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -29,13 +27,14 @@ import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode, ZOOM_RATE } from "..
 import { DrawUtil } from "../../utils/draw-util";
 import { FileUtil } from "../../utils/file-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas from "../common/input-image-canvas-v2";
+import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
 const MinorAdjustToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
+  const inputImageCanvasRef = useRef<InputImageCanvasRef>(null);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [minorAdjustProcess, setMinorAdjustProcess] = useRecoilState(minorAdjustProcessState);
@@ -61,12 +60,55 @@ const MinorAdjustToolContent = () => {
     },
   );
 
+  const renderStage = (newMinorAdjustTargetLines: { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]) => {
+    if (!inputImageCanvasRef.current || !currentInputImage) return;
+    const { stageRef, layerRef } = inputImageCanvasRef.current;
+    if (!stageRef.current || !layerRef.current) return;
+    const img = new window.Image();
+    img.src = currentInputImage.url;
+    const tempStage = DrawUtil.createTempStage(img.width, img.height);
+
+    const originalLayer = layerRef.current;
+    const clonedLayer = originalLayer.clone();
+    const imageNode = clonedLayer.findOne("#image-node");
+    if (imageNode) {
+      imageNode.scale({ x: 1, y: 1 });
+      imageNode.position({ x: 0, y: 0 });
+    }
+    // clonedLayerからScale元のLine Layerを削除
+    const lineNodes = clonedLayer.find("Line");
+    for (const lineNode of lineNodes) {
+      lineNode.destroy();
+    }
+    for (const line of newMinorAdjustTargetLines) {
+      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
+        line.points,
+        canvasState.imagePosition,
+        canvasState.imageScale,
+      );
+
+      const lineNode = new Konva.Line({
+        points: scaledPoints,
+        stroke: line.mode === MinorAdjustMode.pen ? "black" : "white",
+        strokeWidth: line.lineWidth / canvasState.imageScale,
+        lineCap: "round",
+        lineJoin: "round",
+      });
+      clonedLayer.add(lineNode);
+    }
+    tempStage.add(clonedLayer);
+    const dataURL = tempStage.toDataURL();
+    if (!setStageUrl) return;
+    setStageUrl(dataURL);
+  }
+
   const undo = () => {
     if (confirmedMinorAdjustTargetLines.length === 0) return;
 
     const newConfirmedMinorAdjustTargetLines = [...confirmedMinorAdjustTargetLines];
     newConfirmedMinorAdjustTargetLines.pop();
     setConfirmedMinorAdjustTargetLines(newConfirmedMinorAdjustTargetLines);
+    renderStage(newConfirmedMinorAdjustTargetLines);
   };
 
   const handleOperateMinorAdjust = async () => {
@@ -169,11 +211,11 @@ const MinorAdjustToolContent = () => {
       }
     }
   };
-  const confirmOnMouseUp = (stageRef?: React.RefObject<Stage>, layerRef?: React.RefObject<Layer>) => {
+  const confirmOnMouseUp = () => {
     if (canvasState.isPanning) {
       return;
     }
-    if (!stageRef || !layerRef || !currentInputImage) return;
+    if (!currentInputImage) return;
     const currentMinorAdustPoints =
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
@@ -186,44 +228,7 @@ const MinorAdjustToolContent = () => {
 
     setCurrentMinorAdjustPenTargetLines([]);
     setCurrentMinorAdjustEraserTargetLines([]);
-
-    if (!stageRef.current || !layerRef.current) return;
-    const img = new window.Image();
-    img.src = currentInputImage.url;
-    const tempStage = DrawUtil.createTempStage(img.width, img.height);
-
-    const originalLayer = layerRef.current;
-    const clonedLayer = originalLayer.clone();
-    const imageNode = clonedLayer.findOne("#image-node");
-    if (imageNode) {
-      imageNode.scale({ x: 1, y: 1 });
-      imageNode.position({ x: 0, y: 0 });
-    }
-    // clonedLayerからScale元のLine Layerを削除
-    const lineNodes = clonedLayer.find("Line");
-    for (const lineNode of lineNodes) {
-      lineNode.destroy();
-    }
-    for (const line of newMinorAdjustTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
-        line.points,
-        canvasState.imagePosition,
-        canvasState.imageScale,
-      );
-
-      const lineNode = new Konva.Line({
-        points: scaledPoints,
-        stroke: line.mode === MinorAdjustMode.pen ? "black" : "white",
-        strokeWidth: line.lineWidth / canvasState.imageScale,
-        lineCap: "round",
-        lineJoin: "round",
-      });
-      clonedLayer.add(lineNode);
-    }
-    tempStage.add(clonedLayer);
-    const dataURL = tempStage.toDataURL();
-    if (!setStageUrl) return;
-    setStageUrl(dataURL);
+    renderStage(newMinorAdjustTargetLines);
   };
 
   const handleZoomOut = () => {
@@ -284,6 +289,7 @@ const MinorAdjustToolContent = () => {
         <Grid item xs={6}>
           {currentInputImage?.url && (
             <ImageCanvas
+              ref={inputImageCanvasRef}
               imageUrl={currentInputImage.url}
               mouseDownAction={pointOnMouseDown}
               mouseMoveAction={drawOnMouseMove}
