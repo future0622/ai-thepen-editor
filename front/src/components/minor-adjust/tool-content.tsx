@@ -127,7 +127,7 @@ const MinorAdjustToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
@@ -149,7 +149,7 @@ const MinorAdjustToolContent = () => {
       }
     }
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();

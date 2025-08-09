@@ -12,8 +12,8 @@ import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
 
 const InputImageCanvas: React.FC<{
   imageUrl: string;
-  mouseDownAction: (e: KonvaEventObject<MouseEvent>) => void;
-  mouseMoveAction: (e: KonvaEventObject<MouseEvent>) => void;
+  mouseDownAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+  mouseMoveAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
   mouseUpAction: (
     stageRef?: React.RefObject<StageType>,
     layerRef?: React.RefObject<LayerType>,
@@ -97,12 +97,12 @@ const InputImageCanvas: React.FC<{
     };
   }, []);
 
-  const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const handleMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     setIsDrawing(true);
     mouseDownAction(e);
   };
 
-  const handleMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const handleMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
@@ -155,6 +155,9 @@ const InputImageCanvas: React.FC<{
         onMouseUp={handleMouseUp}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onTouchStart={handleMouseDown}
+        onTouchMove={handleMouseMove}
+        onTouchEnd={handleMouseUp}
       >
         <Layer ref={layerRef}>
           <Image
