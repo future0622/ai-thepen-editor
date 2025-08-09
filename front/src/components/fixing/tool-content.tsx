@@ -218,7 +218,7 @@ const FixingToolContent = () => {
           />
         ) : (
           <Button onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-            ラフ修正を実行
+            実行
           </Button>
         )}
       </ExecuteButtonContainer>

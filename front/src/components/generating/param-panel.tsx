@@ -4,6 +4,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -119,7 +120,7 @@ const GeneratingParamPanel = () => {
           </Grid>
           <Grid item xs={12}>
             <StrengthSlider
-              title="ネームに近づける"
+              title="ネームに近づける →"
               name="controlNetStrength"
               value={generatingParams.controlNetStrength}
               onStrengthChange={handleInputChange}
@@ -145,7 +146,7 @@ const GeneratingParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Box position="relative">
+            <Box display="flex" flexDirection="column" alignItems="end">
               <TextField
                 fullWidth
                 onChange={handleInputChange}
@@ -165,11 +166,6 @@ const GeneratingParamPanel = () => {
                   />
                 }
                 label="日本語モード"
-                sx={{
-                  position: "absolute",
-                  bottom: 2,
-                  right: 2,
-                }}
               />
             </Box>
           </Grid>
@@ -235,7 +231,7 @@ const GeneratingParamPanel = () => {
               </Grid>
               <Grid item xs={12}>
                 <StrengthSlider
-                  title="キャラクターに近づける"
+                  title="キャラクターに近づける →"
                   value={generatingParams.loraStrength}
                   name="loraStrength"
                   onStrengthChange={handleInputChange}
@@ -265,7 +261,10 @@ const GeneratingParamPanel = () => {
                 />
               </Grid>
               <Grid item xs={12}>
-                <Box>選択中のリクエスト: {generatingParams.oftenUsePrompts.join(", ")}</Box>
+                <Box>
+                  選択中のリクエスト:{" "}
+                  {generatingParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}
+                </Box>
                 {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
                   const typedKey = key as OftenUsePromptSetKeyType;
                   return (
@@ -303,6 +302,24 @@ const GeneratingParamPanel = () => {
                     <Typography>特徴タグ: {generatingParams.featureTags.join(", ")}</Typography>
                   </AccordionSummary>
                   <AccordionDetails>
+                    <Box mb={2} display="flex" gap={1}>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        全選択
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: [] }))}
+                        sx={{ fontSize: "0.75rem" }}
+                      >
+                        全解除
+                      </Button>
+                    </Box>
                     {featureTagOptions.map((featureTag) => (
                       <Box key={`${featureTag}`} mb={1}>
                         <FormControlLabel
