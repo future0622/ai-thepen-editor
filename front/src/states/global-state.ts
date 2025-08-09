@@ -30,6 +30,7 @@ import {
 import type { AvailableModelVO } from "../types/vos/available-models-vo";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import type { OperationProcessVO } from "../types/vos/operation-process-vo";
+import { PopupMessageVO } from "../types/vos/popup-message-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({
@@ -359,4 +360,9 @@ export const charaModelPredictionParamsState = atom<{
   default: {
     imageUrls: [],
   },
+});
+
+export const popupMessageState = atom<PopupMessageVO | null>({
+  key: RECOIL_ATOM_KEYS.POPUP_MESSAGE,
+  default: null,
 });

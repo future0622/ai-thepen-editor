@@ -1,15 +1,25 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
 import React, { useRef } from "react";
 import { useRecoilValue, useResetRecoilState, useSetRecoilState } from "recoil";
+import { UiRequest } from "../../requests/ui-request";
 import {
   canvasUiState,
   currentOutputImageState,
+  currentUserState,
   leftSideMenuState,
+  popupMessageState,
   rightSideMenuState,
   userTeamState,
 } from "../../states/global-state";
@@ -74,13 +84,42 @@ const MainContent: React.FC<{
   tab: EditorMenu;
   finishSubTab: "all" | "upscale" | "transparent" | "placing";
 }> = ({ setTab, tab, finishSubTab }) => {
+  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [parentTab, setParentTab] = React.useState(ParentTab.main);
+  const [openDialog, setOpenDialog] = React.useState(false);
   const isOpenLeftSideMenu = useRecoilValue(leftSideMenuState);
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
   const containerRef = useRef<HTMLDivElement>(null);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
   const userTeam = useRecoilValue(userTeamState);
+  const popupMessage = useRecoilValue(popupMessageState);
+  const setPopupMessage = useSetRecoilState(popupMessageState);
+
+  const currentUser = useRecoilValue(currentUserState);
+
+  React.useEffect(() => {
+    const fetchPopupStatus = async () => {
+      try {
+        const accessToken = await getAccessTokenSilently();
+        const popupData = await UiRequest.fetchPopupStatus(accessToken);
+        console.log("Popup status:", popupData);
+        setPopupMessage(popupData);
+      } catch (error) {
+        console.error("Failed to fetch popup status:", error);
+      }
+    };
+
+    if (isAuthenticated) {
+      fetchPopupStatus();
+    }
+  }, [isAuthenticated, currentUser]);
+
+  React.useEffect(() => {
+    if (popupMessage && popupMessage.enable_display) {
+      setOpenDialog(true);
+    }
+  }, [popupMessage]);
 
   const resetState = () => {
     setCurrentOutputImage(undefined);
@@ -247,6 +286,32 @@ const MainContent: React.FC<{
           )}
         </Box>
       </Box>
+
+      <Dialog
+        open={openDialog}
+        onClose={(_, reason) => {
+          if (reason === "escapeKeyDown" || reason === "backdropClick") {
+            return;
+          }
+        }}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>お知らせ</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{popupMessage?.message}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setOpenDialog(false)}
+            variant="contained"
+            color="primary"
+            disabled={popupMessage?.enable_lock}
+          >
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
     </MainContentWrapper>
   );
 };
