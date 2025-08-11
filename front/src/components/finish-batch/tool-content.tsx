@@ -103,21 +103,7 @@ const FinishBatchToolContent: FC = () => {
           setCurrentStep("ネームへの再配置処理に失敗しました");
           return;
         }
-        setOperationHistories((prev) => [
-          {
-            id: (prev.length + 1).toString(),
-            contentUrl: placingResult.url,
-            file: placingResult.file,
-            isSelecting: false,
-            operation: EditorMenu.placing,
-            createdAt: new Date().toISOString(),
-            croppedArea: currentInputImage.croppedArea,
-            originalSize: currentInputImage.originalSize,
-            config: null,
-            filledImage: null,
-          },
-          ...prev.map((history) => history),
-        ]);
+
         setProgress(100);
         setCurrentStep("処理完了");
 
