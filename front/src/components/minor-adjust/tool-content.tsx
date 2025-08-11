@@ -169,7 +169,7 @@ const MinorAdjustToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
@@ -191,7 +191,7 @@ const MinorAdjustToolContent = () => {
       }
     }
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
@@ -279,7 +279,17 @@ const MinorAdjustToolContent = () => {
                 </IconButton>
               </Tooltip>
               <Tooltip title="位置を調整します">
-                <IconButton size="small" onClick={handlePanning} color={canvasState.isPanning ? "primary" : "default"}>
+                <IconButton
+                  size="small"
+                  onClick={handlePanning}
+                  sx={{
+                    backgroundColor: canvasState.isPanning ? "#1976d2" : "transparent",
+                    color: canvasState.isPanning ? "white" : "#666666",
+                    "&:hover": {
+                      backgroundColor: canvasState.isPanning ? "#1565c0" : "rgba(255, 255, 255, 0.08)",
+                    },
+                  }}
+                >
                   <PanToolOutlinedIcon fontSize="small" />
                 </IconButton>
               </Tooltip>

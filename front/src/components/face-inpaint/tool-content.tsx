@@ -145,14 +145,14 @@ const FaceInpaintToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
     setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();

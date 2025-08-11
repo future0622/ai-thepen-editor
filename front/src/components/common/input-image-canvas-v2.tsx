@@ -13,21 +13,27 @@ export interface InputImageCanvasRef {
   layerRef: React.RefObject<Konva.Layer>;
 }
 
-const InputImageCanvas = forwardRef<
-  InputImageCanvasRef,
-  {
-    imageUrl: string;
-    mouseDownAction: (e: KonvaEventObject<MouseEvent>) => void;
-    mouseMoveAction: (e: KonvaEventObject<MouseEvent>) => void;
-    mouseUpAction: (e: KonvaEventObject<MouseEvent>) => void;
-    children?: React.ReactNode;
-    useHoverCircle?: boolean;
-    lineWidth?: number;
-    isPenMode?: boolean;
-  }
->(
+const InputImageCanvas = forwardRef<InputImageCanvasRef, {
+  imageUrl: string;
+  mouseDownAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+  mouseMoveAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+  mouseUpAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+  children?: React.ReactNode;
+  useHoverCircle?: boolean;
+  lineWidth?: number;
+  isPenMode?: boolean;
+}>(
   (
-    { imageUrl, mouseDownAction, mouseMoveAction, mouseUpAction, children, useHoverCircle, lineWidth, isPenMode },
+    {
+      imageUrl,
+      mouseDownAction,
+      mouseMoveAction,
+      mouseUpAction,
+      children,
+      useHoverCircle,
+      lineWidth,
+      isPenMode,
+    },
     ref,
   ) => {
     const stageRef = useRef<Konva.Stage>(null);
@@ -99,12 +105,12 @@ const InputImageCanvas = forwardRef<
       };
     }, []);
 
-    const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+    const handleMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
       setIsDrawing(true);
       mouseDownAction(e);
     };
 
-    const handleMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+    const handleMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
       const stage = e.target.getStage();
       if (!stage) return;
       const pos = stage.getPointerPosition();
@@ -116,7 +122,7 @@ const InputImageCanvas = forwardRef<
       mouseMoveAction(e);
     };
 
-    const handleMouseUp = (e: KonvaEventObject<MouseEvent>) => {
+    const handleMouseUp = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
       mouseUpAction(e);
       setIsDrawing(false);
     };
@@ -152,6 +158,9 @@ const InputImageCanvas = forwardRef<
           onMouseUp={handleMouseUp}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
+          onTouchStart={handleMouseDown}
+          onTouchMove={handleMouseMove}
+          onTouchEnd={handleMouseUp}
         >
           <Layer ref={layerRef}>
             <Image

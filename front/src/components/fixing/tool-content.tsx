@@ -122,14 +122,14 @@ const FixingToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
     if (!pos) return;
     setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const pos = stage.getPointerPosition();
@@ -218,7 +218,7 @@ const FixingToolContent = () => {
           />
         ) : (
           <Button onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
-            ラフ修正を実行
+            実行
           </Button>
         )}
       </ExecuteButtonContainer>

@@ -87,22 +87,6 @@ const FinishBatchToolContent: FC = () => {
         return;
       }
 
-      setOperationHistories((prev) => [
-        {
-          id: (prev.length + 1).toString(),
-          contentUrl: upscaleResult.url,
-          file: upscaleResult.file,
-          isSelecting: false,
-          operation: EditorMenu.upscale,
-          createdAt: new Date().toISOString(),
-          croppedArea: currentInputImage.croppedArea,
-          originalSize: currentInputImage.originalSize,
-          config: null,
-          filledImage: null,
-        },
-        ...prev.map((history) => history),
-      ]);
-
       // 背景透明化処理
       setProgress(40);
       const transparentResult = await executeTransparent(upscaleResult.file);
@@ -110,22 +94,6 @@ const FinishBatchToolContent: FC = () => {
         setCurrentStep("背景透明化処理に失敗しました");
         return;
       }
-
-      setOperationHistories((prev) => [
-        {
-          id: (prev.length + 1).toString(),
-          contentUrl: transparentResult.url,
-          file: transparentResult.file,
-          isSelecting: false,
-          operation: EditorMenu.transparent,
-          createdAt: new Date().toISOString(),
-          croppedArea: currentInputImage.croppedArea,
-          originalSize: currentInputImage.originalSize,
-          config: null,
-          filledImage: null,
-        },
-        ...prev.map((history) => history),
-      ]);
 
       // ネームへの再配置処理（切り抜き済みの場合のみ）
       setProgress(70);
@@ -153,6 +121,23 @@ const FinishBatchToolContent: FC = () => {
         setProgress(100);
         setCurrentStep("処理完了");
 
+        // 最終結果のみ履歴に追加
+        setOperationHistories((prev) => [
+          {
+            id: (prev.length + 1).toString(),
+            contentUrl: placingResult.url,
+            file: placingResult.file,
+            isSelecting: false,
+            operation: EditorMenu.placing,
+            createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
+            originalSize: currentInputImage.originalSize,
+            config: null,
+            filledImage: null,
+          },
+          ...prev.map((history) => history),
+        ]);
+
         // 結果を設定
         setCurrentOutputImage({
           file: placingResult.file,
@@ -161,6 +146,24 @@ const FinishBatchToolContent: FC = () => {
       } else {
         setCurrentStep("切り抜き情報がありません。ネームへの再配置処理をスキップします。");
         setProgress(100);
+
+        // 最終結果のみ履歴に追加
+        setOperationHistories((prev) => [
+          {
+            id: (prev.length + 1).toString(),
+            contentUrl: transparentResult.url,
+            file: transparentResult.file,
+            isSelecting: false,
+            operation: EditorMenu.transparent,
+            createdAt: new Date().toISOString(),
+            croppedArea: currentInputImage.croppedArea,
+            originalSize: currentInputImage.originalSize,
+            config: null,
+            filledImage: null,
+          },
+          ...prev.map((history) => history),
+        ]);
+
         setCurrentOutputImage({
           file: transparentResult.file,
           url: transparentResult.url,
