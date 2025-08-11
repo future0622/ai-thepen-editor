@@ -13,27 +13,21 @@ export interface InputImageCanvasRef {
   layerRef: React.RefObject<Konva.Layer>;
 }
 
-const InputImageCanvas = forwardRef<InputImageCanvasRef, {
-  imageUrl: string;
-  mouseDownAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
-  mouseMoveAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
-  mouseUpAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
-  children?: React.ReactNode;
-  useHoverCircle?: boolean;
-  lineWidth?: number;
-  isPenMode?: boolean;
-}>(
+const InputImageCanvas = forwardRef<
+  InputImageCanvasRef,
+  {
+    imageUrl: string;
+    mouseDownAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    mouseMoveAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    mouseUpAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    children?: React.ReactNode;
+    useHoverCircle?: boolean;
+    lineWidth?: number;
+    isPenMode?: boolean;
+  }
+>(
   (
-    {
-      imageUrl,
-      mouseDownAction,
-      mouseMoveAction,
-      mouseUpAction,
-      children,
-      useHoverCircle,
-      lineWidth,
-      isPenMode,
-    },
+    { imageUrl, mouseDownAction, mouseMoveAction, mouseUpAction, children, useHoverCircle, lineWidth, isPenMode },
     ref,
   ) => {
     const stageRef = useRef<Konva.Stage>(null);
