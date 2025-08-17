@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 // create 0 -1 with interval 1
 const strength = [...Array(11)].map((_, i) => ({
   value: i === 0 ? 0 : i / 10,
-  label: i === 0 ? 0 : i === 10 ? 1 : `.${i}`,
+  label: i,
 }));
 
 const StrengthSlider: React.FC<{

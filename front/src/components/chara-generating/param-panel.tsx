@@ -20,7 +20,7 @@ import {
   currentInputImageState,
 } from "../../states/global-state";
 import {
-  CharaGeneratingControlNetModelOptions,
+  type CharaGeneratingControlNetModelOptions,
   EditorMenu,
   EditorMenuLabel,
   OFTEN_USE_PROMPT_SET,
@@ -237,7 +237,7 @@ const CharaGeneratingParamPanel = () => {
                 checked={charaGeneratingParams.placeInPanel}
               />
             }
-            label={"切り抜きコマに対応する"}
+            label={"線の太さ自動調整モード"}
           />
         </Grid>
       </Grid>
