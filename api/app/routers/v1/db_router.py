@@ -43,11 +43,11 @@ class MLModelParamsPerType(BaseModel):
     model_params: list[MLModelParams] = Field(description="タイプに合致するモデルパラメータのリスト")
 
 
-class DBRouterResponseBodySuccessful(BaseModel):
+class FetchAvailableModelsResponseBodySuccessful(BaseModel):
     available_models: list[MLModelParamsPerType] = Field(default_factory=list)
 
 
-class DBRouterResponseBodyFail(BaseModel):
+class FetchAvailableModelsResponseBodyFail(BaseModel):
     error_message: str = Field(description="エラーメッセージ")
     error_cause: str = Field(description="エラーの原因")
 
@@ -59,14 +59,14 @@ class GetUserTeamResponseBody(BaseModel):
 @router.get(
     path="/fetch_available_models/{user_id}",
     responses={
-        200: {"model": DBRouterResponseBodySuccessful, "description": "Successful Response"},
-        500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
+        200: {"model": FetchAvailableModelsResponseBodySuccessful, "description": "Successful Response"},
+        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
     },
 )
-async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful:
+async def fetch_available_models(user_id: str) -> FetchAvailableModelsResponseBodySuccessful:
     logger.info(user_id)
 
-    response = DBRouterResponseBodySuccessful()
+    response = FetchAvailableModelsResponseBodySuccessful()
 
     # (1) extract team_name from user_id
     try:
@@ -105,7 +105,7 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
 
     except Exception as e:
         logger.error(repr(e))
-        detail = DBRouterResponseBodyFail(
+        detail = FetchAvailableModelsResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
@@ -130,7 +130,7 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
     path="/fetch_user_team/{email}",
     responses={
         200: {"model": GetUserTeamResponseBody, "description": "Successful Response"},
-        500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
+        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
     },
 )
 async def get_user_team(email: str) -> GetUserTeamResponseBody:
@@ -142,7 +142,7 @@ async def get_user_team(email: str) -> GetUserTeamResponseBody:
             return GetUserTeamResponseBody(team_name="other")
     except Exception as e:
         logger.error(repr(e))
-        detail = DBRouterResponseBodyFail(
+        detail = FetchAvailableModelsResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
