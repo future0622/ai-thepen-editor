@@ -6,6 +6,7 @@ import type {
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
+  ImageSearchRequestParams,
   PoseExtractionRequestParams,
   TaggingRequestParams,
   UpscaleRequestParams,
@@ -70,6 +71,24 @@ export const AIProcessRequest = {
       throw new Error("Failed to tagging");
     });
     return response.data;
+  },
+  async imageSearch(accessToken: string, requestParams: ImageSearchRequestParams): Promise<Blob[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("image_id", requestParams.imageId);
+    const response = await axios.post<Blob>("/operate/image-search", formData).catch(() => {
+      throw new Error("Failed to image search");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob");
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
   },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");

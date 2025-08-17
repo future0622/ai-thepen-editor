@@ -366,3 +366,11 @@ export const popupMessageState = atom<PopupMessageVO | null>({
   key: RECOIL_ATOM_KEYS.POPUP_MESSAGE,
   default: null,
 });
+
+export const imageSearchProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.IMAGE_SEARCH_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});

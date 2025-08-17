@@ -21,6 +21,10 @@ export type TaggingRequestParams = {
   model: TaggingModelOptions;
 };
 
+export type ImageSearchRequestParams = {
+  imageId: string;
+};
+
 export type FixingRequestParams = {
   num: number;
   currentLineWidth: number; // 10-80

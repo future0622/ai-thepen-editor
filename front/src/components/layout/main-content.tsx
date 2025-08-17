@@ -43,6 +43,7 @@ import FaceInpaintToolContent from "../face-inpaint/tool-content";
 import FinishBatchToolContent from "../finish-batch/tool-content";
 import FixingToolContent from "../fixing/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
+import ImageSearchToolContent from "../image-search/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
 import PlacingToolContent from "../placing/tool-content";
 import PoseExtractionToolContent from "../pose-extraction/tool-content";
@@ -234,6 +235,7 @@ const MainContent: React.FC<{
             }}
           >
             <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+            <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
               <Tab
@@ -267,6 +269,8 @@ const MainContent: React.FC<{
             <LineRemoveToolContent />
           ) : EditorMenu.tag === tab ? (
             <TaggingToolContent />
+          ) : EditorMenu.imageSearch === tab ? (
+            <ImageSearchToolContent />
           ) : EditorMenu.fill === tab ? (
             <FixingToolContent />
           ) : EditorMenu.generate === tab ? (
