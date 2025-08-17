@@ -19,5 +19,7 @@ new BackendStack(app, "BackendStack", {
   userTable: dbStack.userTable,
   groupTable: dbStack.groupTable,
   modelTable: dbStack.modelTable,
+  userJobOrderTable: dbStack.userJobOrderTable,
+  jobOrderTable: dbStack.jobOrderTable,
 });
 new FrontendStack(app, "FrontendStack", { env });
