@@ -1,7 +1,9 @@
 from enum import Enum
 
+
 class TaggingModelEnum(str, Enum):
     TAGGER = 'tagger'
+
 
 class ControlNetModelEnum(str, Enum):
     NAME_2_LINE_V1 = "name2lineart_v1.0"

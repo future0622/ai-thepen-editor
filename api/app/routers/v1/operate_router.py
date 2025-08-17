@@ -24,7 +24,7 @@ from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
-from app.types.enum import ControlNetModelEnum
+from app.types.custom_enum import ControlNetModelEnum
 
 
 auth = VerifyToken()
