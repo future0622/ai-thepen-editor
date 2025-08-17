@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
+from app.types.db_schemas import ModelDBSchema
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -26,33 +27,27 @@ group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
 model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 
 
-class MLModelParams(BaseModel):
-    model_config = {"protected_namespaces": ()}
-    
-    model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
-    model_id: str = Field(description="モデルのID", examples=["newmadoka"])
-    display_name: str = Field(description="フロント画面で表示するモデル名", examples=["新円LoRA"])
-    file_name: str = Field(description="S3 に格納されているモデル名", examples=["newmadoka_v3.1.safetensors"])
-    params: dict[str, Any] | None = Field(description="モデルのパラメータ")
-
-
 class MLModelParamsPerType(BaseModel):
     model_config = {"protected_namespaces": ()}
-    
+
     model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
-    model_params: list[MLModelParams] = Field(description="タイプに合致するモデルパラメータのリスト")
+    model_params: list[ModelDBSchema] = Field(description="タイプに合致するモデルパラメータのリスト")
 
 
+# Responses
 class FetchAvailableModelsResponseBodySuccessful(BaseModel):
+    """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 200)"""
     available_models: list[MLModelParamsPerType] = Field(default_factory=list)
 
 
 class FetchAvailableModelsResponseBodyFail(BaseModel):
+    """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 500)"""
     error_message: str = Field(description="エラーメッセージ")
     error_cause: str = Field(description="エラーの原因")
 
 
 class GetUserTeamResponseBody(BaseModel):
+    """/v1/db/fetch_user_team/... の endpoint に対する Response"""
     team_name: str = Field(description="チーム名")
 
 
@@ -116,7 +111,7 @@ async def fetch_available_models(user_id: str) -> FetchAvailableModelsResponseBo
 
     for model_param in model_params:
         if model_type := model_param.get("model_type"):
-            model_params_per_type[model_type].append(MLModelParams(**model_param))
+            model_params_per_type[model_type].append(ModelDBSchema(**model_param))
 
     response.available_models = [
         MLModelParamsPerType(model_type=model_type, model_params=model_params)
