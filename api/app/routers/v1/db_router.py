@@ -34,6 +34,13 @@ class MLModelParamsPerType(BaseModel):
     model_params: list[ModelDBSchema] = Field(description="タイプに合致するモデルパラメータのリスト")
 
 
+# Requests
+class UpdateRequestBody(BaseModel):
+    """/v1/db/update/... の endpoint に対する Request"""
+    keys: dict[str, Any] = Field(description="更新する DB の key")
+    values: dict[str, Any] = Field(description="更新する DB の value")
+
+
 # Responses
 class FetchAvailableModelsResponseBodySuccessful(BaseModel):
     """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 200)"""
@@ -49,6 +56,11 @@ class FetchAvailableModelsResponseBodyFail(BaseModel):
 class GetUserTeamResponseBody(BaseModel):
     """/v1/db/fetch_user_team/... の endpoint に対する Response"""
     team_name: str = Field(description="チーム名")
+
+
+class UpdateResponseBody(BaseModel):
+    """/v1/db/update/... の endpoint に対する Response"""
+    message: str = Field(description="DB 更新に関するメッセージ")
 
 
 @router.get(
