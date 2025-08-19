@@ -61,6 +61,11 @@ export class Application extends Construct {
     super(scope, id);
 
     // variables for container
+    const envName = new ssm.StringParameter(this, "EnvNameValue", {
+      parameterName: "ENV_NAME",
+      stringValue: props.env,
+    });
+
     const auth0DomainValue = props.env === "dev" ? "thepen-dev.jp.auth0.com" : "thepen-prod.jp.auth0.com";
     const auth0Domain = new ssm.StringParameter(this, "Auth0Domain", {
       parameterName: "AUTH0_DOMAIN",
@@ -189,6 +194,7 @@ export class Application extends Construct {
     const container = taskDefinition.addContainer("Container", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       secrets: {
+        ENV_NAME: ecs.Secret.fromSsmParameter(envName),
         AUTH0_DOMAIN: ecs.Secret.fromSsmParameter(auth0Domain),
         AUTH0_CLIENT_ID: ecs.Secret.fromSsmParameter(auth0ClientId),
         AUTH0_CLIENT_SECRET: ecs.Secret.fromSsmParameter(auth0ClientSecret),

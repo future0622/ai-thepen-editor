@@ -33,4 +33,4 @@ class JobOrder(BaseModel):
 
 class UserJobOrderDBSchema(BaseModel):
     user_id: str = Field(description="ユーザーを表す識別子 (メールアドレス)")
-    jobs: list[JobOrder] | None = Field(description="ジョブ一覧", default=None)
+    jobs: list[JobOrder] = Field(description="ジョブ一覧", default_factory=list)
