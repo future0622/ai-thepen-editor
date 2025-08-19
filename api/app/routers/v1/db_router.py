@@ -1,13 +1,15 @@
 import logging
-from typing import Any
 from collections import defaultdict
+from datetime import datetime
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
-from app.types.db_schemas import ModelDBSchema, JobOrderDBSchema
 from app.types.custom_enum import JobStatus
+from app.types.db_schemas import ModelDBSchema, JobOrderDBSchema
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -205,6 +207,7 @@ async def update_db(db_name: str, request_body: UpdateRequestBody) -> UpdateResp
         # update
         db_schema = JobOrderDBSchema(**current_values)
         db_schema.status = status
+        db_schema.updated_at = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S")
         if not db_schema.details:
             db_schema.details = {}
         details = request_body.values.get("details", {})
