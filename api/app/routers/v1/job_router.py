@@ -114,23 +114,33 @@ async def register_new_job(job_type: JobType, user_id: str, details: dict[str, A
 )
 async def execute_lora_training(
         background_tasks: BackgroundTasks,
-        user_id: Annotated[str, Security(auth.verify)],
-        checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")],
-        image_files: Annotated[list[UploadFile] | None, File(description="学習データとなる画像への Path")],
-        caption_files: Annotated[list[UploadFile] | None, File(description="学習データとなるテキストへの Path")],
-        output_name: Annotated[str, Form(description="出力ファイル名")],
+        auth0_user_id: str = Security(auth.verify),
+        user_id: Annotated[str, Form(description="ユーザーID")] = Form(...),
+        checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")] = Form(...),
+        output_name: Annotated[str, Form(description="出力ファイル名")] = Form(...),
+        image_files: Annotated[list[UploadFile] | None, File(description="学習データとなる画像への Path")] = Form(None),
+        caption_files: Annotated[list[UploadFile] | None, File(description="学習データとなるテキストへの Path")] = Form(None),
 ) -> MessageResponse:
     """
     Args:
         background_tasks: BackGroundTasks
+        auth0_user_id: Authorization user id
         user_id: ユーザー ID (メールアドレス)
         checkpoint_file_name: ベースモデルの名前
+        output_name: 出力ファイル名
         image_files: 学習データとなる画像への Path
         caption_files: 学習データとなるテキストへの Path
-        output_name: 出力ファイル名
     """
     # 利用するファイルの一時保存
     tmp_folder_path = await create_tmp_folder()
+
+    if not image_files or not caption_files:
+        detail = MessageResponse(message="画像とテキストファイル両方を指定してください").model_dump()
+        raise HTTPException(status_code=500, detail=detail)
+
+    if len(image_files) != len(caption_files):
+        detail = MessageResponse(message="画像とテキストファイルの数が一致しません").model_dump()
+        raise HTTPException(status_code=500, detail=detail)
 
     image_filepaths = []
     for _image_file in image_files:
