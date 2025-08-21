@@ -117,8 +117,8 @@ async def execute_lora_training(
         user_id: Annotated[str, Form(description="ユーザーID")],
         checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")],
         output_name: Annotated[str, Form(description="出力ファイル名")],
-        image_files: Annotated[list[UploadFile] | None, File(description="学習データとなる画像への Path")],
-        caption_files: Annotated[list[UploadFile] | None, File(description="学習データとなるテキストへの Path")],
+        image_files: Annotated[list[UploadFile], File(description="学習データとなる画像への Path")],
+        caption_files: Annotated[list[UploadFile], File(description="学習データとなるテキストへの Path")],
 ) -> MessageResponse:
     """
     Args:
