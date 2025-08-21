@@ -35,7 +35,7 @@ router = APIRouter(
 )
 
 # DB
-user_job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
+user_job_order_db = DynamoDBOperator(table_name="userJobOrderDB", region_name="ap-northeast-1")
 job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
 
 # instances
@@ -199,6 +199,10 @@ async def job_status(user_id: str) -> JobStatusResponse:
 
         # extract user jobs
         raw_user_jobs = user_job_order_db.read({"user_id": user_id})
+        if not raw_user_jobs:
+            detail = MessageResponse(message=f"user_id が見つかりません: {user_id}").model_dump()
+            raise HTTPException(status_code=500, detail=detail)
+
         user_jobs = UserJobOrderDBSchema(**raw_user_jobs)
 
         # extract job orders
