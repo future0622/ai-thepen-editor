@@ -86,7 +86,7 @@ async def register_new_job(job_type: JobType, user_id: str, details: dict[str, A
         user_jobs = UserJobOrderDBSchema(**raw_user_jobs)
     else:
         user_jobs = UserJobOrderDBSchema(user_id=user_id)
-    user_jobs.append(new_job_order)
+    user_jobs.jobs.append(new_job_order)
     user_job_order_db.create(user_jobs.model_dump())
 
     # access to jobOrderDB
