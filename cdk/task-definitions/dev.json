@@ -68,6 +68,10 @@
         {
           "name": "OPENAI_API_KEY",
           "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/OPENAI_API_KEY"
+        },
+        {
+          "name": "RUNPOD_SERVER_URL",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/RUNPOD_SERVER_URL"
         }
       ],
       "dnsServers": [],

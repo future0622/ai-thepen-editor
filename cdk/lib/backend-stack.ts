@@ -156,6 +156,15 @@ export class Application extends Construct {
       stringValue: openaiApiKeyValue,
     });
 
+    const runpodServerUrlValue = process.env.RUNPOD_SERVER_URL;
+    if (!runpodServerUrlValue) {
+      throw new Error("RUNPOD_SERVER_URL is not set");
+    }
+    const runpodServerUrl = new ssm.StringParameter(this, "RunpodServerUrl", {
+      parameterName: "RUNPOD_SERVER_URL",
+      stringValue: runpodServerUrlValue,
+    });
+
     // cluster
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
@@ -206,6 +215,7 @@ export class Application extends Construct {
         RUNPOD_API_KEY: ecs.Secret.fromSsmParameter(runpodAPIKey),
         RUNPOD_ENDPOINT_ID: ecs.Secret.fromSsmParameter(runpodEndpointId),
         OPENAI_API_KEY: ecs.Secret.fromSsmParameter(openaiApiKey),
+        RUNPOD_SERVER_URL: ecs.Secret.fromSsmParameter(runpodServerUrl),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
