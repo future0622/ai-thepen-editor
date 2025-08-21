@@ -1,17 +1,21 @@
 import logging
-from typing import Any
 from collections import defaultdict
+from datetime import datetime
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
+from app.types.custom_enum import JobStatus
+from app.types.db_schemas import ModelDBSchema, JobOrderDBSchema
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 handler = logging.StreamHandler()
 handler.setLevel(logging.INFO)
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
@@ -24,49 +28,63 @@ router = APIRouter(
 user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
 group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
 model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
-
-
-class MLModelParams(BaseModel):
-    model_config = {"protected_namespaces": ()}
-    
-    model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
-    model_id: str = Field(description="モデルのID", examples=["newmadoka"])
-    display_name: str = Field(description="フロント画面で表示するモデル名", examples=["新円LoRA"])
-    file_name: str = Field(description="S3 に格納されているモデル名", examples=["newmadoka_v3.1.safetensors"])
-    params: dict[str, Any] | None = Field(description="モデルのパラメータ")
+job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
 
 
 class MLModelParamsPerType(BaseModel):
     model_config = {"protected_namespaces": ()}
-    
+
     model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
-    model_params: list[MLModelParams] = Field(description="タイプに合致するモデルパラメータのリスト")
+    model_params: list[ModelDBSchema] = Field(description="タイプに合致するモデルパラメータのリスト")
 
 
-class DBRouterResponseBodySuccessful(BaseModel):
+# Requests
+class UpdateRequestBody(BaseModel):
+    """/v1/db/update/... の endpoint に対する Request"""
+
+    keys: dict[str, Any] = Field(description="更新する DB の key")
+    values: dict[str, Any] = Field(description="更新する DB の value")
+
+
+# Responses
+class FetchAvailableModelsResponseBodySuccessful(BaseModel):
+    """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 200)"""
+
     available_models: list[MLModelParamsPerType] = Field(default_factory=list)
 
 
-class DBRouterResponseBodyFail(BaseModel):
+class FetchAvailableModelsResponseBodyFail(BaseModel):
+    """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 500)"""
+
     error_message: str = Field(description="エラーメッセージ")
     error_cause: str = Field(description="エラーの原因")
 
 
 class GetUserTeamResponseBody(BaseModel):
+    """/v1/db/fetch_user_team/... の endpoint に対する Response"""
+
     team_name: str = Field(description="チーム名")
+
+
+class UpdateResponseBody(BaseModel):
+    """/v1/db/update/... の endpoint に対する Response"""
+
+    message: str = Field(description="DB 更新に関するメッセージ")
 
 
 @router.get(
     path="/fetch_available_models/{user_id}",
     responses={
-        200: {"model": DBRouterResponseBodySuccessful, "description": "Successful Response"},
-        500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
+        200: {"model": FetchAvailableModelsResponseBodySuccessful, "description": "Successful Response"},
+        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
     },
 )
-async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful:
+async def fetch_available_models(
+    user_id: str,
+) -> FetchAvailableModelsResponseBodySuccessful:
     logger.info(user_id)
 
-    response = DBRouterResponseBodySuccessful()
+    response = FetchAvailableModelsResponseBodySuccessful()
 
     # (1) extract team_name from user_id
     try:
@@ -105,7 +123,7 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
 
     except Exception as e:
         logger.error(repr(e))
-        detail = DBRouterResponseBodyFail(
+        detail = FetchAvailableModelsResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
@@ -116,7 +134,7 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
 
     for model_param in model_params:
         if model_type := model_param.get("model_type"):
-            model_params_per_type[model_type].append(MLModelParams(**model_param))
+            model_params_per_type[model_type].append(ModelDBSchema(**model_param))
 
     response.available_models = [
         MLModelParamsPerType(model_type=model_type, model_params=model_params)
@@ -130,7 +148,7 @@ async def fetch_available_models(user_id: str) -> DBRouterResponseBodySuccessful
     path="/fetch_user_team/{email}",
     responses={
         200: {"model": GetUserTeamResponseBody, "description": "Successful Response"},
-        500: {"model": DBRouterResponseBodyFail, "description": "Internal Server Error"},
+        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
     },
 )
 async def get_user_team(email: str) -> GetUserTeamResponseBody:
@@ -142,8 +160,64 @@ async def get_user_team(email: str) -> GetUserTeamResponseBody:
             return GetUserTeamResponseBody(team_name="other")
     except Exception as e:
         logger.error(repr(e))
-        detail = DBRouterResponseBodyFail(
+        detail = FetchAvailableModelsResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
         raise HTTPException(status_code=500, detail=detail)
+
+
+@router.post(
+    path="/update/{db_name}",
+    responses={
+        200: {"model": UpdateResponseBody, "description": "Successful Response"},
+        400: {"model": UpdateResponseBody, "description": "Bad Request"},
+        500: {"model": UpdateResponseBody, "description": "Internal Server Error"},
+    },
+)
+async def update_db(db_name: str, request_body: UpdateRequestBody) -> UpdateResponseBody:
+    """
+    Args:
+        db_name:      Target database name specified as a request parameter
+        request_body: POST request body
+    """
+    if db_name == "jobOrderDB":
+        # validation
+        job_order_id = request_body.keys.get("job_order_id")
+        if not job_order_id:
+            detail = UpdateResponseBody(message="job_order_id が指定されていません").model_dump()
+            raise HTTPException(status_code=400, detail=detail)
+
+        status = request_body.values.get("status")
+        if not status:
+            detail = UpdateResponseBody(message="status が指定されていません").model_dump()
+            raise HTTPException(status_code=400, detail=detail)
+        try:
+            status = JobStatus(status)
+        except ValueError:
+            detail = UpdateResponseBody(message=f"status が不正です: {status}").model_dump()
+            raise HTTPException(status_code=400, detail=detail)
+
+        # read values
+        current_values = job_order_db.read({"job_order_id": job_order_id})
+        if not current_values:
+            detail = UpdateResponseBody(message="指定の job_order_id が登録されていません").model_dump()
+            raise HTTPException(status_code=500, detail=detail)
+
+        # update
+        db_schema = JobOrderDBSchema(**current_values)
+        db_schema.status = status
+        db_schema.updated_at = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S")
+        if not db_schema.details:
+            db_schema.details = {}
+        details = request_body.values.get("details", {})
+        if details is not None and isinstance(details, dict):
+            db_schema.details["output_path"] = details.get("output_path")
+        job_order_db.create(db_schema.model_dump())
+
+        response = UpdateResponseBody(message="DB の更新に成功しました")
+    else:
+        detail = UpdateResponseBody(message=f"指定の DB が存在しません: {db_name}").model_dump()
+        raise HTTPException(status_code=500, detail=detail)
+
+    return response

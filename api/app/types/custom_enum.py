@@ -1,7 +1,9 @@
-from enum import Enum
+from enum import Enum, StrEnum
+
 
 class TaggingModelEnum(str, Enum):
     TAGGER = 'tagger'
+
 
 class ControlNetModelEnum(str, Enum):
     NAME_2_LINE_V1 = "name2lineart_v1.0"
@@ -48,3 +50,15 @@ class ScaleEnum(int, Enum):
     SCALE_2X = 2
     SCALE_4X = 4
     SCALE_8X = 8
+
+
+class JobType(StrEnum):
+    LORA_TRAINING = "lora_training"
+
+
+class JobStatus(StrEnum):
+    START = "start"
+    WAIT = "wait"
+    PROCESSING = "processing"
+    FAIL = "fail"
+    SUCCESS = "success"
