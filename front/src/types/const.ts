@@ -44,6 +44,7 @@ export enum EditorMenu {
   poseExtraction = "poseExtraction",
   charaGenerating = "charaGenerating",
   charaModelPrediction = "charaModelPrediction",
+  colorGenerating = "colorGenerating",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -62,6 +63,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
   [EditorMenu.charaModelPrediction, "キャラクターモデル推定"],
+  [EditorMenu.colorGenerating, "下塗り"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;

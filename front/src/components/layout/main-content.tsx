@@ -35,6 +35,7 @@ import {
 } from "../../types/const";
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
+import ColorGeneratingToolContent from "../color-generating/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -244,6 +245,11 @@ const MainContent: React.FC<{
                 value={EditorMenu.charaModelPrediction}
                 label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)}
               />,
+              <Tab
+                key={EditorMenu.colorGenerating}
+                value={EditorMenu.colorGenerating}
+                label={EditorMenuLabel.get(EditorMenu.colorGenerating)}
+              />,
             ]}
           </Tabs>
         )}
@@ -281,6 +287,8 @@ const MainContent: React.FC<{
             <CharaGeneratingToolContent />
           ) : EditorMenu.charaModelPrediction === tab ? (
             <CharaModelPredictionToolContent />
+          ) : EditorMenu.colorGenerating === tab ? (
+            <ColorGeneratingToolContent />
           ) : (
             <></>
           )}

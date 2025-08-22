@@ -7,6 +7,7 @@ import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LAYOUT_BG_COLOR, LEFT_SIDEBAR_WIDTH } from "../../types/const";
 import CharaGeneratingParamPanel from "../chara-generating/param-panel";
 import CharaModelPredictionParamPanel from "../chara-model-prediction/param-panel";
+import ColorGeneratingParamPanel from "../color-generating/param-panel";
 import CropParamPanel from "../crop/param-panel";
 import FaceExpressionParamPanel from "../face-expression/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
@@ -65,6 +66,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
           <CharaGeneratingParamPanel />
         ) : EditorMenu.charaModelPrediction === type ? (
           <CharaModelPredictionParamPanel />
+        ) : EditorMenu.colorGenerating === type ? (
+          <ColorGeneratingParamPanel />
         ) : (
           <></>
         )}
