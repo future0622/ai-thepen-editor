@@ -20,6 +20,7 @@ from app.services.pose_extract_service import PoseExtractService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
+from app.services.color_generating_service import ColorGeneratingService
 from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
@@ -39,6 +40,7 @@ placing_service = PlacingService()
 face_expression_service = FaceExpressionService()
 pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
+color_generating_service = ColorGeneratingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -502,3 +504,32 @@ async def operate_chara_generating(
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
+@router.post("/color-generating")
+async def operate_color_generating(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Security(auth.verify),
+    upload_file: UploadFile = File(...),
+    reference_file: Optional[UploadFile] = File(None),
+    color_palette: Optional[str] = Form(None),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await color_generating_service.color_generating(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            reference_file.file if reference_file else None,
+            reference_file.filename if reference_file else None,
+            color_palette,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=color_generated_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
