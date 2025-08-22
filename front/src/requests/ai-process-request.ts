@@ -337,4 +337,34 @@ export const AIProcessRequest = {
     }
     return { images: imageFiles, config: configJson };
   },
+  async colorGenerating(
+    accessToken: string,
+    imageFile: File,
+    referenceImageFile: File | null = null,
+    customPalette: string = "#FFFFFF,#787979,#E98A8B,#87CEEB,#98FB98"
+  ): Promise<Blob[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+
+    if (referenceImageFile) {
+      formData.append("reference_file", referenceImageFile);
+    }
+
+    formData.append("color_palette", customPalette);
+
+    const response = await axios.post<Blob>("/operate/color-generating", formData).catch(() => {
+      throw new Error("Failed to color generating");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob");
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
+  },
 };
