@@ -17,6 +17,7 @@ from app.services.generating_service import GeneratingService
 from app.services.chara_generating_service import CharaGeneratingService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
+from app.services.image_search_service import ImageSearcherService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -25,7 +26,7 @@ from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
-from app.types.enum import ControlNetModelEnum
+from app.types.custom_enum import ControlNetModelEnum
 
 
 auth = VerifyToken()
@@ -41,6 +42,7 @@ face_expression_service = FaceExpressionService()
 pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
 color_generating_service = ColorGeneratingService()
+image_searcher_service = ImageSearcherService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -218,6 +220,7 @@ async def operate_generating(
     lora_file_name: str = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
     NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+    userId: Annotated[str, Form(description="ユーザーID")] = "",
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -246,6 +249,7 @@ async def operate_generating(
             lora_file_name=lora_file_name,
             default_tags_list=default_tags_list,
             NL_mode=NL_mode,
+            userId=userId,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -282,6 +286,7 @@ async def operate_face_inpaint(
     lora_model: Optional[str] = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
     NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+    userId: Annotated[str, Form(description="ユーザーID")] = "",
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
@@ -320,6 +325,7 @@ async def operate_face_inpaint(
             lora_model=lora_model,
             default_tags_list=default_tags_list,
             NL_mode=NL_mode,
+            userId=userId,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -525,6 +531,27 @@ async def operate_color_generating(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=color_generated_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+@router.post("/image-search")
+async def operate_image_search(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Security(auth.verify),
+    image_id: str = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await image_searcher_service.search_image(image_id, tmp_folder_path)
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=image_search.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")

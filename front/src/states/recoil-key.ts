@@ -41,6 +41,7 @@ export const RECOIL_ATOM_KEYS = {
   CHARA_MODEL_PREDICTION_PARAMS: `${ATOM}chara-model-prediction-params`,
   POPUP_MESSAGE: `${ATOM}popup-message`,
   COLOR_GENERATING_PROCESS: `${ATOM}color-generating-process`,
+  IMAGE_SEARCH_PROCESS: `${ATOM}image-search-process`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

@@ -7,6 +7,7 @@ import cv2
 import peneditor
 from app.shared.logger import Logger
 from app.shared.utils.time_util import get_elapsed_time
+from app.shared.utils.user_team_util import UserTeamUtil
 
 penclient = peneditor.Client()
 
@@ -14,7 +15,7 @@ penclient = peneditor.Client()
 class FaceInpaintService:
     def __init__(self):
         self._logger = Logger()
-        pass
+        self._user_team_util = UserTeamUtil()
 
     async def face_inpaint(
         self,
@@ -39,6 +40,7 @@ class FaceInpaintService:
         lora_model: str | None = None,  # 移行後に消す
         default_tags_list: list[str] | None = None,
         NL_mode: bool = False,
+        userId: str = "",  # User ID for team identification
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -49,11 +51,18 @@ class FaceInpaintService:
             with open(ref_image_filepath, "wb") as f:
                 shutil.copyfileobj(ref_image_file_data, f)
 
+        # Get user team information
+        team_name = self._user_team_util.get_user_team(userId)
+        isAdmin = self._user_team_util.is_admin(userId)
+
         self._logger.info(f"######## Start Face Inpaint ########")
         start = time.time()
 
         self._logger.info(
             f"""
+            userId: {userId},
+            team_name: {team_name},
+            isAdmin: {isAdmin},
             input_filepath: {input_filepath},
             num: {num}, 
             control_net_model: {control_net_model}, 
@@ -101,8 +110,9 @@ class FaceInpaintService:
             """
         )
         generated_image_with_config = output_filepaths
-        generated_image_with_config.append(config_filepath)
-        generated_image_with_config.append(filled_filepath)
+        if isAdmin:
+            generated_image_with_config.append(config_filepath)
+            generated_image_with_config.append(filled_filepath)
 
         elapsed_time = get_elapsed_time(start)
         self._logger.info(f"######## Finished Face Inpaint, it took about {elapsed_time} ########")

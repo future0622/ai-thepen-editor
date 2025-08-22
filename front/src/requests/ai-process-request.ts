@@ -6,6 +6,7 @@ import type {
   FaceInpaintRequestParams,
   FixingRequestParams,
   GeneratingRequestParams,
+  ImageSearchRequestParams,
   PoseExtractionRequestParams,
   TaggingRequestParams,
   UpscaleRequestParams,
@@ -71,6 +72,24 @@ export const AIProcessRequest = {
     });
     return response.data;
   },
+  async imageSearch(accessToken: string, requestParams: ImageSearchRequestParams): Promise<Blob[]> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("image_id", requestParams.imageId);
+    const response = await axios.post<Blob>("/operate/image-search", formData).catch(() => {
+      throw new Error("Failed to image search");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    for (const fileName in content.files) {
+      const file = content.files[fileName];
+      const imageBlob = await file.async("blob");
+      imageFiles.push(imageBlob);
+    }
+    return imageFiles;
+  },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
@@ -99,6 +118,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: GeneratingRequestParams,
     croppedArea: [number, number, number, number] | null,
+    userId: string,
   ): Promise<{ images: Blob[]; config: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
@@ -124,6 +144,7 @@ export const AIProcessRequest = {
     formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
     formData.append("default_tags", defaultTags);
     formData.append("NL_mode", requestParams.NL_mode.toString());
+    formData.append("userId", userId);
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/generating", formData).catch(() => {
       throw new Error("Failed to generating");
@@ -152,6 +173,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: FaceInpaintRequestParams,
     croppedArea: [number, number, number, number] | null,
+    userId: string,
   ): Promise<{ images: Blob[]; config: string; filled: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
@@ -179,6 +201,7 @@ export const AIProcessRequest = {
     formData.append("place_in_panel", requestParams.placeInPanel.toString());
     formData.append("default_tags", defaultTags);
     formData.append("NL_mode", requestParams.NL_mode.toString());
+    formData.append("userId", userId);
 
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
 

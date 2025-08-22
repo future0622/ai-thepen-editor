@@ -1,3 +1,4 @@
+import AddIcon from "@mui/icons-material/Add";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
@@ -23,21 +24,20 @@ import {
   EditorMenuLabel,
   LAYOUT_BUTTON_BG_COLOR,
   LAYOUT_HOVER_COLOR,
-  OFTEN_USE_PROMPT_SET,
-  OFTEN_USE_PROMPT_SET_CATEGORY_LABELS,
   OFTEN_USE_PROMPT_SET_LABELS,
-  type OftenUsePromptSetKeyType,
   convertAvailableModelsToLoRaModelGroups,
   faceInpaintControlNetModelOptionsLabel,
 } from "../../types/const";
-import { AvailableModelVO } from "../../types/vos/available-models-vo";
+import type { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
+import RequiredRequestDialog from "../common/required-request-dialog";
 
 const FaceInpaintParamPanel = () => {
   const [faceInpaintParams, setFaceInpaintParams] = useRecoilState(faceInpaintParamsState);
   const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
@@ -105,58 +105,6 @@ const FaceInpaintParamPanel = () => {
         <Box mt={3}>
           <BaseImageUploadButton />
         </Box>
-        <Box mt={3} sx={{ position: "relative", width: "100%", textAlign: "center" }}>
-          {/* 上線上のタイトル */}
-          <Typography
-            variant="subtitle1"
-            fontSize={14}
-            width={"80%"}
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: "50%",
-              transform: "translate(-50%, -50%)", // 中央揃え
-            }}
-            fontWeight={"bold"}
-          >
-            別の参照画像を使用する
-          </Typography>
-
-          {/* 点線ボックス */}
-          <Box
-            sx={{
-              border: `2px dashed ${LAYOUT_BUTTON_BG_COLOR}`, // 点線の枠
-              borderRadius: 2, // 角丸
-              padding: 3, // 内側の余白
-            }}
-          >
-            {/* アップロードボタン */}
-            <Box textAlign={"center"}>
-              <Button
-                sx={{
-                  backgroundColor: LAYOUT_BUTTON_BG_COLOR,
-                  "&:hover": {
-                    backgroundColor: LAYOUT_HOVER_COLOR,
-                  },
-                }}
-                startIcon={<CloudUploadIcon />}
-                component="label"
-                variant="contained"
-              >
-                画像アップロード
-                <HiddenFileInput
-                  type="file"
-                  multiple={false}
-                  accept=".jpg, .jpeg, .png"
-                  onClick={(e: React.MouseEvent<HTMLInputElement>) => {
-                    (e.target as HTMLInputElement).value = "";
-                  }}
-                  onChange={handleOnClickUploadRefImageBtn}
-                />
-              </Button>
-            </Box>
-          </Box>
-        </Box>
         <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
           <Grid item xs={12} px={1} margin={"0 auto"}>
             <Typography>ペンの太さ {faceInpaintParams.currentLineWidth}px</Typography>
@@ -223,6 +171,35 @@ const FaceInpaintParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
+            <Button variant="outlined" onClick={() => setDialogOpen(true)} startIcon={<AddIcon />}>
+              必須リクエスト
+            </Button>
+            {(faceInpaintParams.oftenUsePrompts.length > 0 || faceInpaintParams.featureTags.length > 0) && (
+              <Box mt={2} p={2} border={1} borderColor="divider" borderRadius={1}>
+                <Typography variant="subtitle2" mb={1}>
+                  選択中のリクエスト:
+                </Typography>
+                {faceInpaintParams.oftenUsePrompts.length > 0 && (
+                  <Box mb={1}>
+                    <Typography variant="body2" color="text.secondary">
+                      {faceInpaintParams.oftenUsePrompts
+                        .map((prompt: string) => OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt)
+                        .join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+                {faceInpaintParams.featureTags.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2">選択中の特徴タグ: </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {faceInpaintParams.featureTags.join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            )}
+          </Grid>
+          <Grid item xs={12}>
             <Box display="flex" flexDirection="column" alignItems="end">
               <TextField
                 fullWidth
@@ -230,7 +207,7 @@ const FaceInpaintParamPanel = () => {
                 multiline
                 rows={6}
                 name="prompt"
-                label="リクエスト"
+                label="追加リクエスト"
                 value={faceInpaintParams.prompt}
                 variant="outlined"
               />
@@ -256,7 +233,7 @@ const FaceInpaintParamPanel = () => {
                   checked={faceInpaintParams.placeInPanel}
                 />
               }
-              label={"切り抜きコマに対応する"}
+              label={"線の太さ自動調整モード"}
             />
           </Grid>
           <Grid item xs={12}>
@@ -287,6 +264,60 @@ const FaceInpaintParamPanel = () => {
           <AccordionDetails>
             <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
               <Grid item xs={12}>
+                <Box sx={{ position: "relative", width: "100%", textAlign: "center" }}>
+                  {/* 上線上のタイトル */}
+                  <Typography
+                    variant="subtitle1"
+                    fontSize={14}
+                    width={"80%"}
+                    sx={{
+                      position: "absolute",
+                      top: 0,
+                      left: "50%",
+                      transform: "translate(-50%, -50%)", // 中央揃え
+                    }}
+                    fontWeight={"bold"}
+                  >
+                    別の参照画像を使用する
+                  </Typography>
+
+                  {/* 点線ボックス */}
+                  <Box
+                    sx={{
+                      border: `2px dashed ${LAYOUT_BUTTON_BG_COLOR}`, // 点線の枠
+                      borderRadius: 2, // 角丸
+                      padding: 3, // 内側の余白
+                    }}
+                  >
+                    {/* アップロードボタン */}
+                    <Box textAlign={"center"}>
+                      <Button
+                        sx={{
+                          backgroundColor: LAYOUT_BUTTON_BG_COLOR,
+                          "&:hover": {
+                            backgroundColor: LAYOUT_HOVER_COLOR,
+                          },
+                        }}
+                        startIcon={<CloudUploadIcon />}
+                        component="label"
+                        variant="contained"
+                      >
+                        画像アップロード
+                        <HiddenFileInput
+                          type="file"
+                          multiple={false}
+                          accept=".jpg, .jpeg, .png"
+                          onClick={(e: React.MouseEvent<HTMLInputElement>) => {
+                            (e.target as HTMLInputElement).value = "";
+                          }}
+                          onChange={handleOnClickUploadRefImageBtn}
+                        />
+                      </Button>
+                    </Box>
+                  </Box>
+                </Box>
+              </Grid>
+              <Grid item xs={12} mt={2}>
                 <FormControl fullWidth>
                   <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
                   <Select
@@ -336,92 +367,18 @@ const FaceInpaintParamPanel = () => {
                   variant="outlined"
                 />
               </Grid>
-              <Grid item xs={12}>
-                <Box>
-                  選択中のリクエスト:{" "}
-                  {faceInpaintParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}
-                </Box>
-                {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
-                  const typedKey = key as OftenUsePromptSetKeyType;
-                  return (
-                    <Accordion key={typedKey} sx={{ my: 1 }}>
-                      <AccordionSummary
-                        expandIcon={<ExpandMoreIcon />}
-                        aria-controls="panel2-content"
-                        id="panel2-header"
-                      >
-                        <Typography>{OFTEN_USE_PROMPT_SET_CATEGORY_LABELS[typedKey]}</Typography>
-                      </AccordionSummary>
-                      <AccordionDetails>
-                        {OFTEN_USE_PROMPT_SET[typedKey].map((prompt) => (
-                          <Box key={`${prompt}`} mb={1}>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={faceInpaintParams.oftenUsePrompts.includes(prompt)}
-                                  onChange={(e) => handlePromptSetChange(e)}
-                                  value={prompt}
-                                />
-                              }
-                              label={OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt}
-                            />
-                          </Box>
-                        ))}
-                      </AccordionDetails>
-                    </Accordion>
-                  );
-                })}
-              </Grid>
-              <Grid item xs={12}>
-                <Accordion sx={{ my: 1 }}>
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
-                    <Typography>特徴タグ: {faceInpaintParams.featureTags.join(", ")}</Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    <Box mb={2} display="flex" gap={1}>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        全選択
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => setFaceInpaintParams((prev) => ({ ...prev, featureTags: [] }))}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        全解除
-                      </Button>
-                    </Box>
-                    {featureTagOptions.map((featureTag) => (
-                      <Box key={`${featureTag}`} mb={1}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={faceInpaintParams.featureTags.includes(featureTag)}
-                              onChange={() => {
-                                const newTags = faceInpaintParams.featureTags.includes(featureTag)
-                                  ? faceInpaintParams.featureTags.filter((tag) => tag !== featureTag)
-                                  : [...faceInpaintParams.featureTags, featureTag];
-                                setFaceInpaintParams((prev) => ({ ...prev, featureTags: newTags }));
-                              }}
-                              value={featureTag}
-                            />
-                          }
-                          label={featureTag}
-                        />
-                      </Box>
-                    ))}
-                  </AccordionDetails>
-                </Accordion>
-              </Grid>
             </Grid>
           </AccordionDetails>
         </Accordion>
       </Box>
+      <RequiredRequestDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        generatingParams={faceInpaintParams}
+        setGeneratingParams={setFaceInpaintParams}
+        featureTagOptions={featureTagOptions}
+        handlePromptSetChange={handlePromptSetChange}
+      />
     </>
   );
 };

@@ -42,7 +42,7 @@ const RightSidebar: FC = () => {
       originalSize: selectedHistory.originalSize,
     });
 
-    // 切り抜き済みの場合は切り抜きコマに対応するチェック
+    // 切り抜き済みの場合は線の太さ自動調整モードチェック
     setGeneratingParams((prev) => ({ ...prev, placeInPanel: Boolean(selectedHistory.croppedArea) }));
   };
 

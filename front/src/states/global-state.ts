@@ -150,11 +150,11 @@ export const mainContentWidthState = atom<number>({
 
 export const currentInputImageState = atom<
   | {
-      file: File;
-      url: string;
-      croppedArea: [number, number, number, number] | null;
-      originalSize: [number, number] | null;
-    }
+    file: File;
+    url: string;
+    croppedArea: [number, number, number, number] | null;
+    originalSize: [number, number] | null;
+  }
   | undefined
 >({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
@@ -369,6 +369,14 @@ export const popupMessageState = atom<PopupMessageVO | null>({
 
 export const colorGeneratingProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.COLOR_GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const imageSearchProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.IMAGE_SEARCH_PROCESS,
   default: {
     isSubmitting: false,
     progress: 0,

@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -26,7 +27,7 @@ import {
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -49,6 +50,7 @@ const FaceInpaintToolContent = () => {
   const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const isCanceledRef = useRef(false);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
+  const { user } = useAuth0();
   const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
@@ -75,6 +77,7 @@ const FaceInpaintToolContent = () => {
         currentInputImage.file,
         faceInpaintRequestParams,
         currentInputImage.croppedArea,
+        user?.email || "",
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;

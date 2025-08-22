@@ -14,6 +14,7 @@ import FaceInpaintParamPanel from "../face-inpaint/param-panel";
 import BatchProcessParamPanel from "../finish-batch/param-panel";
 import FixingParamPanel from "../fixing/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
+import ImageSearchParamPanel from "../image-search/param-panel";
 import LineRemoveParamPanel from "../minor-adjust/param-panel";
 import PoseExtractionParamPanel from "../pose-extraction/param-panel";
 import TaggingParamPanel from "../tagging/param-panel";
@@ -50,6 +51,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
           <LineRemoveParamPanel />
         ) : EditorMenu.tag === type ? (
           <TaggingParamPanel />
+        ) : EditorMenu.imageSearch === type ? (
+          <ImageSearchParamPanel />
         ) : EditorMenu.fill === type ? (
           <FixingParamPanel />
         ) : EditorMenu.generate === type ? (

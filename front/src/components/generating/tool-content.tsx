@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -34,6 +35,7 @@ const GeneratingToolContent = () => {
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
+  const { user } = useAuth0();
 
   const [generatingProcess, setGeneratingProcess] = useRecoilState(generatingProcessState);
   const isCanceledRef = useRef(false);
@@ -58,6 +60,7 @@ const GeneratingToolContent = () => {
         currentInputImage.file,
         generatingRequestParams,
         currentInputImage.croppedArea,
+        user?.email || "",
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -132,7 +135,7 @@ const GeneratingToolContent = () => {
           <Typography width={"100%"}>・ネームの様子を説明してください</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item></Grid>
+        <Grid item />
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
