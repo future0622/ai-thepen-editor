@@ -14,6 +14,7 @@ import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
+import { computeCanvasUiState } from "../../states/canvas-functions";
 import {
   canvasUiState,
   currentInputImageState,
@@ -232,16 +233,10 @@ const MinorAdjustToolContent = () => {
   };
 
   const handleZoomOut = () => {
-    setCanvasState((prev) => ({
-      ...prev,
-      stageScale: prev.stageScale / ZOOM_RATE,
-    }));
+    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale / ZOOM_RATE));
   };
   const handleZoomIn = () => {
-    setCanvasState((prev) => ({
-      ...prev,
-      stageScale: prev.stageScale * ZOOM_RATE,
-    }));
+    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale * ZOOM_RATE));
   };
 
   const handlePanning = () => {

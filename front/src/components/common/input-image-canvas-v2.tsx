@@ -68,6 +68,7 @@ const InputImageCanvas = forwardRef<
               ...prev,
               imageScale,
               imagePosition: { x, y },
+              imageSize: { width: imgWidth, height: imgHeight },
               stageScale,
             }));
           }

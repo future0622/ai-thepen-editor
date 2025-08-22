@@ -80,6 +80,7 @@ export type CanvasUiStateType = {
   stagePosition: { x: number; y: number };
   imagePosition: { x: number; y: number };
   imageScale: number;
+  imageSize: { width: number; height: number };
 };
 
 export type FaceExpressionRequestParams = {
