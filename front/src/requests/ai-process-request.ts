@@ -364,7 +364,7 @@ export const AIProcessRequest = {
     accessToken: string,
     imageFile: File,
     referenceImageFile: File | null = null,
-    customPalette: string = "#FFFFFF,#787979,#E98A8B,#87CEEB,#98FB98"
+    customPalette: string = "#FFFFFF,#787979,#E98A8B,#87CEEB,#98FB98",
   ): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();

@@ -12,8 +12,8 @@ const ColorGeneratingParamPanel = () => {
   const [params, setParams] = useRecoilState(colorGeneratingParamsState);
   const referenceFileInputRef = useRef<HTMLInputElement>(null);
 
-  const updateParam = <K extends keyof typeof params>(key: K, value: typeof params[K]) => {
-    setParams(prev => ({ ...prev, [key]: value }));
+  const updateParam = <K extends keyof typeof params>(key: K, value: (typeof params)[K]) => {
+    setParams((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleReferenceImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -63,7 +63,7 @@ const ColorGeneratingParamPanel = () => {
           ref={referenceFileInputRef}
           onChange={handleReferenceImageUpload}
           accept="image/*"
-          style={{ display: 'none' }}
+          style={{ display: "none" }}
         />
 
         {params.referenceImage ? (
@@ -71,21 +71,12 @@ const ColorGeneratingParamPanel = () => {
             <Typography variant="body2" color="textSecondary" mb={1}>
               選択された画像: {params.referenceImage.name}
             </Typography>
-            <Button
-              variant="outlined"
-              color="error"
-              size="small"
-              onClick={handleRemoveReferenceImage}
-            >
+            <Button variant="outlined" color="error" size="small" onClick={handleRemoveReferenceImage}>
               削除
             </Button>
           </Box>
         ) : (
-          <Button
-            variant="outlined"
-            onClick={handleReferenceImageClick}
-            fullWidth
-          >
+          <Button variant="outlined" onClick={handleReferenceImageClick} fullWidth>
             参考画像を選択
           </Button>
         )}

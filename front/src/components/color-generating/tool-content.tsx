@@ -52,7 +52,7 @@ const ColorGeneratingToolContent = () => {
         accessToken,
         currentInputImage.file,
         colorGeneratingParams.referenceImage,
-        colorGeneratingParams.customPalette
+        colorGeneratingParams.customPalette,
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -149,9 +149,9 @@ const ColorGeneratingToolContent = () => {
               <ImageCanvas
                 ref={inputImageCanvasRef}
                 imageUrl={currentInputImage.url}
-                mouseDownAction={() => { }}
-                mouseMoveAction={() => { }}
-                mouseUpAction={() => { }}
+                mouseDownAction={() => {}}
+                mouseMoveAction={() => {}}
+                mouseUpAction={() => {}}
                 useHoverCircle
                 lineWidth={1}
               />
