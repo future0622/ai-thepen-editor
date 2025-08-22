@@ -16,6 +16,7 @@ import {
   generatingParamsState,
   operationHistoriesState,
   rightSideMenuState,
+  userTeamState,
 } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel, LAYOUT_BG_COLOR, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
@@ -23,6 +24,7 @@ import { DateUtil } from "../../utils/date-util";
 
 const RightSidebar: FC = () => {
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
+  const userTeam = useRecoilValue(userTeamState);
   const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
   const setCurrentInputImage = useSetRecoilState(currentInputImageState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
@@ -49,11 +51,27 @@ const RightSidebar: FC = () => {
   const handleDownloadHistory = async (id: string) => {
     const history = operationHistories.find((history) => history.id === id);
     if (!history) return;
-    const zip = new JSZip();
+
     const response = await fetch(history.contentUrl);
     const imageBlob = await response.blob();
     const fileName = `${history.operation}-${history.file.name}`;
+
+    // For non-admin users, download image directly
+    if (userTeam !== "admin") {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(imageBlob);
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+      return;
+    }
+
+    // For admin users, create zip with config files
+    const zip = new JSZip();
     zip.file(fileName, imageBlob);
+
     if (history.operation === EditorMenu.crop && history.croppedArea) {
       const croppedAreaJson = {
         cropped_area: {
@@ -83,14 +101,15 @@ const RightSidebar: FC = () => {
         zip.file("filled_image.png", imageBlob);
       }
     }
+
     const zipBlob = await zip.generateAsync({ type: "blob" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(zipBlob);
-    link.download = `${DateUtil.toDateTime(new Date().toISOString())}.zip`; // ダウンロードするファイル名
+    link.download = `${DateUtil.toDateTime(new Date().toISOString())}.zip`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(link.href); // メモリ解放
+    URL.revokeObjectURL(link.href);
   };
 
   return (

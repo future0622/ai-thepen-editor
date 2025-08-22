@@ -217,8 +217,7 @@ async def operate_generating(
     checkpoint_file_name: str = Form(None),
     lora_file_name: str = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
-    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
-    userId: Annotated[str, Form(description="ユーザーID")] = "",
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -246,8 +245,7 @@ async def operate_generating(
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
             default_tags_list=default_tags_list,
-            NL_mode=NL_mode,
-            userId=userId,
+            NL_mode=NL_mode
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -283,8 +281,7 @@ async def operate_face_inpaint(
     lora_file_name: Optional[str] = Form(None),
     lora_model: Optional[str] = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
-    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
-    userId: Annotated[str, Form(description="ユーザーID")] = "",
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
@@ -322,8 +319,7 @@ async def operate_face_inpaint(
             lora_file_name=lora_file_name,
             lora_model=lora_model,
             default_tags_list=default_tags_list,
-            NL_mode=NL_mode,
-            userId=userId,
+            NL_mode=NL_mode
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

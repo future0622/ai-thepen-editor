@@ -1,4 +1,3 @@
-import { useAuth0 } from "@auth0/auth0-react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -50,7 +49,6 @@ const FaceInpaintToolContent = () => {
   const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const isCanceledRef = useRef(false);
   const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
-  const { user } = useAuth0();
   const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
@@ -77,7 +75,6 @@ const FaceInpaintToolContent = () => {
         currentInputImage.file,
         faceInpaintRequestParams,
         currentInputImage.croppedArea,
-        user?.email || "",
       );
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;

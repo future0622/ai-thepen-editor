@@ -131,10 +131,12 @@ const MainContent: React.FC<{
     setFaceInpaintParams((prev) => ({
       ...prev,
       featureTags: [],
+      loraModel: null,
     }));
     setGeneratingParams((prev) => ({
       ...prev,
       featureTags: [],
+      loraModel: null,
     }));
     resetCanvasUIState();
   };
