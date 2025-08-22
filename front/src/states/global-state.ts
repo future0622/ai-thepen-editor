@@ -366,3 +366,11 @@ export const popupMessageState = atom<PopupMessageVO | null>({
   key: RECOIL_ATOM_KEYS.POPUP_MESSAGE,
   default: null,
 });
+
+export const colorGeneratingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.COLOR_GENERATING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
