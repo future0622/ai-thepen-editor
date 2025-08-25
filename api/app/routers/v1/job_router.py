@@ -3,12 +3,11 @@ import os
 import shutil
 import uuid
 from datetime import datetime
-from typing import Annotated
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
-from fastapi import (BackgroundTasks, File, Form, UploadFile, Security)
+from fastapi import BackgroundTasks, File, Form, UploadFile, Security
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -117,13 +116,13 @@ async def register_new_job(job_type: JobType, user_id: str, details: dict[str, A
     },
 )
 async def execute_lora_training(
-        background_tasks: BackgroundTasks,
-        auth0_user_id: str = Security(auth.verify),
-        user_id: str = Form(description="ユーザーID"),
-        checkpoint_file_name: str = Form(description="ベースモデルの名前"),
-        output_name: str = Form(description="出力ファイル名"),
-        image_files: list[UploadFile] = File(description="学習データとなる画像への Path"),
-        caption_files: list[UploadFile] = File(description="学習データとなるテキストへの Path"),
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Security(auth.verify),
+    user_id: str = Form(description="ユーザーID"),
+    checkpoint_file_name: str = Form(description="ベースモデルの名前"),
+    output_name: str = Form(description="出力ファイル名"),
+    image_files: list[UploadFile] = File(description="学習データとなる画像への Path"),
+    caption_files: list[UploadFile] = File(description="学習データとなるテキストへの Path"),
 ) -> MessageResponse:
     """
     Args:
