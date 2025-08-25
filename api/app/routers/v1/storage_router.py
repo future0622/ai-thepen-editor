@@ -135,7 +135,7 @@ async def upload(
                 input_filepath=local_path,
                 upload_filename=destination_path,
             )
-            s3_paths.append(f"s3://{S3_BUCKET_NAME}/{normalized_user_id}/{destination_path}")
+            s3_paths.append(f"s3://{S3_BUCKET_NAME}/{destination_path}")
 
         response = UploadResponseBody(s3_paths=s3_paths)
 
