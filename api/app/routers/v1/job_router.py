@@ -118,12 +118,12 @@ async def register_new_job(job_type: JobType, user_id: str, details: dict[str, A
 )
 async def execute_lora_training(
         background_tasks: BackgroundTasks,
-        auth0_user_id: Security(auth.verify),
-        user_id: Annotated[str, Form(description="ユーザーID")],
-        checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")],
-        output_name: Annotated[str, Form(description="出力ファイル名")],
-        image_files: Annotated[list[UploadFile], File(description="学習データとなる画像への Path")],
-        caption_files: Annotated[list[UploadFile], File(description="学習データとなるテキストへの Path")],
+        auth0_user_id: str = Security(auth.verify),
+        user_id: Annotated[str, Form(description="ユーザーID")] = Form(...),
+        checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")] = Form(...),
+        output_name: Annotated[str, Form(description="出力ファイル名")] = Form(...),
+        image_files: Annotated[list[UploadFile], File(description="学習データとなる画像への Path")] = File(...),
+        caption_files: Annotated[list[UploadFile], File(description="学習データとなるテキストへの Path")] = File(...),
 ) -> MessageResponse:
     """
     Args:
