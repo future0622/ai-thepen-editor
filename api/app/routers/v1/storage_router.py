@@ -116,7 +116,7 @@ async def upload(
 
     normalized_user_id = user_id
     for special_char in SPECIAL_CHARS:
-        normalized_user_id = user_id.replace(special_char, "_")
+        normalized_user_id = normalized_user_id.replace(special_char, "_")
 
     try:
         now = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d-%H-%M-%S")
@@ -135,6 +135,7 @@ async def upload(
                 input_filepath=local_path,
                 upload_filename=destination_path,
             )
+            s3_paths.append(f"s3://{S3_BUCKET_NAME}/{normalized_user_id}/{destination_path}")
 
         response = UploadResponseBody(s3_paths=s3_paths)
 
