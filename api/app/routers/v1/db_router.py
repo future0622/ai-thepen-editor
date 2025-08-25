@@ -5,9 +5,11 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
+from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
+from app.middlewares.authentication import VerifyToken
 from app.types.custom_enum import JobStatus
 from app.types.db_schemas import ModelDBSchema, JobOrderDBSchema
 
@@ -19,16 +21,21 @@ formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(messag
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
+# Authorization
+auth = VerifyToken()
+token_auth_scheme = HTTPBearer()
+
+# DB
+user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
+group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
+model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
+job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
+
 router = APIRouter(
     prefix="/v1/db",
     tags=["db"],
     responses={404: {"description": "Not found"}},
 )
-
-user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
-group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
-model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
-job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
 
 
 class MLModelParamsPerType(BaseModel):

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
 from fastapi import (BackgroundTasks, File, Form, UploadFile, Security)
+from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
 from app.infrastructure.dynamodb import DynamoDBOperator
@@ -28,19 +29,22 @@ formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(messag
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
-router = APIRouter(
-    prefix="/v1/job",
-    tags=["job"],
-    responses={404: {"description": "Not found"}},
-)
+# Authorization
+auth = VerifyToken()
+token_auth_scheme = HTTPBearer()
 
 # DB
 user_job_order_db = DynamoDBOperator(table_name="userJobOrderDB", region_name="ap-northeast-1")
 job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
 
 # instances
-auth = VerifyToken()
 lora_training_service = LoRATrainingService()
+
+router = APIRouter(
+    prefix="/v1/job",
+    tags=["job"],
+    responses={404: {"description": "Not found"}},
+)
 
 
 # response schemas
@@ -114,6 +118,7 @@ async def register_new_job(job_type: JobType, user_id: str, details: dict[str, A
 )
 async def execute_lora_training(
         background_tasks: BackgroundTasks,
+        auth0_user_id: Security(auth.verify),
         user_id: Annotated[str, Form(description="ユーザーID")],
         checkpoint_file_name: Annotated[str, Form(description="ベースモデルの名前")],
         output_name: Annotated[str, Form(description="出力ファイル名")],
@@ -123,6 +128,7 @@ async def execute_lora_training(
     """
     Args:
         background_tasks: BackGroundTasks
+        auth0_user_id: 認証に利用
         user_id: ユーザー ID (メールアドレス)
         checkpoint_file_name: ベースモデルの名前
         output_name: 出力ファイル名
