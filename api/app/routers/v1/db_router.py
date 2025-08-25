@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Security
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -181,11 +181,16 @@ async def get_user_team(email: str) -> GetUserTeamResponseBody:
         500: {"model": UpdateResponseBody, "description": "Internal Server Error"},
     },
 )
-async def update_db(db_name: str, request_body: UpdateRequestBody) -> UpdateResponseBody:
+async def update_db(
+    db_name: str,
+    request_body: UpdateRequestBody,
+    api_key: str = Security(auth.verifyAPI),
+) -> UpdateResponseBody:
     """
     Args:
         db_name:      Target database name specified as a request parameter
         request_body: POST request body
+        api_key:      Authorization
     """
     if db_name == "jobOrderDB":
         # validation
