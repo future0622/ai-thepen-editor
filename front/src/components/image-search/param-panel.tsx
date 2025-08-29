@@ -19,7 +19,7 @@ const ImageSearchParamPanel = () => {
             },
           }}
           onClick={() => {
-            window.open("https://amanaimages.com", "_blank");
+            window.open("https://qleanmarket.amanaimages.com", "_blank");
           }}
         >
           amanaimages Webサイト
