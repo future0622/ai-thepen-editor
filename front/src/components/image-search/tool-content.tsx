@@ -2,7 +2,6 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
@@ -72,33 +71,25 @@ const ImageSearchToolContent = () => {
 
   return (
     <Fragment>
+      <ExecuteButtonContainer>
+        {imageSearchProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={imageSearchProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={200}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <>
+            <Button onClick={handleOperateImageSearch} variant="contained" color="primary" tabIndex={-1}>
+              画像を取得
+            </Button>
+          </>
+        )}
+      </ExecuteButtonContainer>
       <Grid container>
-        <Grid item>
-          <Typography width={"100%"}>ストック画像検索を行います</Typography>
-        </Grid>
-        <Grid item flexGrow={1} />
-        <Grid item>
-          <ExecuteButtonContainer>
-            {imageSearchProcess.isSubmitting ? (
-              <LinerProgressBar
-                currentProgress={imageSearchProcess.progress}
-                maxProgress={DEFAULT_MAX_PROGRESS}
-                progressMilSec={200}
-                cancelProcess={cancelProcess}
-                setProgress={setProgress}
-              />
-            ) : (
-              <>
-                <Button onClick={handleOperateImageSearch} variant="contained" color="primary" tabIndex={-1}>
-                  画像を取得
-                </Button>
-              </>
-            )}
-          </ExecuteButtonContainer>
-        </Grid>
-      </Grid>
-      <Grid container>
-        <Grid item>
+        <Grid item xs={4} pr={4}>
           <TextField
             fullWidth
             name="imageId"
@@ -107,8 +98,7 @@ const ImageSearchToolContent = () => {
             onChange={(e) => setImageId(e.target.value)}
           />
         </Grid>
-        <Grid item flexGrow={1} />
-        <Grid item>
+        <Grid item xs={8}>
           {currentImage?.url && (
             <Box
               textAlign={"center"}
