@@ -1,7 +1,7 @@
 import { ArrowOutward } from '@mui/icons-material';
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
+import Typography from '@mui/material/Typography';
 import { EditorMenu, EditorMenuLabel, LAYOUT_BUTTON_BG_COLOR, LAYOUT_HOVER_COLOR } from "../../types/const";
 
 const ImageSearchParamPanel = () => {
