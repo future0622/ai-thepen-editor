@@ -1,3 +1,4 @@
+import { ArrowOutward } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -19,10 +20,11 @@ const ImageSearchParamPanel = () => {
             },
           }}
           onClick={() => {
-            window.open("https://amanaimages.com", "_blank");
+            window.open("https://qleanmarket.amanaimages.com", "_blank");
           }}
         >
-          amanaimages Webサイト
+          Qlean Market
+          <ArrowOutward sx={{ marginLeft: 1 }} />
         </Button>
       </Box>
     </Box>
