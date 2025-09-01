@@ -26,6 +26,7 @@ export type ImageSearchRequestParams = {
 };
 
 export type FixingRequestParams = {
+  model: string;
   num: number;
   currentLineWidth: number; // 10-80
   prompt: string;
