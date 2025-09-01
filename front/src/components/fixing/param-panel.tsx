@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel } from "@mui/material";
+import { Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select } from "@mui/material";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import { type SelectChangeEvent } from "@mui/material/Select";
@@ -12,10 +12,18 @@ import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const FixingParamPanel = () => {
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
+
+  const MODEL_OPTIONS = [
+    { value: "flux-kontext-pro", label: "モデルA（FLUX Kontext Pro）" },
+    { value: "gpt-image-1", label: "モデルB（GPT-image-1）" },
+    { value: "gemini-2.5-flash-image", label: "モデルC（gemini-2.5-flash-image）" },
+  ];
+
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<string> | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
+    console.log(name, value);
     setFixingParams((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -31,6 +39,24 @@ const FixingParamPanel = () => {
         <BaseImageUploadButton />
       </Box>
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+        <Grid item xs={12}>
+          <FormControl fullWidth>
+            <InputLabel id="model-select-label">モデル選択</InputLabel>
+            <Select
+              name="model"
+              value={fixingParams.model}
+              label="モデル選択"
+              onChange={handleInputChange}
+              variant="outlined"
+            >
+              {MODEL_OPTIONS.map((model) => (
+                <MenuItem key={model.value} value={model.value}>
+                  {model.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Grid>
         <Grid item xs={12} px={1} margin={"0 auto"}>
           <Typography>ペンの太さ {fixingParams.currentLineWidth}px</Typography>
           <Slider
