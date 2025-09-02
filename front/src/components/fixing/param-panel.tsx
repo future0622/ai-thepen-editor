@@ -14,9 +14,9 @@ const FixingParamPanel = () => {
   const [fixingParams, setFixingParams] = useRecoilState(fixingParamsState);
 
   const MODEL_OPTIONS = [
-    { value: "flux-kontext-pro", label: "モデルA（FLUX Kontext Pro）" },
-    { value: "gpt-image-1", label: "モデルB（GPT-image-1）" },
-    { value: "gemini-2.5-flash-image", label: "モデルC（gemini-2.5-flash-image）" },
+    { value: "model-a", label: "モデルA" },
+    { value: "model-b", label: "モデルB" },
+    { value: "model-c", label: "モデルC" },
   ];
 
   const handleInputChange = (event: React.ChangeEvent | SelectChangeEvent<string> | Event) => {
@@ -41,7 +41,7 @@ const FixingParamPanel = () => {
       <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel id="model-select-label">モデル選択</InputLabel>
+            <InputLabel>モデル選択</InputLabel>
             <Select
               name="model"
               value={fixingParams.model}

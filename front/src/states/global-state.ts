@@ -187,7 +187,7 @@ export const taggingParamsState = atom<TaggingRequestParams>({
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
-    model: "flux-kontext-pro",
+    model: "model-c",
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
