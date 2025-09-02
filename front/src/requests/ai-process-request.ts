@@ -95,6 +95,7 @@ export const AIProcessRequest = {
     const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
     const formData = new FormData();
     formData.append("upload_file", imageFile);
+    formData.append("model", requestParams.model);
     formData.append("num", requestParams.num.toString());
     formData.append("prompt", prompts);
     formData.append("NL_mode", requestParams.NL_mode.toString());
