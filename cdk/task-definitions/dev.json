@@ -72,6 +72,10 @@
         {
           "name": "RUNPOD_SERVER_URL",
           "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/RUNPOD_SERVER_URL"
+        },
+        {
+          "name": "GEMINI_API_KEY",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:557690624776:parameter/GEMINI_API_KEY"
         }
       ],
       "dnsServers": [],

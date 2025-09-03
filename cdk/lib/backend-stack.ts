@@ -165,6 +165,15 @@ export class Application extends Construct {
       stringValue: runpodServerUrlValue,
     });
 
+    const geminiApiKeyValue = process.env.GEMINI_API_KEY;
+    if (!geminiApiKeyValue) {
+      throw new Error("GEMINI_API_KEY is not set");
+    }
+    const geminiApiKey = new ssm.StringParameter(this, "GeminiApiKey", {
+      parameterName: "GEMINI_API_KEY",
+      stringValue: geminiApiKeyValue,
+    });
+
     // cluster
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
@@ -216,6 +225,7 @@ export class Application extends Construct {
         RUNPOD_ENDPOINT_ID: ecs.Secret.fromSsmParameter(runpodEndpointId),
         OPENAI_API_KEY: ecs.Secret.fromSsmParameter(openaiApiKey),
         RUNPOD_SERVER_URL: ecs.Secret.fromSsmParameter(runpodServerUrl),
+        GEMINI_API_KEY: ecs.Secret.fromSsmParameter(geminiApiKey),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
