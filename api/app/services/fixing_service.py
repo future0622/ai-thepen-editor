@@ -20,6 +20,7 @@ class FixingService:
         file_data,
         file_name: str,
         tmp_folder_path: str,
+        model: str,
         num: int,
         points: list[int],
         prompt: str,
@@ -34,6 +35,7 @@ class FixingService:
             f"""
             input_filepath: {input_filepath},
             line_width=line_width,
+            model: {model},
             num: {num}, 
             prompt_tags: {prompt}, 
             NL_mode: {NL_mode},
@@ -44,6 +46,7 @@ class FixingService:
             input_filepath,
             fixed_points=points,
             output_folder=tmp_folder_path,
+            model=model,
             num=num,
             prompt_tags=prompt,
             NL_mode=NL_mode

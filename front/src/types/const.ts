@@ -1,4 +1,4 @@
-import { AvailableModelVO } from "./vos/available-models-vo";
+import type { AvailableModelVO } from "./vos/available-models-vo";
 
 export const ROW_PER_PAGE = 20;
 export const MAX_FETCH_LIMIT = 100;
@@ -204,8 +204,6 @@ export const DEFAULT_NEGATIVE_PROMPT = [
   "long body",
   "mutated breasts",
   "bad perspective",
-  "text",
-  "logo",
   "pointy ears",
 ];
 

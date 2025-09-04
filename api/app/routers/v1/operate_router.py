@@ -25,7 +25,7 @@ from app.types.const import TMP_FOLDER_PREFIX
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
-from app.types.enum import ControlNetModelEnum
+from app.types.custom_enum import ControlNetModelEnum
 
 
 auth = VerifyToken()
@@ -169,6 +169,7 @@ async def operate_fixing(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
+    model: str = Form(...),
     num: int = Form(...),
     points: str = Form(...),
     prompt: Optional[str] = Form(None),
@@ -181,6 +182,7 @@ async def operate_fixing(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
+            model,
             num,
             int_points,
             prompt=prompt or "",
@@ -217,7 +219,7 @@ async def operate_generating(
     checkpoint_file_name: str = Form(None),
     lora_file_name: str = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
-    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -245,7 +247,7 @@ async def operate_generating(
             checkpoint_file_name=checkpoint_file_name,
             lora_file_name=lora_file_name,
             default_tags_list=default_tags_list,
-            NL_mode=NL_mode,
+            NL_mode=NL_mode
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -281,7 +283,7 @@ async def operate_face_inpaint(
     lora_file_name: Optional[str] = Form(None),
     lora_model: Optional[str] = Form(None),
     default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
-    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
@@ -319,7 +321,7 @@ async def operate_face_inpaint(
             lora_file_name=lora_file_name,
             lora_model=lora_model,
             default_tags_list=default_tags_list,
-            NL_mode=NL_mode,
+            NL_mode=NL_mode
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

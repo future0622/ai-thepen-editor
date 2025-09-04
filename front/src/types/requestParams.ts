@@ -26,6 +26,7 @@ export type ImageSearchRequestParams = {
 };
 
 export type FixingRequestParams = {
+  model: string;
   num: number;
   currentLineWidth: number; // 10-80
   prompt: string;
@@ -80,6 +81,7 @@ export type CanvasUiStateType = {
   stagePosition: { x: number; y: number };
   imagePosition: { x: number; y: number };
   imageScale: number;
+  imageSize: { width: number; height: number };
 };
 
 export type FaceExpressionRequestParams = {

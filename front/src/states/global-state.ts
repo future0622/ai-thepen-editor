@@ -187,6 +187,7 @@ export const taggingParamsState = atom<TaggingRequestParams>({
 export const fixingParamsState = atom<FixingRequestParams>({
   key: RECOIL_ATOM_KEYS.FIXING_PARAMS,
   default: {
+    model: "model-c",
     num: 1,
     currentLineWidth: DEFAULT_PEN_THICKNESS,
     prompt: "",
@@ -255,6 +256,7 @@ export const canvasUiState = atom<CanvasUiStateType>({
     stagePosition: { x: 0, y: 0 },
     imagePosition: { x: 0, y: 0 },
     imageScale: 1,
+    imageSize: { width: 0, height: 0 },
   },
 });
 

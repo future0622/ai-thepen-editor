@@ -13,6 +13,7 @@ import { Rect } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
+import { computeCanvasUiState } from "../../states/canvas-functions";
 import {
   accessTokenState,
   canvasUiState,
@@ -205,16 +206,10 @@ const CropToolContent = () => {
   };
 
   const handleZoomOut = () => {
-    setCanvasState((prev) => ({
-      ...prev,
-      stageScale: prev.stageScale / ZOOM_RATE,
-    }));
+    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale / ZOOM_RATE));
   };
   const handleZoomIn = () => {
-    setCanvasState((prev) => ({
-      ...prev,
-      stageScale: prev.stageScale * ZOOM_RATE,
-    }));
+    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale * ZOOM_RATE));
   };
 
   const handlePanning = () => {

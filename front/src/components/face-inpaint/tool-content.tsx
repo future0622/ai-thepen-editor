@@ -26,7 +26,7 @@ import {
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 

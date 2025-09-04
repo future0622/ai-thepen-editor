@@ -53,12 +53,19 @@ type FargateProps = {
   userTable: dynamodb.Table;
   groupTable: dynamodb.Table;
   modelTable: dynamodb.Table;
+  userJobOrderTable: dynamodb.Table;
+  jobOrderTable: dynamodb.Table;
 };
 export class Application extends Construct {
   constructor(scope: Construct, id: string, props: FargateProps) {
     super(scope, id);
 
     // variables for container
+    const envName = new ssm.StringParameter(this, "EnvNameValue", {
+      parameterName: "ENV_NAME",
+      stringValue: props.env,
+    });
+
     const auth0DomainValue = props.env === "dev" ? "thepen-dev.jp.auth0.com" : "thepen-prod.jp.auth0.com";
     const auth0Domain = new ssm.StringParameter(this, "Auth0Domain", {
       parameterName: "AUTH0_DOMAIN",
@@ -149,6 +156,24 @@ export class Application extends Construct {
       stringValue: openaiApiKeyValue,
     });
 
+    const runpodServerUrlValue = process.env.RUNPOD_SERVER_URL;
+    if (!runpodServerUrlValue) {
+      throw new Error("RUNPOD_SERVER_URL is not set");
+    }
+    const runpodServerUrl = new ssm.StringParameter(this, "RunpodServerUrl", {
+      parameterName: "RUNPOD_SERVER_URL",
+      stringValue: runpodServerUrlValue,
+    });
+
+    const geminiApiKeyValue = process.env.GEMINI_API_KEY;
+    if (!geminiApiKeyValue) {
+      throw new Error("GEMINI_API_KEY is not set");
+    }
+    const geminiApiKey = new ssm.StringParameter(this, "GeminiApiKey", {
+      parameterName: "GEMINI_API_KEY",
+      stringValue: geminiApiKeyValue,
+    });
+
     // cluster
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
@@ -163,6 +188,8 @@ export class Application extends Construct {
     props.userTable.grantReadWriteData(taskDefinition.taskRole);
     props.groupTable.grantReadWriteData(taskDefinition.taskRole);
     props.modelTable.grantReadWriteData(taskDefinition.taskRole);
+    props.userJobOrderTable.grantReadWriteData(taskDefinition.taskRole);
+    props.jobOrderTable.grantReadWriteData(taskDefinition.taskRole);
     // task definition に対して S3 フルアクセス権限を追加
     taskDefinition.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
     // task definition に対して SSM parameter の操作権限を付与する
@@ -185,6 +212,7 @@ export class Application extends Construct {
     const container = taskDefinition.addContainer("Container", {
       image: ecs.ContainerImage.fromEcrRepository(props.repository),
       secrets: {
+        ENV_NAME: ecs.Secret.fromSsmParameter(envName),
         AUTH0_DOMAIN: ecs.Secret.fromSsmParameter(auth0Domain),
         AUTH0_CLIENT_ID: ecs.Secret.fromSsmParameter(auth0ClientId),
         AUTH0_CLIENT_SECRET: ecs.Secret.fromSsmParameter(auth0ClientSecret),
@@ -196,6 +224,8 @@ export class Application extends Construct {
         RUNPOD_API_KEY: ecs.Secret.fromSsmParameter(runpodAPIKey),
         RUNPOD_ENDPOINT_ID: ecs.Secret.fromSsmParameter(runpodEndpointId),
         OPENAI_API_KEY: ecs.Secret.fromSsmParameter(openaiApiKey),
+        RUNPOD_SERVER_URL: ecs.Secret.fromSsmParameter(runpodServerUrl),
+        GEMINI_API_KEY: ecs.Secret.fromSsmParameter(geminiApiKey),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
@@ -502,6 +532,8 @@ type BackendStackProps = {
   userTable: dynamodb.Table;
   groupTable: dynamodb.Table;
   modelTable: dynamodb.Table;
+  userJobOrderTable: dynamodb.Table;
+  jobOrderTable: dynamodb.Table;
 } & cdk.StackProps;
 
 export class BackendStack extends cdk.Stack {
@@ -526,6 +558,8 @@ export class BackendStack extends cdk.Stack {
       userTable: props.userTable,
       groupTable: props.groupTable,
       modelTable: props.modelTable,
+      userJobOrderTable: props.userJobOrderTable,
+      jobOrderTable: props.jobOrderTable,
     });
 
     const comfyuiRepository = ecr.Repository.fromRepositoryName(this, "ComfyuiRepository", "custom-comfyui-ecs");

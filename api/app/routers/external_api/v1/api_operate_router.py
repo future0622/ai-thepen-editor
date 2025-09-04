@@ -3,7 +3,7 @@ from typing import Annotated, Optional
 from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
-from app.types.enum import ControlNetModelEnum, ScaleEnum
+from app.types.custom_enum import ControlNetModelEnum, ScaleEnum
 from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service
 from app.shared.utils.file_util import write_zip
 

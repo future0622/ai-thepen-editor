@@ -18,6 +18,8 @@ import {
   canvasUiState,
   currentOutputImageState,
   currentUserState,
+  faceInpaintParamsState,
+  generatingParamsState,
   leftSideMenuState,
   popupMessageState,
   rightSideMenuState,
@@ -93,6 +95,8 @@ const MainContent: React.FC<{
   const containerRef = useRef<HTMLDivElement>(null);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const resetCanvasUIState = useResetRecoilState(canvasUiState);
+  const setGeneratingParams = useSetRecoilState(generatingParamsState);
+  const setFaceInpaintParams = useSetRecoilState(faceInpaintParamsState);
   const userTeam = useRecoilValue(userTeamState);
   const popupMessage = useRecoilValue(popupMessageState);
   const setPopupMessage = useSetRecoilState(popupMessageState);
@@ -124,6 +128,16 @@ const MainContent: React.FC<{
 
   const resetState = () => {
     setCurrentOutputImage(undefined);
+    setFaceInpaintParams((prev) => ({
+      ...prev,
+      featureTags: [],
+      loraModel: null,
+    }));
+    setGeneratingParams((prev) => ({
+      ...prev,
+      featureTags: [],
+      loraModel: null,
+    }));
     resetCanvasUIState();
   };
 

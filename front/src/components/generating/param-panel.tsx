@@ -1,10 +1,10 @@
+import AddIcon from "@mui/icons-material/Add";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { Slider } from "@mui/material";
+import { Button, Slider } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -21,21 +21,20 @@ import {
   EditorMenu,
   EditorMenuLabel,
   type GeneratingControlNetModelOptions,
-  OFTEN_USE_PROMPT_SET,
-  OFTEN_USE_PROMPT_SET_CATEGORY_LABELS,
   OFTEN_USE_PROMPT_SET_LABELS,
-  type OftenUsePromptSetKeyType,
   convertAvailableModelsToLoRaModelGroups,
   generatingControlNetModelOptionsLabel,
 } from "../../types/const";
-import { AvailableModelVO } from "../../types/vos/available-models-vo";
+import type { AvailableModelVO } from "../../types/vos/available-models-vo";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
+import RequiredRequestDialog from "../common/required-request-dialog";
 
 const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
   const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
@@ -146,6 +145,35 @@ const GeneratingParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
+            <Button variant="outlined" onClick={() => setDialogOpen(true)} startIcon={<AddIcon />}>
+              必須リクエスト
+            </Button>
+            {(generatingParams.oftenUsePrompts.length > 0 || generatingParams.featureTags.length > 0) && (
+              <Box mt={2} p={2} border={1} borderColor="divider" borderRadius={1}>
+                <Typography variant="subtitle2" mb={1}>
+                  選択中のリクエスト:
+                </Typography>
+                {generatingParams.oftenUsePrompts.length > 0 && (
+                  <Box mb={1}>
+                    <Typography variant="body2" color="text.secondary">
+                      {generatingParams.oftenUsePrompts
+                        .map((prompt: string) => OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt)
+                        .join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+                <Typography variant="subtitle2">選択中の特徴タグ: </Typography>
+                {generatingParams.featureTags.length > 0 && (
+                  <Box>
+                    <Typography variant="body2" color="text.secondary">
+                      {generatingParams.featureTags.join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            )}
+          </Grid>
+          <Grid item xs={12}>
             <Box display="flex" flexDirection="column" alignItems="end">
               <TextField
                 fullWidth
@@ -153,7 +181,7 @@ const GeneratingParamPanel = () => {
                 multiline
                 rows={6}
                 name="prompt"
-                label="リクエスト"
+                label="追加リクエスト"
                 value={generatingParams.prompt}
                 variant="outlined"
               />
@@ -179,7 +207,7 @@ const GeneratingParamPanel = () => {
                   checked={generatingParams.placeInPanel}
                 />
               }
-              label={"切り抜きコマに対応する"}
+              label={"線の太さ自動調整モード"}
             />
           </Grid>
           <Grid item xs={12}>
@@ -260,92 +288,18 @@ const GeneratingParamPanel = () => {
                   variant="outlined"
                 />
               </Grid>
-              <Grid item xs={12}>
-                <Box>
-                  選択中のリクエスト:{" "}
-                  {generatingParams.oftenUsePrompts.map((prompt) => OFTEN_USE_PROMPT_SET_LABELS[prompt]).join(", ")}
-                </Box>
-                {Object.keys(OFTEN_USE_PROMPT_SET).map((key) => {
-                  const typedKey = key as OftenUsePromptSetKeyType;
-                  return (
-                    <Accordion key={typedKey} sx={{ my: 1 }}>
-                      <AccordionSummary
-                        expandIcon={<ExpandMoreIcon />}
-                        aria-controls="panel2-content"
-                        id="panel2-header"
-                      >
-                        <Typography>{OFTEN_USE_PROMPT_SET_CATEGORY_LABELS[typedKey]}</Typography>
-                      </AccordionSummary>
-                      <AccordionDetails>
-                        {OFTEN_USE_PROMPT_SET[typedKey].map((prompt) => (
-                          <Box key={`${prompt}`} mb={1}>
-                            <FormControlLabel
-                              control={
-                                <Checkbox
-                                  checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                                  onChange={(e) => handlePromptSetChange(e)}
-                                  value={prompt}
-                                />
-                              }
-                              label={OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt}
-                            />
-                          </Box>
-                        ))}
-                      </AccordionDetails>
-                    </Accordion>
-                  );
-                })}
-              </Grid>
-              <Grid item xs={12}>
-                <Accordion sx={{ my: 1 }}>
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel2-content" id="panel2-header">
-                    <Typography>特徴タグ: {generatingParams.featureTags.join(", ")}</Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    <Box mb={2} display="flex" gap={1}>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: featureTagOptions }))}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        全選択
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => setGeneratingParams((prev) => ({ ...prev, featureTags: [] }))}
-                        sx={{ fontSize: "0.75rem" }}
-                      >
-                        全解除
-                      </Button>
-                    </Box>
-                    {featureTagOptions.map((featureTag) => (
-                      <Box key={`${featureTag}`} mb={1}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={generatingParams.featureTags.includes(featureTag)}
-                              onChange={() => {
-                                const newTags = generatingParams.featureTags.includes(featureTag)
-                                  ? generatingParams.featureTags.filter((tag) => tag !== featureTag)
-                                  : [...generatingParams.featureTags, featureTag];
-                                setGeneratingParams((prev) => ({ ...prev, featureTags: newTags }));
-                              }}
-                              value={featureTag}
-                            />
-                          }
-                          label={featureTag}
-                        />
-                      </Box>
-                    ))}
-                  </AccordionDetails>
-                </Accordion>
-              </Grid>
             </Grid>
           </AccordionDetails>
         </Accordion>
       </Box>
+      <RequiredRequestDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        generatingParams={generatingParams}
+        setGeneratingParams={setGeneratingParams}
+        featureTagOptions={featureTagOptions}
+        handlePromptSetChange={handlePromptSetChange}
+      />
     </>
   );
 };

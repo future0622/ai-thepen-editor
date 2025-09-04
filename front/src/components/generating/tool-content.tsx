@@ -132,7 +132,7 @@ const GeneratingToolContent = () => {
           <Typography width={"100%"}>・ネームの様子を説明してください</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item></Grid>
+        <Grid item />
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>

@@ -11,6 +11,10 @@ Pen-Editor 内で利用する DB について取りまとめた Directory
 |userDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|どのユーザーがどのグループに所属しているのか管理するための DB|手動による挿入またはスクリプトによる自動挿入|
 |groupDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|どのグループがどのモデルを利用可能なのかを管理するための DB|手動による挿入またはスクリプトによる自動挿入|
 |modelDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|モデルの表示名や参照先ファイル、パラメータなどを管理するための DB|手動による挿入またはスクリプトによる自動挿入|
+|userJobOrderDB|DynamoDB|LoRA Fewshot Learning|ユーザーがどの Job を発火したのかを管理するための DB|自動更新|
+|jobOrderDB|DynamoDB|LoRA Fewshot Learning|Job の状態や実行結果先などを格納するための DB|自動更新|
+
+ref. https://docs.google.com/spreadsheets/d/1A6OvgWk-GZIPS2fJY9q5WziQMKMGsTvG3A8hqyeR8Go/edit?gid=0#gid=0
 
 ## DB スキーマ
 
@@ -47,6 +51,30 @@ Pen-Editor 内で利用する DB について取りまとめた Directory
 |Value|`params.checkpoint_file_name`|String|チェックポイントの S3 にあるファイル名 (LoRA のみ)|`mita_v3.6-merged.safetensors`|
 |Value|`params.trigger_words`|String|プロンプトとして利用するタグリスト (カンマ区切り)|`a-sensei,1girl,solo`|
 |Value|`params.feature_tags`|List[String]|特徴タグ|`['t-shirt', 'glasses']`|
+
+### userJobOrderDB
+
+|Category|Column|Type|Description|Example|
+|---|---|---|---|---|
+|Primary Key|`user_id`|String|ユーザーを表す識別子 (メールアドレス)|`example@thepen.co.jp`|
+|Value|`jobs`|List[Dict]|ジョブ一覧||
+|Value|`jobs[*].job_order_id`|String|ジョブごとにユニークに設定される ID|`b08df6307cb848cf972ab3851270211a`|
+|Value|`jobs[*].job_type`|String|ジョブの種類。現在は "lora_training" のみ|`lora_training`|
+
+### jobOrderDB
+
+|Category|Column|Type|Description|Example|
+|---|---|---|---|---|
+|Primary Key|`job_order_id`|String|ジョブごとにユニークに設定される ID|`b08df6307cb848cf972ab3851270211a`|
+|Value|`job_type`|String|ジョブの種類。現在は "lora_training" のみ|`lora_training`|
+|Value|`status`|String|ジョブの状態。start, wait, processing, fail, success のいずれか|`start`|
+|Value|`message`|String|ジョブに対するメッセージ (失敗理由なども含む)|`ValueError: xxx...`|
+|Value|`execute_user_id`|String|ジョブを発火したユーザーID|`example@thepen.co.jp`|
+|Value|`created_at`|String|job_order_id が登録された日時|`2025-08-15 21:15:30`|
+|Value|`updated_at`|String|値が更新された日時|`2025-08-15 21:15:30`|
+|Value|`details`|Dict|詳細||
+|Value|`details.output_name`|String|出力名|`sample_v1.0.safetensors`|
+|Value|`details.output_path`|String|S3 に格納された出力先（モデル）への Path（ない場合は空）|`s3://pen-editor-modeling/loras/custom_sample_v1.0.safetensors`|
 
 ## DB の構築方法
 
