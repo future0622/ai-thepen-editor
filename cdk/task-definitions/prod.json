@@ -76,6 +76,14 @@
         {
           "name": "GEMINI_API_KEY",
           "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/GEMINI_API_KEY"
+        },
+        {
+          "name": "AMANA_EMAIL",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/AMANA_EMAIL"
+        },
+        {
+          "name": "AMANA_PASSWORD",
+          "valueFrom": "arn:aws:ssm:ap-northeast-1:779846790210:parameter/AMANA_PASSWORD"
         }
       ],
       "dnsServers": [],

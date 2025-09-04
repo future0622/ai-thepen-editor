@@ -174,6 +174,24 @@ export class Application extends Construct {
       stringValue: geminiApiKeyValue,
     });
 
+    const amanaEmailValue = process.env.AMANA_EMAIL;
+    if (!amanaEmailValue) {
+      throw new Error("AMANA_EMAIL is not set");
+    }
+    const amanaEmail = new ssm.StringParameter(this, "AmanaEmail", {
+      parameterName: "AMANA_EMAIL",
+      stringValue: amanaEmailValue,
+    });
+
+    const amanaPasswordValue = process.env.AMANA_PASSWORD;
+    if (!amanaPasswordValue) {
+      throw new Error("AMANA_PASSWORD is not set");
+    }
+    const amanaPassword = new ssm.StringParameter(this, "AmanaPassword", {
+      parameterName: "AMANA_PASSWORD",
+      stringValue: amanaPasswordValue,
+    });
+
     // cluster
     const cluster = new ecs.Cluster(this, "FargateCluster", {
       vpc: props.vpc,
@@ -226,6 +244,8 @@ export class Application extends Construct {
         OPENAI_API_KEY: ecs.Secret.fromSsmParameter(openaiApiKey),
         RUNPOD_SERVER_URL: ecs.Secret.fromSsmParameter(runpodServerUrl),
         GEMINI_API_KEY: ecs.Secret.fromSsmParameter(geminiApiKey),
+        AMANA_EMAIL: ecs.Secret.fromSsmParameter(amanaEmail),
+        AMANA_PASSWORD: ecs.Secret.fromSsmParameter(amanaPassword),
       },
       logging: ecs.LogDriver.awsLogs({ streamPrefix: "FargateApp" }),
     });
