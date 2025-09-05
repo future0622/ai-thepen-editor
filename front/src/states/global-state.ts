@@ -23,6 +23,7 @@ import {
   type FaceInpaintRequestParams,
   type FixingRequestParams,
   type GeneratingRequestParams,
+  type ImageSearchRequestParams,
   type MinorAdjustParams,
   type TaggingRequestParams,
   type UpscaleRequestParams,
@@ -374,5 +375,12 @@ export const imageSearchProcessState = atom<OperationProcessVO>({
   default: {
     isSubmitting: false,
     progress: 0,
+  },
+});
+
+export const imageSearchParamsState = atom<ImageSearchRequestParams>({
+  key: RECOIL_ATOM_KEYS.IMAGE_SEARCH_PARAMS,
+  default: {
+    imageId: "",
   },
 });
