@@ -4,10 +4,10 @@ import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
-import { useRecoilState, useRecoilValue } from "recoil";
+import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
-import { accessTokenState, currentInputImageState, imageSearchProcessState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS } from "../../types/const";
+import { accessTokenState, currentInputImageState, imageSearchProcessState, operationHistoriesState } from "../../states/global-state";
+import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
 import LinerProgressBar from "../common/liner-progress-bar";
 
@@ -16,6 +16,7 @@ const ImageSearchToolContent = () => {
   const [currentImage, setCurrentImage] = useRecoilState(currentInputImageState);
   const [imageId, setImageId] = useState("");
   const [imageSearchProcess, setImageSearchProcess] = useRecoilState(imageSearchProcessState);
+  const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const isCanceledRef = useRef(false);
 
   const setProgress = (nextProgress: number) => {
@@ -51,9 +52,28 @@ const ImageSearchToolContent = () => {
       if (imageSearchImages.length === 0) {
         throw Error;
       }
+      const file = new File([imageSearchImages[0]], "image_search.png");
+      const previewUrl = URL.createObjectURL(imageSearchImages[0]);
+
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: previewUrl,
+          file: file,
+          isSelecting: true,
+          operation: EditorMenu.imageSearch,
+          croppedArea: currentImage?.croppedArea || null,
+          originalSize: currentImage?.originalSize || null,
+          createdAt: new Date().toISOString(),
+          config: null,
+          filledImage: null,
+        },
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
+      ]);
+
       setCurrentImage({
-        file: new File([imageSearchImages[0]], "image_search.png"),
-        url: URL.createObjectURL(imageSearchImages[0]),
+        file: file,
+        url: previewUrl,
         croppedArea: null,
         originalSize: null,
       });
