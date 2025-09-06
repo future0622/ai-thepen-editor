@@ -6,27 +6,28 @@ import uuid
 import zipfile
 from io import BytesIO
 from typing import Optional, Annotated
+
+from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
 from app.middlewares.authentication import VerifyToken
+from app.services.chara_generating_service import CharaGeneratingService
 from app.services.crop_service import CropService
 from app.services.face_expression_service import FaceExpressionService
 from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
 from app.services.generating_service import GeneratingService
-from app.services.chara_generating_service import CharaGeneratingService
+from app.services.image_search_service import ImageSearcherService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
-from app.services.image_search_service import ImageSearcherService
+from app.services.shading_service import ShadingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
 from app.types.const import TMP_FOLDER_PREFIX
-from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
-from fastapi.responses import FileResponse, StreamingResponse
-from fastapi.security import HTTPBearer
 from app.types.custom_enum import ControlNetModelEnum
-
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -41,6 +42,7 @@ face_expression_service = FaceExpressionService()
 pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
 image_searcher_service = ImageSearcherService()
+shading_service = ShadingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -518,6 +520,32 @@ async def operate_image_search(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=image_search.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/shading")
+async def operate_shading(
+        background_tasks: BackgroundTasks,
+        auth0_user_id: Annotated[str, Security(auth.verify)],
+        upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await shading_service.shading(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
