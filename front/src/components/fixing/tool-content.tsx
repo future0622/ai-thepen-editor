@@ -1,8 +1,4 @@
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
@@ -26,9 +22,10 @@ import {
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import OutputSelectionDialog from "../common/output-selection-dialog";
 
 const RED_RGBA = [255, 0, 0, 1];
 const FixingToolContent = () => {
@@ -273,34 +270,12 @@ const FixingToolContent = () => {
       </Grid>
 
       {/* CONFIRM DIALOG */}
-      <Dialog fullWidth maxWidth="md" open={isOpenConfirmOutputImageDialog}>
-        <DialogTitle>画像選択</DialogTitle>
-        <DialogContent>
-          <Typography fontSize={14} variant="caption">
-            画像をダブルクリックして選択してください。
-          </Typography>
-          <Grid container spacing={2}>
-            {outputImages.map((image) => {
-              const imageUrl = URL.createObjectURL(image);
-              return (
-                <Grid item key={imageUrl} xs={6}>
-                  <img
-                    onDoubleClick={() => handleConfirmOutputImage(image)}
-                    src={URL.createObjectURL(image)}
-                    alt="Preview"
-                    style={{ maxWidth: "100%", border: "1px solid lightgray" }}
-                  />
-                </Grid>
-              );
-            })}
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button autoFocus color="inherit" onClick={() => setIsOpenConfirmOutputImageDialog(false)}>
-            キャンセル
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <OutputSelectionDialog
+        open={isOpenConfirmOutputImageDialog}
+        onClose={() => setIsOpenConfirmOutputImageDialog(false)}
+        handleConfirmOutputImage={handleConfirmOutputImage}
+        outputImages={outputImages}
+      />
     </Fragment>
   );
 };

@@ -117,7 +117,7 @@ const CharaGeneratingParamPanel = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <Typography>キャラクター定義ファイル: {charaGeneratingParams.loraModel?.display_name || "未選択"}</Typography>{" "}
+          <Typography>キャラクター: {charaGeneratingParams.loraModel?.display_name || "未選択"}</Typography>{" "}
           {loraModelGroups.map((group) => (
             <Accordion sx={{ mt: 1 }} key={group.artist}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -139,7 +139,7 @@ const CharaGeneratingParamPanel = () => {
         </Grid>
         <Grid item xs={12}>
           <StrengthSlider
-            title="キャラクター定義ファイルの適用度"
+            title="キャラクターの適用度"
             value={charaGeneratingParams.loraStrength}
             name="loraStrength"
             onStrengthChange={handleInputChange}

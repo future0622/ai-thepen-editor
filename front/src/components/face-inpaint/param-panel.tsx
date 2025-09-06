@@ -306,7 +306,7 @@ const FaceInpaintParamPanel = () => {
                         <HiddenFileInput
                           type="file"
                           multiple={false}
-                          accept=".jpg, .jpeg, .png"
+                          accept=".png"
                           onClick={(e: React.MouseEvent<HTMLInputElement>) => {
                             (e.target as HTMLInputElement).value = "";
                           }}

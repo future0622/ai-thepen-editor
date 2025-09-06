@@ -11,6 +11,7 @@ export const LAYOUT_BUTTON_BG_COLOR = "#424242";
 export const LAYOUT_HOVER_COLOR = "#616161";
 export const LAYOUT_MAIN_CONTENT_BG_COLOR = "#cfcfcfff";
 export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#333333";
+export const RIGHT_SIDEBAR_SELECTED_LINE_COLOR = "#1976d2";
 
 export enum APISecurity {
   NONE = "NONE",
@@ -138,18 +139,10 @@ export const OFTEN_USE_PROMPT_SET = {
     "looking to the side",
     "closed eyes",
   ],
-  composition: ["close-up", "face", "upper body", "full body"],
+  composition: ["close-up", "face", "shoulders", "upper body", "full body"], // shouldersはロジックでfaceに統合する
   mouth: ["open mouth", "parted lips", "closed mouth"],
 };
 export type OftenUsePromptSetKeyType = keyof typeof OFTEN_USE_PROMPT_SET;
-
-// 日本語ラベルマッピング
-export const OFTEN_USE_PROMPT_SET_CATEGORY_LABELS: Record<OftenUsePromptSetKeyType, string> = {
-  angle: "アングル",
-  perspective: "目線",
-  composition: "体の範囲",
-  mouth: "口（唇）",
-};
 
 export const OFTEN_USE_PROMPT_SET_LABELS: Record<string, string> = {
   // angle
@@ -169,7 +162,8 @@ export const OFTEN_USE_PROMPT_SET_LABELS: Record<string, string> = {
   "closed eyes": "目を閉じる",
   // composition
   "close-up": "顔のアップ",
-  face: "頭～肩",
+  face: "頭",
+  shoulders: "肩上", // shouldersはロジックでfaceに統合する
   "upper body": "上半身",
   "full body": "全身",
   // mouth

@@ -18,7 +18,13 @@ import {
   rightSideMenuState,
   userTeamState,
 } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, LAYOUT_BG_COLOR, RIGHT_SIDEBAR_WIDTH } from "../../types/const";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  LAYOUT_BG_COLOR,
+  RIGHT_SIDEBAR_SELECTED_LINE_COLOR,
+  RIGHT_SIDEBAR_WIDTH,
+} from "../../types/const";
 import type { OperationHistoryVO } from "../../types/vos/operation-history-vo";
 import { DateUtil } from "../../utils/date-util";
 
@@ -143,7 +149,11 @@ const RightSidebar: FC = () => {
                 {/* サイズを調整したイメージ表示 */}
                 <img
                   width={240}
-                  style={{ border: history.isSelecting ? "4px solid lightgray" : "1px solid lightgray" }}
+                  style={{
+                    border: history.isSelecting
+                      ? `4px solid ${RIGHT_SIDEBAR_SELECTED_LINE_COLOR}`
+                      : "1px solid lightgray",
+                  }}
                   src={history.contentUrl}
                   alt={history.operation}
                 />

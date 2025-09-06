@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useSetRecoilState } from "recoil";
 import Loading from "../components/common/loading";
-// biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import { ModelRequest } from "../requests/model-request";
 import { availableLoraModelsState, userTeamState } from "../states/global-state";
 import Error from "./error";
@@ -20,6 +20,8 @@ const App = () => {
     const navigate = useNavigate();
     const setAvailableLoraModels = useSetRecoilState(availableLoraModelsState);
     const setUserTeam = useSetRecoilState(userTeamState);
+
+    useBeforeUnload();
 
     useEffect(() => {
       const checkToken = async () => {
