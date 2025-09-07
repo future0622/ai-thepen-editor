@@ -10,6 +10,7 @@ import {
   operationHistoriesState,
 } from "../../states/global-state";
 import { EditorMenu, LAYOUT_BUTTON_BG_COLOR, LAYOUT_HOVER_COLOR } from "../../types/const";
+import { resizeWithImageBitmap } from "../../utils/image-resize-util";
 
 export const HiddenFileInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -31,30 +32,67 @@ const BaseImageUploadButton = () => {
   const handleOnClickUploadImageBtn = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.currentTarget.files;
     if (!files || files?.length === 0) return;
-    const file = files[0];
-    const previewUrl = URL.createObjectURL(file);
-    setOperationHistories((prev) => [
-      {
-        id: (prev.length + 1).toString(),
-        contentUrl: previewUrl,
+    const originalFile = files[0];
+
+    try {
+      // Canvas最大サイズ制限を超えている場合はリサイズ
+      const { resizedFile, needsResize } = await resizeWithImageBitmap(originalFile);
+      const file = resizedFile;
+      const previewUrl = URL.createObjectURL(file);
+
+      if (needsResize) {
+        console.log(`画像サイズがCanvas制限を超えていたため、リサイズしました: ${originalFile.name}`);
+      }
+
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: previewUrl,
+          file: file,
+          isSelecting: true,
+          operation: EditorMenu.upload,
+          croppedArea: currentImage?.croppedArea || null,
+          originalSize: currentImage?.originalSize || null,
+          createdAt: new Date().toISOString(),
+          config: null,
+          filledImage: null,
+        },
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
+      ]);
+      setCurrentImage((prev) => ({
+        ...prev,
         file: file,
-        isSelecting: true,
-        operation: EditorMenu.upload,
+        url: previewUrl,
         croppedArea: currentImage?.croppedArea || null,
         originalSize: currentImage?.originalSize || null,
-        createdAt: new Date().toISOString(),
-        config: null,
-        filledImage: null,
-      },
-      ...prev.map((history) => ({ ...history, isSelecting: false })),
-    ]);
-    setCurrentImage((prev) => ({
-      ...prev,
-      file: file,
-      url: previewUrl,
-      croppedArea: currentImage?.croppedArea || null,
-      originalSize: currentImage?.originalSize || null,
-    }));
+      }));
+    } catch (error) {
+      console.error('画像のリサイズ処理中にエラーが発生しました:', error);
+      // エラーが発生した場合は元のファイルをそのまま使用
+      const previewUrl = URL.createObjectURL(originalFile);
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: previewUrl,
+          file: originalFile,
+          isSelecting: true,
+          operation: EditorMenu.upload,
+          croppedArea: currentImage?.croppedArea || null,
+          originalSize: currentImage?.originalSize || null,
+          createdAt: new Date().toISOString(),
+          config: null,
+          filledImage: null,
+        },
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
+      ]);
+      setCurrentImage((prev) => ({
+        ...prev,
+        file: originalFile,
+        url: previewUrl,
+        croppedArea: currentImage?.croppedArea || null,
+        originalSize: currentImage?.originalSize || null,
+      }));
+    }
     restFixingDrawLine();
     restFaceInpaintDrawLine();
   };
