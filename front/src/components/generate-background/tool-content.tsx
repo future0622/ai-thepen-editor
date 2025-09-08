@@ -76,7 +76,7 @@ const GenerateBackgroundToolContent = () => {
     } catch (error) {
       console.error(error);
       if (isCanceledRef.current === false) {
-        alert("背景生成処理に失敗しました。");
+        alert("写真背景変換処理に失敗しました。");
       }
     }
 
@@ -129,7 +129,9 @@ const GenerateBackgroundToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>背景画像を生成します</Typography>
+          <Typography width={"100%"}>
+            実写画像をアップロードして下さい
+          </Typography>
         </Grid>
       </Grid>
       <ExecuteButtonContainer>
@@ -155,9 +157,9 @@ const GenerateBackgroundToolContent = () => {
           <Grid item xs={12} mt={1}>
             {currentInputImage?.url && (
               <ImageCanvas
-                mouseDownAction={() => {}}
-                mouseMoveAction={() => {}}
-                mouseUpAction={() => {}}
+                mouseDownAction={() => { }}
+                mouseMoveAction={() => { }}
+                mouseUpAction={() => { }}
                 imageUrl={currentInputImage.url}
               />
             )}
