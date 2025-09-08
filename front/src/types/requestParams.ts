@@ -135,3 +135,7 @@ export type CharaGeneratingRequestParams = {
   oftenUsePrompts: string[];
   placeInPanel: boolean;
 };
+
+export type GenerateBackgroundRequestParams = {
+  num: number;
+};
