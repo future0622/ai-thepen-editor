@@ -152,11 +152,11 @@ export const mainContentWidthState = atom<number>({
 
 export const currentInputImageState = atom<
   | {
-    file: File;
-    url: string;
-    croppedArea: [number, number, number, number] | null;
-    originalSize: [number, number] | null;
-  }
+      file: File;
+      url: string;
+      croppedArea: [number, number, number, number] | null;
+      originalSize: [number, number] | null;
+    }
   | undefined
 >({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,

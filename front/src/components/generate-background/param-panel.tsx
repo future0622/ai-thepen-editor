@@ -60,4 +60,3 @@ const GenerateBackgroundParamPanel = () => {
 };
 
 export default GenerateBackgroundParamPanel;
-
