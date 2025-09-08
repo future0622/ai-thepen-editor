@@ -95,6 +95,7 @@ async def operate_generating(
     place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
     boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ) -> StreamingResponse:
     """
     画像を生成するAPI。指定されたモデルで生成し、結果を返します。
@@ -110,6 +111,7 @@ async def operate_generating(
     - **place_in_panel**: パネルに配置するか
     - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
+    - **NL_mode**: NLモードを使用するか
     """
 
     tmp_folder_path = await create_tmp_folder()
@@ -139,7 +141,7 @@ async def operate_generating(
             lora_file_name=None,
             lora_model=lora_model,
             default_tags_list=None, # 外部API未対応
-            NL_mode=False, # 外部API未対応
+            NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
@@ -192,6 +194,7 @@ async def operate_partial_correction(
     place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
     boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ) -> StreamingResponse:
     """
     画像の部分修正を行うAPI。指定された領域を修正し、結果を返します。
@@ -209,6 +212,7 @@ async def operate_partial_correction(
     - **place_in_panel**: パネルに配置するか
     - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
+    - **NL_mode**: NLモードを使用するか
     """
 
     tmp_folder_path = await create_tmp_folder()
@@ -244,7 +248,7 @@ async def operate_partial_correction(
             ref_image_filename=ref_image_filename,
             lora_model=lora_model,
             default_tags_list=None,  # 外部API未対応
-            NL_mode=False,  # 外部API未対応
+            NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {
