@@ -35,31 +35,37 @@ const RequiredRequestDialog = ({
   const dialogContentRef = useRef<HTMLDivElement>(null);
 
   // スクロール位置を保持するハンドラー
-  const handlePromptSetChangeWithScroll = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const scrollTop = dialogContentRef.current?.scrollTop || 0;
-    handlePromptSetChange(event);
-    // 状態更新後にスクロール位置を復元
-    setTimeout(() => {
-      if (dialogContentRef.current) {
-        dialogContentRef.current.scrollTop = scrollTop;
-      }
-    }, 0);
-  }, [handlePromptSetChange]);
+  const handlePromptSetChangeWithScroll = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const scrollTop = dialogContentRef.current?.scrollTop || 0;
+      handlePromptSetChange(event);
+      // 状態更新後にスクロール位置を復元
+      setTimeout(() => {
+        if (dialogContentRef.current) {
+          dialogContentRef.current.scrollTop = scrollTop;
+        }
+      }, 0);
+    },
+    [handlePromptSetChange],
+  );
 
   // 特徴タグのハンドラー（スクロール位置保持）
-  const handleFeatureTagChangeWithScroll = useCallback((featureTag: string) => {
-    const scrollTop = dialogContentRef.current?.scrollTop || 0;
-    const newTags = generatingParams.featureTags.includes(featureTag)
-      ? generatingParams.featureTags.filter((tag: string) => tag !== featureTag)
-      : [...generatingParams.featureTags, featureTag];
-    setGeneratingParams((prev: any) => ({ ...prev, featureTags: newTags }));
-    // 状態更新後にスクロール位置を復元
-    setTimeout(() => {
-      if (dialogContentRef.current) {
-        dialogContentRef.current.scrollTop = scrollTop;
-      }
-    }, 0);
-  }, [generatingParams.featureTags, setGeneratingParams]);
+  const handleFeatureTagChangeWithScroll = useCallback(
+    (featureTag: string) => {
+      const scrollTop = dialogContentRef.current?.scrollTop || 0;
+      const newTags = generatingParams.featureTags.includes(featureTag)
+        ? generatingParams.featureTags.filter((tag: string) => tag !== featureTag)
+        : [...generatingParams.featureTags, featureTag];
+      setGeneratingParams((prev: any) => ({ ...prev, featureTags: newTags }));
+      // 状態更新後にスクロール位置を復元
+      setTimeout(() => {
+        if (dialogContentRef.current) {
+          dialogContentRef.current.scrollTop = scrollTop;
+        }
+      }, 0);
+    },
+    [generatingParams.featureTags, setGeneratingParams],
+  );
 
   const handleDialogOk = () => {
     onClose();
