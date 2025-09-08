@@ -18,6 +18,7 @@ from app.services.chara_generating_service import CharaGeneratingService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
 from app.services.image_search_service import ImageSearcherService
+from app.services.generate_background_service import GenerateBackgroundService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -41,6 +42,7 @@ face_expression_service = FaceExpressionService()
 pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
 image_searcher_service = ImageSearcherService()
+generate_background_service = GenerateBackgroundService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -518,6 +520,34 @@ async def operate_image_search(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=image_search.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/generate-background")
+async def operate_generate_background(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Security(auth.verify),
+    upload_file: UploadFile = File(...),
+    num: int = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await generate_background_service.generate_background(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            num,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=generated_backgrounds.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
