@@ -12,6 +12,7 @@ import FaceExpressionParamPanel from "../face-expression/param-panel";
 import FaceInpaintParamPanel from "../face-inpaint/param-panel";
 import BatchProcessParamPanel from "../finish-batch/param-panel";
 import FixingParamPanel from "../fixing/param-panel";
+import GenerateBackgroundParamPanel from "../generate-background/param-panel";
 import GeneratingParamPanel from "../generating/param-panel";
 import ImageSearchParamPanel from "../image-search/param-panel";
 import LineRemoveParamPanel from "../minor-adjust/param-panel";
@@ -54,6 +55,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
           <ImageSearchParamPanel />
         ) : EditorMenu.fill === type ? (
           <FixingParamPanel />
+        ) : EditorMenu.generateBackground === type ? (
+          <GenerateBackgroundParamPanel />
         ) : EditorMenu.generate === type ? (
           <GeneratingParamPanel />
         ) : EditorMenu.faceInpaint === type ? (
