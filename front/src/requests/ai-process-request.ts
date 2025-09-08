@@ -5,6 +5,7 @@ import type {
   FaceExpressionRequestParams,
   FaceInpaintRequestParams,
   FixingRequestParams,
+  GenerateBackgroundRequestParams,
   GeneratingRequestParams,
   ImageSearchRequestParams,
   PoseExtractionRequestParams,
@@ -355,6 +356,42 @@ export const AIProcessRequest = {
         imageFiles.push(imageBlob);
       }
     }
+    return { images: imageFiles, config: configJson };
+  },
+
+  async generateBackground(
+    accessToken: string,
+    imageFile: File,
+    requestParams: GenerateBackgroundRequestParams,
+  ): Promise<{ images: Blob[]; config: string }> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("num", requestParams.num.toString());
+
+    const response = await axios.post<Blob>("/operate/generate-background", formData).catch(() => {
+      throw new Error("Failed to generate background");
+    });
+
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    let configJson = "";
+
+    for (const fileName in content.files) {
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
+    }
+
     return { images: imageFiles, config: configJson };
   },
 };

@@ -38,6 +38,7 @@ export enum EditorMenu {
   transparent = "transparent",
   placing = "placing",
   finishBatch = "finishBatch",
+  generateBackground = "generateBackground",
   // sub
   imageSearch = "imageSearch",
   tag = "tag",
@@ -61,6 +62,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "ネームへの再配置"],
   [EditorMenu.finishBatch, "仕上げ"],
+  [EditorMenu.generateBackground, "背景生成"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],

@@ -22,6 +22,7 @@ import {
   type FaceExpressionRequestParams,
   type FaceInpaintRequestParams,
   type FixingRequestParams,
+  type GenerateBackgroundRequestParams,
   type GeneratingRequestParams,
   type ImageSearchRequestParams,
   type MinorAdjustParams,
@@ -375,6 +376,22 @@ export const imageSearchProcessState = atom<OperationProcessVO>({
   default: {
     isSubmitting: false,
     progress: 0,
+  },
+});
+
+// 背景生成
+export const generateBackgroundProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const generateBackgroundParamsState = atom<GenerateBackgroundRequestParams>({
+  key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PARAMS,
+  default: {
+    num: 1,
   },
 });
 
