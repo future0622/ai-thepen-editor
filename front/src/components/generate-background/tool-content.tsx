@@ -129,9 +129,7 @@ const GenerateBackgroundToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            実写画像をアップロードして下さい
-          </Typography>
+          <Typography width={"100%"}>実写画像をアップロードして下さい</Typography>
         </Grid>
       </Grid>
       <ExecuteButtonContainer>
@@ -157,9 +155,9 @@ const GenerateBackgroundToolContent = () => {
           <Grid item xs={12} mt={1}>
             {currentInputImage?.url && (
               <ImageCanvas
-                mouseDownAction={() => { }}
-                mouseMoveAction={() => { }}
-                mouseUpAction={() => { }}
+                mouseDownAction={() => {}}
+                mouseMoveAction={() => {}}
+                mouseUpAction={() => {}}
                 imageUrl={currentInputImage.url}
               />
             )}
