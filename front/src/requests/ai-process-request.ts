@@ -123,11 +123,11 @@ export const AIProcessRequest = {
   ): Promise<{ images: Blob[]; config: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for generating");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const defaultTags = [
-      requestParams.loraModel.params.trigger_words,
-      ...requestParams.oftenUsePrompts,
-      ...requestParams.featureTags,
-    ]
+    // shouldersをfaceに統合
+    const oftenUsePrompts = [
+      ...new Set(requestParams.oftenUsePrompts.map((prompt) => (prompt === "shoulders" ? "face" : prompt))),
+    ];
+    const defaultTags = [requestParams.loraModel.params.trigger_words, ...oftenUsePrompts, ...requestParams.featureTags]
       .filter(Boolean)
       .join(", ");
     const formData = new FormData();
@@ -176,11 +176,11 @@ export const AIProcessRequest = {
   ): Promise<{ images: Blob[]; config: string; filled: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for face inpaint");
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const defaultTags = [
-      requestParams.loraModel.params.trigger_words,
-      ...requestParams.oftenUsePrompts,
-      ...requestParams.featureTags,
-    ]
+    // shouldersをfaceに統合
+    const oftenUsePrompts = [
+      ...new Set(requestParams.oftenUsePrompts.map((prompt) => (prompt === "shoulders" ? "face" : prompt))),
+    ];
+    const defaultTags = [requestParams.loraModel.params.trigger_words, ...oftenUsePrompts, ...requestParams.featureTags]
       .filter(Boolean)
       .join(", ");
     const formData = new FormData();

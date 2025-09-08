@@ -109,7 +109,6 @@ const MainContent: React.FC<{
       try {
         const accessToken = await getAccessTokenSilently();
         const popupData = await UiRequest.fetchPopupStatus(accessToken);
-        console.log("Popup status:", popupData);
         setPopupMessage(popupData);
       } catch (error) {
         console.error("Failed to fetch popup status:", error);
@@ -321,7 +320,7 @@ const MainContent: React.FC<{
       >
         <DialogTitle>お知らせ</DialogTitle>
         <DialogContent>
-          <DialogContentText>{popupMessage?.message}</DialogContentText>
+          <DialogContentText sx={{ whiteSpace: "pre-line" }}>{popupMessage?.message}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button

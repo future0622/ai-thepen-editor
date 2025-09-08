@@ -128,7 +128,7 @@ const RequiredRequestDialog = ({
 
         <Box mb={3}>
           <Typography variant="subtitle1" mb={1}>
-            目線：
+            目：
           </Typography>
           <Box display="flex" flexWrap="wrap" gap={2}>
             {OFTEN_USE_PROMPT_SET.perspective.map((prompt) => (

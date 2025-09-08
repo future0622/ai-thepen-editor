@@ -24,6 +24,7 @@ import {
   type FixingRequestParams,
   type GenerateBackgroundRequestParams,
   type GeneratingRequestParams,
+  type ImageSearchRequestParams,
   type MinorAdjustParams,
   type TaggingRequestParams,
   type UpscaleRequestParams,
@@ -151,11 +152,11 @@ export const mainContentWidthState = atom<number>({
 
 export const currentInputImageState = atom<
   | {
-      file: File;
-      url: string;
-      croppedArea: [number, number, number, number] | null;
-      originalSize: [number, number] | null;
-    }
+    file: File;
+    url: string;
+    croppedArea: [number, number, number, number] | null;
+    originalSize: [number, number] | null;
+  }
   | undefined
 >({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
@@ -391,5 +392,12 @@ export const generateBackgroundParamsState = atom<GenerateBackgroundRequestParam
   key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PARAMS,
   default: {
     num: 1,
+  },
+});
+
+export const imageSearchParamsState = atom<ImageSearchRequestParams>({
+  key: RECOIL_ATOM_KEYS.IMAGE_SEARCH_PARAMS,
+  default: {
+    imageId: "",
   },
 });
