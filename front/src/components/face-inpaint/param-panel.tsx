@@ -24,6 +24,8 @@ import {
   EditorMenuLabel,
   LAYOUT_BUTTON_BG_COLOR,
   LAYOUT_HOVER_COLOR,
+  LAYOUT_BUTTON_MAIN_BG_COLOR,
+  LAYOUT_BUTTON_MAIN_HOVER_COLOR,
   OFTEN_USE_PROMPT_SET_LABELS,
   convertAvailableModelsToLoRaModelGroups,
   faceInpaintControlNetModelOptionsLabel,
@@ -171,7 +173,15 @@ const FaceInpaintParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Button variant="outlined" onClick={() => setDialogOpen(true)} startIcon={<AddIcon />}>
+            <Button
+              sx={{
+                backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
+                "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
+              }}
+              variant="contained"
+              onClick={() => setDialogOpen(true)}
+              startIcon={<AddIcon />}
+            >
               必須リクエスト
             </Button>
             {(faceInpaintParams.oftenUsePrompts.length > 0 || faceInpaintParams.featureTags.length > 0) && (
