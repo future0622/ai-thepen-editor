@@ -23,14 +23,20 @@ export const fragmentShader = `
     varying vec3 vNormal;
 
     void main() {
+        float GAMMA = 2.2f;
+
         vec4 texColor = texture2D(textureMap, vUv);
+        texColor.xyz = pow(texColor.xyz, vec3(GAMMA));
 
         vec3 normal = normalize(vNormal);
         vec3 lightVec = normalize(vec3(-1.0f, 1.0f, -1.0f));
         float halfLambert = 0.5f * dot(normal, lightVec) + 0.5f;
 
-        float light = pow(halfLambert, 0.7f);
+        float light = mix(halfLambert, 1.0f, 0.05f);
 
-        gl_FragColor = vec4(texColor.xyz * light, texColor.w);
+        vec3 color = texColor.xyz * light;
+        color = pow(color, vec3(1.0f / GAMMA));
+
+        gl_FragColor = vec4(color, texColor.w);
     }
 `.trim();
