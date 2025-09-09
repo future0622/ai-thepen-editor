@@ -379,7 +379,6 @@ export const imageSearchProcessState = atom<OperationProcessVO>({
   },
 });
 
-// 背景生成
 export const generateBackgroundProcessState = atom<OperationProcessVO>({
   key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PROCESS,
   default: {

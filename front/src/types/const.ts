@@ -62,7 +62,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.transparent, "背景透明化"],
   [EditorMenu.placing, "ネームへの再配置"],
   [EditorMenu.finishBatch, "仕上げ"],
-  [EditorMenu.generateBackground, "背景生成"],
+  [EditorMenu.generateBackground, "写真背景変換"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],

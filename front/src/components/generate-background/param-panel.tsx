@@ -27,10 +27,10 @@ const GenerateBackgroundParamPanel = () => {
     <>
       <Box p={2}>
         <Typography width={"100%"} textAlign={"center"}>
-          {EditorMenuLabel.get(EditorMenu.generateBackground) || "背景生成"}
+          {EditorMenuLabel.get(EditorMenu.generateBackground)}
         </Typography>
         <Typography mt={1} width={"100%"} textAlign={"left"}>
-          背景画像を生成します
+          実写画像を漫画の背景風に変換します
         </Typography>
 
         <Box mt={3}>
