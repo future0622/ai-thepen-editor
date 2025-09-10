@@ -8,7 +8,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { OFTEN_USE_PROMPT_SET, OFTEN_USE_PROMPT_SET_LABELS } from "../../types/const";
 
 interface RequiredRequestDialogProps {
@@ -32,6 +32,40 @@ const RequiredRequestDialog = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [initialPosition, setInitialPosition] = useState({ x: 0, y: 0 });
+  const dialogContentRef = useRef<HTMLDivElement>(null);
+
+  // スクロール位置を保持するハンドラー
+  const handlePromptSetChangeWithScroll = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const scrollTop = dialogContentRef.current?.scrollTop || 0;
+      handlePromptSetChange(event);
+      // 状態更新後にスクロール位置を復元
+      setTimeout(() => {
+        if (dialogContentRef.current) {
+          dialogContentRef.current.scrollTop = scrollTop;
+        }
+      }, 0);
+    },
+    [handlePromptSetChange],
+  );
+
+  // 特徴タグのハンドラー（スクロール位置保持）
+  const handleFeatureTagChangeWithScroll = useCallback(
+    (featureTag: string) => {
+      const scrollTop = dialogContentRef.current?.scrollTop || 0;
+      const newTags = generatingParams.featureTags.includes(featureTag)
+        ? generatingParams.featureTags.filter((tag: string) => tag !== featureTag)
+        : [...generatingParams.featureTags, featureTag];
+      setGeneratingParams((prev: any) => ({ ...prev, featureTags: newTags }));
+      // 状態更新後にスクロール位置を復元
+      setTimeout(() => {
+        if (dialogContentRef.current) {
+          dialogContentRef.current.scrollTop = scrollTop;
+        }
+      }, 0);
+    },
+    [generatingParams.featureTags, setGeneratingParams],
+  );
 
   const handleDialogOk = () => {
     onClose();
@@ -104,7 +138,7 @@ const RequiredRequestDialog = ({
           必須リクエストを選択して下さい。
         </Typography>
       </DialogTitle>
-      <DialogContent>
+      <DialogContent ref={dialogContentRef}>
         <Box mb={3}>
           <Typography variant="subtitle1" mb={1}>
             アングル：
@@ -116,7 +150,7 @@ const RequiredRequestDialog = ({
                 control={
                   <Checkbox
                     checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
+                    onChange={handlePromptSetChangeWithScroll}
                     value={prompt}
                   />
                 }
@@ -137,7 +171,7 @@ const RequiredRequestDialog = ({
                 control={
                   <Checkbox
                     checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
+                    onChange={handlePromptSetChangeWithScroll}
                     value={prompt}
                   />
                 }
@@ -158,7 +192,7 @@ const RequiredRequestDialog = ({
                 control={
                   <Checkbox
                     checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
+                    onChange={handlePromptSetChangeWithScroll}
                     value={prompt}
                   />
                 }
@@ -179,7 +213,7 @@ const RequiredRequestDialog = ({
                 control={
                   <Checkbox
                     checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChange}
+                    onChange={handlePromptSetChangeWithScroll}
                     value={prompt}
                   />
                 }
@@ -218,12 +252,7 @@ const RequiredRequestDialog = ({
                 control={
                   <Checkbox
                     checked={generatingParams.featureTags.includes(featureTag)}
-                    onChange={() => {
-                      const newTags = generatingParams.featureTags.includes(featureTag)
-                        ? generatingParams.featureTags.filter((tag: string) => tag !== featureTag)
-                        : [...generatingParams.featureTags, featureTag];
-                      setGeneratingParams((prev: any) => ({ ...prev, featureTags: newTags }));
-                    }}
+                    onChange={() => handleFeatureTagChangeWithScroll(featureTag)}
                     value={featureTag}
                   />
                 }
