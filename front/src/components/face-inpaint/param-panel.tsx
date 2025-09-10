@@ -18,7 +18,12 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { availableLoraModelsState, currentInputImageState, faceInpaintParamsState, featureTagOptionsState } from "../../states/global-state";
+import {
+  availableLoraModelsState,
+  currentInputImageState,
+  faceInpaintParamsState,
+  featureTagOptionsState,
+} from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
