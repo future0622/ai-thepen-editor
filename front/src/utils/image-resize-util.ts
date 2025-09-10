@@ -29,7 +29,7 @@ export async function resizeWithImageBitmap(
     const resized = await createImageBitmap(img, {
       resizeWidth: width,
       resizeHeight: height,
-      resizeQuality: "high"
+      resizeQuality: "high",
     });
 
     // ImageBitmapをCanvasに描画してBlobに変換
