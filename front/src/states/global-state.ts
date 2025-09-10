@@ -400,3 +400,8 @@ export const imageSearchParamsState = atom<ImageSearchRequestParams>({
     imageId: "",
   },
 });
+
+export const featureTagOptionsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.FEATURE_TAG_OPTIONS,
+  default: [],
+});
