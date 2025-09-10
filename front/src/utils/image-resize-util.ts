@@ -25,14 +25,7 @@ export async function resizeWithImageBitmap(
     width = Math.round(width * ratio);
     height = Math.round(height * ratio);
 
-    // リサイズされたImageBitmapを作成
-    const resized = await createImageBitmap(img, {
-      resizeWidth: width,
-      resizeHeight: height,
-      resizeQuality: "high",
-    });
-
-    // ImageBitmapをCanvasに描画してBlobに変換
+    // Canvasを使って高品質リサイズを実行
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -41,7 +34,12 @@ export async function resizeWithImageBitmap(
       throw new Error("Canvas context not available");
     }
 
-    ctx.drawImage(resized, 0, 0);
+    // 高品質リサイズのためにimageSmoothingEnabledを設定
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    
+    // 元のImageBitmapを直接Canvasに描画してリサイズ
+    ctx.drawImage(img, 0, 0, width, height);
 
     // Blobに変換してFileオブジェクトを作成
     return new Promise((resolve) => {
