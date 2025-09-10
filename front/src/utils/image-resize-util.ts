@@ -37,7 +37,7 @@ export async function resizeWithImageBitmap(
     // 高品質リサイズのためにimageSmoothingEnabledを設定
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    
+
     // 元のImageBitmapを直接Canvasに描画してリサイズ
     ctx.drawImage(img, 0, 0, width, height);
 
