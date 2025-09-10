@@ -67,7 +67,7 @@ const BaseImageUploadButton = () => {
         originalSize: currentImage?.originalSize || null,
       }));
     } catch (error) {
-      console.error('画像のリサイズ処理中にエラーが発生しました:', error);
+      console.error("画像のリサイズ処理中にエラーが発生しました:", error);
       // エラーが発生した場合は元のファイルをそのまま使用
       const previewUrl = URL.createObjectURL(originalFile);
       setOperationHistories((prev) => [

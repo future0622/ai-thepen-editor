@@ -11,7 +11,7 @@ const CANVAS_MAX_SIZE = 32767;
 export async function resizeWithImageBitmap(
   file: File,
   maxWidth: number = CANVAS_MAX_SIZE,
-  maxHeight: number = CANVAS_MAX_SIZE
+  maxHeight: number = CANVAS_MAX_SIZE,
 ): Promise<{ resizedFile: File; needsResize: boolean }> {
   const img = await createImageBitmap(file);
 
@@ -29,16 +29,16 @@ export async function resizeWithImageBitmap(
     const resized = await createImageBitmap(img, {
       resizeWidth: width,
       resizeHeight: height,
-      resizeQuality: 'high'
+      resizeQuality: "high"
     });
 
     // ImageBitmapをCanvasに描画してBlobに変換
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (!ctx) {
-      throw new Error('Canvas context not available');
+      throw new Error("Canvas context not available");
     }
 
     ctx.drawImage(resized, 0, 0);
@@ -47,7 +47,7 @@ export async function resizeWithImageBitmap(
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
         if (!blob) {
-          throw new Error('Failed to create blob from canvas');
+          throw new Error("Failed to create blob from canvas");
         }
         const resizedFile = new File([blob], file.name, {
           type: file.type,
