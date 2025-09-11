@@ -16,7 +16,12 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
+import {
+  availableLoraModelsState,
+  currentInputImageState,
+  generatingParamsState,
+  featureTagOptionsState,
+} from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
@@ -35,7 +40,7 @@ import RequiredRequestDialog from "../common/required-request-dialog";
 
 const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
-  const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
+  const [featureTagOptions, setFeatureTagOptions] = useRecoilState(featureTagOptionsState);
   const [dialogOpen, setDialogOpen] = useState(false);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
