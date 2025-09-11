@@ -20,7 +20,7 @@ import {
   availableLoraModelsState,
   currentInputImageState,
   generatingParamsState,
-  featureTagOptionsState,
+  generatingFeatureTagOptionsState as featureTagOptionsState,
 } from "../../states/global-state";
 import {
   EditorMenu,

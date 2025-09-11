@@ -44,7 +44,8 @@ export const RECOIL_ATOM_KEYS = {
   POPUP_MESSAGE: `${ATOM}popup-message`,
   IMAGE_SEARCH_PROCESS: `${ATOM}image-search-process`,
   IMAGE_SEARCH_PARAMS: `${ATOM}image-search-params`,
-  FEATURE_TAG_OPTIONS: `${ATOM}feature-tag-options`,
+  INPAINT_FEATURE_TAG_OPTIONS: `${ATOM}inpaint-feature-tag-options`,
+  GENERATING_FEATURE_TAG_OPTIONS: `${ATOM}generating-feature-tag-options`,
 } as const;
 
 export const RECOIL_SELECTOR_KEYS = {

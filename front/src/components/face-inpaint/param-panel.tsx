@@ -22,7 +22,7 @@ import {
   availableLoraModelsState,
   currentInputImageState,
   faceInpaintParamsState,
-  featureTagOptionsState,
+  inpaintFeatureTagOptionsState as featureTagOptionsState,
 } from "../../states/global-state";
 import {
   EditorMenu,

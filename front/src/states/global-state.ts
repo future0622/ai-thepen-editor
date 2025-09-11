@@ -401,7 +401,12 @@ export const imageSearchParamsState = atom<ImageSearchRequestParams>({
   },
 });
 
-export const featureTagOptionsState = atom<string[]>({
-  key: RECOIL_ATOM_KEYS.FEATURE_TAG_OPTIONS,
+export const inpaintFeatureTagOptionsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.INPAINT_FEATURE_TAG_OPTIONS,
+  default: [],
+});
+
+export const generatingFeatureTagOptionsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.GENERATING_FEATURE_TAG_OPTIONS,
   default: [],
 });
