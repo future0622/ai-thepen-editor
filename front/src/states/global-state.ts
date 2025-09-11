@@ -12,27 +12,27 @@ import {
   MinorAdjustMode,
   TaggingModelOptions,
 } from "../types/const";
-import {
+import type {
+  CanvasUiStateType,
   CharaGeneratingRequestParams,
+  CropRequestParams,
+  FaceExpressionRequestParams,
   FaceInpaintDrawLineType,
+  FaceInpaintRequestParams,
   FixingDrawLineType,
+  FixingRequestParams,
+  GenerateBackgroundRequestParams,
+  GeneratingRequestParams,
+  ImageSearchRequestParams,
+  MinorAdjustParams,
   PoseExtractionRequestParams,
-  type CanvasUiStateType,
-  type CropRequestParams,
-  type FaceExpressionRequestParams,
-  type FaceInpaintRequestParams,
-  type FixingRequestParams,
-  type GenerateBackgroundRequestParams,
-  type GeneratingRequestParams,
-  type ImageSearchRequestParams,
-  type MinorAdjustParams,
-  type TaggingRequestParams,
-  type UpscaleRequestParams,
+  TaggingRequestParams,
+  UpscaleRequestParams,
 } from "../types/requestParams";
 import type { AvailableModelVO } from "../types/vos/available-models-vo";
 import type { OperationHistoryVO } from "../types/vos/operation-history-vo";
 import type { OperationProcessVO } from "../types/vos/operation-process-vo";
-import { PopupMessageVO } from "../types/vos/popup-message-vo";
+import type { PopupMessageVO } from "../types/vos/popup-message-vo";
 import { RECOIL_ATOM_KEYS } from "./recoil-key";
 
 export const accessTokenState = atom<string>({
@@ -318,7 +318,7 @@ export const poseExtractionProcessState = atom<OperationProcessVO>({
 export const poseExtractionParamsState = atom<PoseExtractionRequestParams>({
   key: RECOIL_ATOM_KEYS.POSE_EXTRACTION_PARAMS,
   default: {
-    elementaryBodyType: ElementaryBodyType.ControlBody_v2,
+    elementaryBodyType: ElementaryBodyType.sotai_line_m_v1_sd_v2,
   },
 });
 

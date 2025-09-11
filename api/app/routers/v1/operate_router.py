@@ -428,9 +428,9 @@ async def operate_pose_extract(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
+    pose_model_name: str = Form(...),
     return_fbx: bool = Form(True),
     return_glb: bool = Form(True),
-    pose_model_name: str = Form("ControlBody_v2_sd_v2=0.0.fbx"),
     append_job_id: bool = Form(True),
 ):
     tmp_folder_path = await create_tmp_folder()

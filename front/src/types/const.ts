@@ -238,8 +238,16 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
 ]);
 
 export enum ElementaryBodyType {
-  ControlBody_v2 = "ControlBody_v2",
+  sotai_line_m_v1_sd_v2 = "sotai_line_m_v1_sd_v2=0.0.fbx",
+  sotai_line_f_v1_sd_v2 = "sotai_line_f_v1_sd_v2=0.0.fbx",
+  ControlBody_v2 = "ControlBody_v2_sd_v2=0.0.fbx",
 }
+
+export const elementaryBodyTypeOptionsLabel: Record<ElementaryBodyType, string> = {
+  [ElementaryBodyType.sotai_line_m_v1_sd_v2]: "ベース素体_m",
+  [ElementaryBodyType.sotai_line_f_v1_sd_v2]: "ベース素体_f",
+  [ElementaryBodyType.ControlBody_v2]: "ControlBody_v2",
+};
 
 export enum CharaGeneratingControlNetModelOptions {
   controlbody = "controlbody",

@@ -63,7 +63,7 @@ const RightSidebar: FC = () => {
     const fileName = `${history.operation}-${history.file.name}`;
 
     // For non-admin users, download image directly
-    if (userTeam !== "admin") {
+    if (userTeam !== "admin" && userTeam !== "cmam") {
       const link = document.createElement("a");
       link.href = URL.createObjectURL(imageBlob);
       link.download = fileName;
