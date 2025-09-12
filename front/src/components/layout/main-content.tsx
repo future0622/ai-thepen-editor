@@ -35,14 +35,15 @@ import {
   ParentTabLabel,
   RIGHT_SIDEBAR_WIDTH,
 } from "../../types/const";
+import ChangeBackgroundAngleToolContent from "../change-background-angle/tool-content";
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
 import CropToolContent from "../crop/tool-content";
-import GenerateBackgroundToolContent from "../generate-background/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
 import FinishBatchToolContent from "../finish-batch/tool-content";
 import FixingToolContent from "../fixing/tool-content";
+import GenerateBackgroundToolContent from "../generate-background/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import ImageSearchToolContent from "../image-search/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
@@ -238,6 +239,7 @@ const MainContent: React.FC<{
           >
             <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
             <Tab value={EditorMenu.generateBackground} label={EditorMenuLabel.get(EditorMenu.generateBackground)} />
+            <Tab value={EditorMenu.changeBackgroundAngle} label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)} />
             <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
@@ -278,6 +280,8 @@ const MainContent: React.FC<{
             <FixingToolContent />
           ) : EditorMenu.generateBackground === tab ? (
             <GenerateBackgroundToolContent />
+          ) : EditorMenu.changeBackgroundAngle === tab ? (
+            <ChangeBackgroundAngleToolContent />
           ) : EditorMenu.generate === tab ? (
             <GeneratingToolContent />
           ) : EditorMenu.faceInpaint === tab ? (

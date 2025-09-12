@@ -18,6 +18,7 @@ import {
   FixingDrawLineType,
   PoseExtractionRequestParams,
   type CanvasUiStateType,
+  type ChangeBackgroundAngleRequestParams,
   type CropRequestParams,
   type FaceExpressionRequestParams,
   type FaceInpaintRequestParams,
@@ -152,11 +153,11 @@ export const mainContentWidthState = atom<number>({
 
 export const currentInputImageState = atom<
   | {
-      file: File;
-      url: string;
-      croppedArea: [number, number, number, number] | null;
-      originalSize: [number, number] | null;
-    }
+    file: File;
+    url: string;
+    croppedArea: [number, number, number, number] | null;
+    originalSize: [number, number] | null;
+  }
   | undefined
 >({
   key: RECOIL_ATOM_KEYS.CURRENT_INPUT_IMAGE,
@@ -391,6 +392,23 @@ export const generateBackgroundProcessState = atom<OperationProcessVO>({
 export const generateBackgroundParamsState = atom<GenerateBackgroundRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PARAMS,
   default: {
+    num: 1,
+  },
+});
+
+// 背景アングル変更
+export const changeBackgroundAngleProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CHANGE_BACKGROUND_ANGLE_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const changeBackgroundAngleParamsState = atom<ChangeBackgroundAngleRequestParams>({
+  key: RECOIL_ATOM_KEYS.CHANGE_BACKGROUND_ANGLE_PARAMS,
+  default: {
+    angleType: "move_up",
     num: 1,
   },
 });
