@@ -23,7 +23,7 @@ export const fragmentShader = `
     varying vec3 vNormal;
 
     void main() {
-        float GAMMA = 2.2f;
+        float GAMMA = 0.75f;
 
         vec4 texColor = texture2D(textureMap, vUv);
         texColor.xyz = pow(texColor.xyz, vec3(GAMMA));
