@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { leftSideMenuState, rightSideMenuState } from "../../states/global-state";
-import { LAYOUT_BG_COLOR, LAYOUT_HOVER_COLOR, LAYOUT_SIDEBAR_CONTENT_BG_COLOR } from "../../types/const";
+import { getLayoutBgColor, LAYOUT_HOVER_COLOR, LAYOUT_SIDEBAR_CONTENT_BG_COLOR } from "../../types/const";
 const DefaultHeader = () => {
   const { logout } = useAuth0();
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ const DefaultHeader = () => {
       position="fixed"
       sx={{
         zIndex: (theme) => theme.zIndex.drawer + 1,
-        backgroundColor: LAYOUT_BG_COLOR,
+        backgroundColor: getLayoutBgColor(),
       }}
     >
       <Toolbar variant="dense">

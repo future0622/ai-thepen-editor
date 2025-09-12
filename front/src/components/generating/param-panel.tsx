@@ -16,11 +16,18 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
-import { availableLoraModelsState, currentInputImageState, generatingParamsState } from "../../states/global-state";
+import {
+  availableLoraModelsState,
+  currentInputImageState,
+  generatingParamsState,
+  generatingFeatureTagOptionsState as featureTagOptionsState,
+} from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
   type GeneratingControlNetModelOptions,
+  LAYOUT_BUTTON_MAIN_BG_COLOR,
+  LAYOUT_BUTTON_MAIN_HOVER_COLOR,
   OFTEN_USE_PROMPT_SET_LABELS,
   convertAvailableModelsToLoRaModelGroups,
   generatingControlNetModelOptionsLabel,
@@ -33,7 +40,7 @@ import RequiredRequestDialog from "../common/required-request-dialog";
 
 const GeneratingParamPanel = () => {
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
-  const [featureTagOptions, setFeatureTagOptions] = useState<string[]>([]);
+  const [featureTagOptions, setFeatureTagOptions] = useRecoilState(featureTagOptionsState);
   const [dialogOpen, setDialogOpen] = useState(false);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
@@ -145,7 +152,15 @@ const GeneratingParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Button variant="outlined" onClick={() => setDialogOpen(true)} startIcon={<AddIcon />}>
+            <Button
+              sx={{
+                backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
+                "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
+              }}
+              variant="contained"
+              onClick={() => setDialogOpen(true)}
+              startIcon={<AddIcon />}
+            >
               必須リクエスト
             </Button>
             {(generatingParams.oftenUsePrompts.length > 0 || generatingParams.featureTags.length > 0) && (

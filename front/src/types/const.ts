@@ -6,12 +6,20 @@ export const MAX_COUNT_LIMIT = 1000;
 export const MAIN_HEIGHT = "calc(100vh - 48px)";
 export const FILE_SIZE_LIMIT = 1024 * 1024 * 20;
 export const LAYOUT_BG_COLOR = "#000000";
+export const LAYOUT_DEV_BG_COLOR = "#4FC3F7";
 export const LAYOUT_SIDEBAR_CONTENT_BG_COLOR = "#1a1a1a";
 export const LAYOUT_BUTTON_BG_COLOR = "#424242";
+export const LAYOUT_BUTTON_MAIN_BG_COLOR = "#007bff";
+export const LAYOUT_BUTTON_MAIN_HOVER_COLOR = "#0056b3";
 export const LAYOUT_HOVER_COLOR = "#616161";
 export const LAYOUT_MAIN_CONTENT_BG_COLOR = "#cfcfcfff";
 export const LAYOUT_MAIN_CONTENT_TEXT_COLOR = "#333333";
 export const RIGHT_SIDEBAR_SELECTED_LINE_COLOR = "#1976d2";
+
+export const getLayoutBgColor = (): string => {
+  const env = import.meta.env.VITE_APP_ENV;
+  return env === "dev" ? LAYOUT_DEV_BG_COLOR : LAYOUT_BG_COLOR;
+};
 
 export enum APISecurity {
   NONE = "NONE",
@@ -65,6 +73,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.finishBatch, "仕上げ"],
   [EditorMenu.generateBackground, "背景生成"],
   [EditorMenu.changeBackgroundAngle, "背景アングル変更"],
+  [EditorMenu.generateBackground, "写真背景変換"],
   [EditorMenu.faceExpression, "表情調整"],
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
@@ -232,8 +241,16 @@ export const FaceExpressionTabLabel = new Map<FaceExpressionTab, string>([
 ]);
 
 export enum ElementaryBodyType {
-  ControlBody_v2 = "ControlBody_v2",
+  sotai_line_m_v1_sd_v2 = "sotai_line_m_v1_sd_v2=0.0.fbx",
+  sotai_line_f_v1_sd_v2 = "sotai_line_f_v1_sd_v2=0.0.fbx",
+  ControlBody_v2 = "ControlBody_v2_sd_v2=0.0.fbx",
 }
+
+export const elementaryBodyTypeOptionsLabel: Record<ElementaryBodyType, string> = {
+  [ElementaryBodyType.sotai_line_m_v1_sd_v2]: "ベース素体_m",
+  [ElementaryBodyType.sotai_line_f_v1_sd_v2]: "ベース素体_f",
+  [ElementaryBodyType.ControlBody_v2]: "ControlBody_v2",
+};
 
 export enum CharaGeneratingControlNetModelOptions {
   controlbody = "controlbody",

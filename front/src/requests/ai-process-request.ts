@@ -288,8 +288,7 @@ export const AIProcessRequest = {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     const formData = new FormData();
     formData.append("upload_file", imageFile);
-    // TODO ここでelementaryBodyTypeをmodel_nameに変換する。現在は固定
-    formData.append("elementaryBodyType", requestParams.elementaryBodyType);
+    formData.append("pose_model_name", requestParams.elementaryBodyType);
 
     const response = await axios.post<Blob>("/operate/pose-extract", formData).catch(() => {
       throw new Error("Failed to pose extraction");

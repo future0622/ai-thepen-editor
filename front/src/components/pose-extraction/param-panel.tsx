@@ -5,7 +5,12 @@ import Typography from "@mui/material/Typography";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { poseExtractionParamsState } from "../../states/global-state";
-import { EditorMenu, EditorMenuLabel, ElementaryBodyType } from "../../types/const";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  type ElementaryBodyType,
+  elementaryBodyTypeOptionsLabel,
+} from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 
 const PoseExtractionParamPanel = () => {
@@ -38,7 +43,7 @@ const PoseExtractionParamPanel = () => {
             labelId="elementary-body-type-select-label"
             variant="outlined"
           >
-            {Object.entries(ElementaryBodyType).map(([key, label]) => (
+            {Object.entries(elementaryBodyTypeOptionsLabel).map(([key, label]) => (
               <MenuItem key={key} value={key}>
                 {label}
               </MenuItem>

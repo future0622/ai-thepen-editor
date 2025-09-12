@@ -95,6 +95,7 @@ async def operate_generating(
     place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
     boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+    default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
     NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ) -> StreamingResponse:
     """
@@ -111,12 +112,14 @@ async def operate_generating(
     - **place_in_panel**: パネルに配置するか
     - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
+    - **default_tags**: デフォルトタグ
     - **NL_mode**: NLモードを使用するか
     """
 
     tmp_folder_path = await create_tmp_folder()
     try:
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        default_tags_list = default_tags.split(",") if default_tags is not None else []
         if cropped_area_json is not None:
             cropped_area: list[float] = json.loads(cropped_area_json)
             cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
@@ -140,7 +143,7 @@ async def operate_generating(
             checkpoint_file_name=None,
             lora_file_name=None,
             lora_model=lora_model,
-            default_tags_list=None, # 外部API未対応
+            default_tags_list=default_tags_list,
             NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
@@ -194,6 +197,7 @@ async def operate_partial_correction(
     place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
     boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
     cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+    default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
     NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ) -> StreamingResponse:
     """
@@ -212,12 +216,14 @@ async def operate_partial_correction(
     - **place_in_panel**: パネルに配置するか
     - **boldness**: 線の太さ
     - **cropped_area_json**: クロップ領域のJSON
+    - **default_tags**: デフォルトタグ
     - **NL_mode**: NLモードを使用するか
     """
 
     tmp_folder_path = await create_tmp_folder()
     try:
         int_points: list[int] = json.loads(points)
+        default_tags_list = default_tags.split(",") if default_tags is not None else []
         negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
 
         ref_image_file_data = ref_image.file if ref_image is not None else None
@@ -247,7 +253,7 @@ async def operate_partial_correction(
             ref_image_file_data=ref_image_file_data,
             ref_image_filename=ref_image_filename,
             lora_model=lora_model,
-            default_tags_list=None,  # 外部API未対応
+            default_tags_list=default_tags_list,
             NL_mode=NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
