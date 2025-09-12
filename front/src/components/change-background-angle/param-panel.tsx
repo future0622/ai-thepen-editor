@@ -66,7 +66,7 @@ const ArrowIcon = () => (
     />
     <circle cx="40" cy="40" r="2" fill="currentColor" />
   </svg>
-)
+);
 
 const RotateUpIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
@@ -125,8 +125,8 @@ const ChangeBackgroundAngleParamPanel = () => {
       | "rotate_left"
       | "rotate_right"
       | "zoom_in"
-      | "zoom_out"
-    ) => {
+      | "zoom_out",
+  ) => {
     setParams((prev) => ({ ...prev, angleType }));
   };
 
@@ -296,8 +296,8 @@ const ChangeBackgroundAngleParamPanel = () => {
                   縮小
                 </Button>
               </Box>
-            </Box >
-          </Grid >
+            </Box>
+          </Grid>
           <Grid item xs={12}>
             <Typography variant="subtitle2" gutterBottom>
               生成枚数
