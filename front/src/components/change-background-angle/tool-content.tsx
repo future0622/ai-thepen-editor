@@ -152,9 +152,9 @@ const ChangeBackgroundAngleToolContent = () => {
           <Grid item xs={12} mt={1}>
             {currentInputImage?.url && (
               <ImageCanvas
-                mouseDownAction={() => { }}
-                mouseMoveAction={() => { }}
-                mouseUpAction={() => { }}
+                mouseDownAction={() => {}}
+                mouseMoveAction={() => {}}
+                mouseUpAction={() => {}}
                 imageUrl={currentInputImage.url}
               />
             )}

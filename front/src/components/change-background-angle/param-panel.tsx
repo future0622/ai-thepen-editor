@@ -1,9 +1,4 @@
-import {
-  RotateLeft,
-  RotateRight,
-  ZoomIn,
-  ZoomOut
-} from "@mui/icons-material";
+import { RotateLeft, RotateRight, ZoomIn, ZoomOut } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
@@ -17,16 +12,58 @@ import BaseImageUploadButton from "../common/base-image-upload-button";
 const ArrowIcon = () => (
   <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" fill="none">
     <defs>
-      <marker id="arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="2.5" markerHeight="2.5" orient="auto-start-reverse">
+      <marker
+        id="arrow"
+        viewBox="0 0 6 6"
+        refX="3"
+        refY="3"
+        markerWidth="2.5"
+        markerHeight="2.5"
+        orient="auto-start-reverse"
+      >
         <path d="M0,0 L6,3 L0,6 Z" fill="currentColor" />
       </marker>
     </defs>
-
-    <line x1="40" y1="40" x2="40" y2="10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" markerEnd="url(#arrow)" />
-    <line x1="40" y1="40" x2="40" y2="70" stroke="currentColor" strokeWidth="3" strokeLinecap="round" markerEnd="url(#arrow)" />
-    <line x1="40" y1="40" x2="10" y2="40" stroke="currentColor" strokeWidth="3" strokeLinecap="round" markerEnd="url(#arrow)" />
-    <line x1="40" y1="40" x2="70" y2="40" stroke="currentColor" strokeWidth="3" strokeLinecap="round" markerEnd="url(#arrow)" />
-
+    <line
+      x1="40"
+      y1="40"
+      x2="40"
+      y2="10"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="40"
+      y2="70"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="10"
+      y2="40"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="70"
+      y2="40"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
     <circle cx="40" cy="40" r="2" fill="currentColor" />
   </svg>
 )
@@ -34,18 +71,30 @@ const ArrowIcon = () => (
 const RotateUpIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
     <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.5" />
-
     <line x1="12" y1="16" x2="12" y2="8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <polyline points="9,11 12,8 15,11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <polyline
+      points="9,11 12,8 15,11"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 const RotateDownIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
     <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.5" />
-
     <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <polyline points="9,13 12,16 15,13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <polyline
+      points="9,13 12,16 15,13"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -65,7 +114,19 @@ const ChangeBackgroundAngleParamPanel = () => {
     }
   };
 
-  const handleAngleTypeChange = (angleType: "move_up" | "move_down" | "move_left" | "move_right" | "rotate_up" | "rotate_down" | "rotate_left" | "rotate_right" | "zoom_in" | "zoom_out") => {
+  const handleAngleTypeChange = (
+    angleType:
+      | "move_up"
+      | "move_down"
+      | "move_left"
+      | "move_right"
+      | "rotate_up"
+      | "rotate_down"
+      | "rotate_left"
+      | "rotate_right"
+      | "zoom_in"
+      | "zoom_out"
+    ) => {
     setParams((prev) => ({ ...prev, angleType }));
   };
 
@@ -94,7 +155,14 @@ const ChangeBackgroundAngleParamPanel = () => {
                 移動 (Move)
               </Typography>
               <Box display="flex" justifyContent="center">
-                <Box position="relative" width={220} height={150} display="flex" justifyContent="center" alignItems="center">
+                <Box
+                  position="relative"
+                  width={220}
+                  height={150}
+                  display="flex"
+                  justifyContent="center"
+                  alignItems="center"
+                >
                   <ArrowIcon />
                   <Button
                     variant={params.angleType === "move_up" ? "contained" : "outlined"}
@@ -245,8 +313,8 @@ const ChangeBackgroundAngleParamPanel = () => {
               variant="outlined"
             />
           </Grid>
-        </Grid >
-      </Box >
+        </Grid>
+      </Box>
     </>
   );
 };

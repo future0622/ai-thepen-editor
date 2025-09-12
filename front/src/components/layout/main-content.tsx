@@ -235,7 +235,10 @@ const MainContent: React.FC<{
           >
             <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
             <Tab value={EditorMenu.generateBackground} label={EditorMenuLabel.get(EditorMenu.generateBackground)} />
-            <Tab value={EditorMenu.changeBackgroundAngle} label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)} />
+            <Tab
+              value={EditorMenu.changeBackgroundAngle}
+              label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)}
+            />
             <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,

@@ -141,6 +141,16 @@ export type GenerateBackgroundRequestParams = {
 };
 
 export type ChangeBackgroundAngleRequestParams = {
-  angleType: "move_up" | "move_down" | "move_left" | "move_right" | "rotate_up" | "rotate_down" | "rotate_left" | "rotate_right" | "zoom_in" | "zoom_out";
+  angleType:
+    | "move_up"
+    | "move_down"
+    | "move_left"
+    | "move_right"
+    | "rotate_up"
+    | "rotate_down"
+    | "rotate_left"
+    | "rotate_right"
+    | "zoom_in"
+    | "zoom_out";
   num: number;
 };
