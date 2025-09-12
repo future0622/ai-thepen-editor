@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import type {
+  ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
@@ -371,6 +372,43 @@ export const AIProcessRequest = {
 
     const response = await axios.post<Blob>("/operate/generate-background", formData).catch(() => {
       throw new Error("Failed to generate background");
+    });
+
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    let configJson = "";
+
+    for (const fileName in content.files) {
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
+    }
+
+    return { images: imageFiles, config: configJson };
+  },
+
+  async changeBackgroundAngle(
+    accessToken: string,
+    imageFile: File,
+    requestParams: ChangeBackgroundAngleRequestParams,
+  ): Promise<{ images: Blob[]; config: string }> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("angle_type", requestParams.angleType);
+    formData.append("num", requestParams.num.toString());
+
+    const response = await axios.post<Blob>("/operate/change-background-angle", formData).catch(() => {
+      throw new Error("Failed to change background angle");
     });
 
     const zipBlob = response.data;
