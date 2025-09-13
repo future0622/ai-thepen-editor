@@ -4,7 +4,7 @@ from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from app.types.custom_enum import ControlNetModelEnum, ScaleEnum
-from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service
+from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service, shading_service
 from app.shared.utils.file_util import write_zip
 
 
@@ -268,3 +268,47 @@ async def operate_partial_correction(
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
+
+@router.post(
+    path="/shading",
+    summary="陰影推定",
+    description="陰影を推定する API。入力画像のキャラの陰影を推定して出力します。",
+    response_description="生成された画像ファイルと設定のzip",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "description": "生成された画像ファイルと設定のzip",
+            "content": {
+                "application/zip": {
+                    "example": {
+                        "filename": "shading_images.zip",
+                        "content_type": "application/zip",
+                    }
+                }
+            }
+        },
+    }
+)
+async def operate_shading(
+        background_tasks: BackgroundTasks,
+        auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
+        upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await shading_service.shading(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=shading_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)

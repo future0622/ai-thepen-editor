@@ -18,13 +18,11 @@ from app.services.crop_service import CropService
 from app.services.face_expression_service import FaceExpressionService
 from app.services.face_inpaint_service import FaceInpaintService
 from app.services.fixing_service import FixingService
+from app.services.generate_background_service import GenerateBackgroundService
 from app.services.generating_service import GeneratingService
 from app.services.image_search_service import ImageSearcherService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
-from app.services.image_search_service import ImageSearcherService
-from app.services.generate_background_service import GenerateBackgroundService
-from app.services.shading_service import ShadingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -45,11 +43,9 @@ pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
 image_searcher_service = ImageSearcherService()
 generate_background_service = GenerateBackgroundService()
-shading_service = ShadingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
-
 
 router = APIRouter(
     prefix="/v1/operate",
@@ -79,10 +75,12 @@ async def write_zip(filepaths: list[str]) -> BytesIO:
     zip_buffer.seek(0)
     return zip_buffer
 
+
 class CropResponseBody(BaseModel):
     file_data: str = Field(description="Base64エンコードされた画像データ")
     original_size: tuple[int, int] = Field(description="元の画像のサイズ")
     filename: str = Field(description="出力ファイル名")
+
 
 @router.post("/crop")
 async def operate_crop(
@@ -98,12 +96,12 @@ async def operate_crop(
             crop_area = tuple(int(abs(i)) for i in crop_area)
         output_filepath, original_size = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
         print(f"output_filepath: {output_filepath}, original_size: {original_size}")
-        
+
         with open(output_filepath, "rb") as f:
             file_data = f.read()
-        
+
         file_base64 = base64.b64encode(file_data).decode("utf-8")
-        
+
         return CropResponseBody(
             file_data=file_base64,
             original_size=original_size,
@@ -511,6 +509,7 @@ async def operate_chara_generating(
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
+
 @router.post("/image-search")
 async def operate_image_search(
     background_tasks: BackgroundTasks,
@@ -551,32 +550,6 @@ async def operate_generate_background(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=generated_backgrounds.zip",
-            "Content-Type": "application/zip",
-        }
-        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
-        return response
-    except Exception as e:
-        raise e
-    finally:
-        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
-
-
-@router.post("/shading")
-async def operate_shading(
-        background_tasks: BackgroundTasks,
-        auth0_user_id: Annotated[str, Security(auth.verify)],
-        upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
-):
-    tmp_folder_path = await create_tmp_folder()
-    try:
-        output_filepaths = await shading_service.shading(
-            file_data=upload_file.file,
-            file_name=upload_file.filename,
-            tmp_folder_path=tmp_folder_path,
-        )
-        zip_buffer = await write_zip(output_filepaths)
-        headers = {
-            "Content-Disposition": "attachment; filename=fixed_images.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
