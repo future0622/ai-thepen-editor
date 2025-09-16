@@ -2,6 +2,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ToolParameterIcon from "@mui/icons-material/HandymanOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import AppBar from "@mui/material/AppBar";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -21,6 +22,10 @@ const DefaultHeader = () => {
 
   const handleLogout = async (): Promise<void> => {
     await logout();
+  };
+
+  const handleHelpClick = (): void => {
+    window.open("https://www.notion.so/amanaimages/PEN-editor-2684c98dbb3080e7889dc32f2549298d", "_blank");
   };
 
   const toggleLeftSideMenu = (): void => {
@@ -67,6 +72,19 @@ const DefaultHeader = () => {
         >
           PEN editor
         </Typography>
+        <IconButton
+          color="inherit"
+          aria-label="help"
+          onClick={handleHelpClick}
+          sx={{
+            marginRight: 1,
+            "&:hover": {
+              backgroundColor: LAYOUT_HOVER_COLOR,
+            },
+          }}
+        >
+          <HelpOutlineIcon />
+        </IconButton>
         <Button
           sx={{
             width: 120,
