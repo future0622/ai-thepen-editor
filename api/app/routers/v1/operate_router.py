@@ -23,6 +23,10 @@ from app.services.generating_service import GeneratingService
 from app.services.image_search_service import ImageSearcherService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
+from app.services.image_search_service import ImageSearcherService
+from app.services.generate_background_service import GenerateBackgroundService
+from app.services.change_background_angle_service import ChangeBackgroundAngleService
+from app.services.shading_service import ShadingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
@@ -43,6 +47,8 @@ pose_extract_service = PoseExtractService()
 chara_generating_service = CharaGeneratingService()
 image_searcher_service = ImageSearcherService()
 generate_background_service = GenerateBackgroundService()
+change_background_angle_service = ChangeBackgroundAngleService()
+shading_service = ShadingService()
 
 # Scheme for the Authorization header
 token_auth_scheme = HTTPBearer()  # 👈 new code
@@ -550,6 +556,62 @@ async def operate_generate_background(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=generated_backgrounds.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/change-background-angle")
+async def operate_change_background_angle(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: str = Security(auth.verify),
+    upload_file: UploadFile = File(...),
+    angle_type: str = Form(...),
+    num: int = Form(...),
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await change_background_angle_service.change_background_angle(
+            upload_file.file,
+            upload_file.filename,
+            tmp_folder_path,
+            angle_type,
+            num,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=changed_angle_backgrounds.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/shading")
+async def operate_shading(
+        background_tasks: BackgroundTasks,
+        auth0_user_id: Annotated[str, Security(auth.verify)],
+        upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        output_filepaths = await shading_service.shading(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=fixed_images.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")

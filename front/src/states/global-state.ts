@@ -14,6 +14,7 @@ import {
 } from "../types/const";
 import type {
   CanvasUiStateType,
+  ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
@@ -390,6 +391,23 @@ export const generateBackgroundProcessState = atom<OperationProcessVO>({
 export const generateBackgroundParamsState = atom<GenerateBackgroundRequestParams>({
   key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PARAMS,
   default: {
+    num: 1,
+  },
+});
+
+// 背景アングル変更
+export const changeBackgroundAngleProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CHANGE_BACKGROUND_ANGLE_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+
+export const changeBackgroundAngleParamsState = atom<ChangeBackgroundAngleRequestParams>({
+  key: RECOIL_ATOM_KEYS.CHANGE_BACKGROUND_ANGLE_PARAMS,
+  default: {
+    angleType: "move_up",
     num: 1,
   },
 });

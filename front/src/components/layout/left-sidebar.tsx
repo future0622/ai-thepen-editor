@@ -5,6 +5,7 @@ import type { FC } from "react";
 import { useRecoilValue } from "recoil";
 import { leftSideMenuState } from "../../states/global-state";
 import { EditorMenu, LAYOUT_BG_COLOR, LEFT_SIDEBAR_WIDTH } from "../../types/const";
+import ChangeBackgroundAngleParamPanel from "../change-background-angle/param-panel";
 import CharaGeneratingParamPanel from "../chara-generating/param-panel";
 import CharaModelPredictionParamPanel from "../chara-model-prediction/param-panel";
 import CropParamPanel from "../crop/param-panel";
@@ -57,6 +58,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
           <FixingParamPanel />
         ) : EditorMenu.generateBackground === type ? (
           <GenerateBackgroundParamPanel />
+        ) : EditorMenu.changeBackgroundAngle === type ? (
+          <ChangeBackgroundAngleParamPanel />
         ) : EditorMenu.generate === type ? (
           <GeneratingParamPanel />
         ) : EditorMenu.faceInpaint === type ? (
