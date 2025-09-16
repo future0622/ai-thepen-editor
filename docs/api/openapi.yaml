@@ -2,9 +2,14 @@ components:
   schemas:
     Body_operate_generating_api_v1_operate_generating_post:
       properties:
+        NL_mode:
+          default: false
+          description: NLモードを使用するか
+          title: Nl Mode
+          type: boolean
         boldness:
           default: 1.0
-          description: 強調度
+          description: 線の太さ
           title: Boldness
           type: number
         control_net_model:
@@ -23,9 +28,9 @@ components:
           description: クロップ領域のJSON
           title: Cropped Area Json
         lora_model:
-          allOf:
-          - $ref: '#/components/schemas/LoraModelEnum'
           description: LoRAモデル
+          title: Lora Model
+          type: string
         lora_strength:
           default: 1.0
           description: LoRAの強度
@@ -69,6 +74,103 @@ components:
       - lora_model
       title: Body_operate_generating_api_v1_operate_generating_post
       type: object
+    Body_operate_partial_correction_api_v1_operate_partial_correction_post:
+      properties:
+        NL_mode:
+          default: false
+          description: NLモードを使用するか
+          title: Nl Mode
+          type: boolean
+        boldness:
+          default: 1.0
+          description: 線の太さ
+          title: Boldness
+          type: number
+        control_net_model:
+          description: コントロールネットのモデル
+          title: Control Net Model
+          type: string
+        control_net_strength:
+          default: 1
+          description: コントロールネットの強度
+          title: Control Net Strength
+          type: number
+        cropped_area_json:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: クロップ領域のJSON
+          title: Cropped Area Json
+        lora_model:
+          description: LoRAモデル
+          title: Lora Model
+          type: string
+        lora_strength:
+          default: 1.0
+          description: LoRAの強度
+          title: Lora Strength
+          type: number
+        negative_prompt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: ネガティブプロンプト
+          title: Negative Prompt
+        num:
+          default: 1
+          description: 生成する画像の数
+          title: Num
+          type: integer
+        place_in_panel:
+          default: true
+          description: パネルに配置するか
+          title: Place In Panel
+          type: boolean
+        points:
+          description: 修正対象の座標ポイント([x1, y1, x2, y2, ...]形式)
+          title: Points
+          type: string
+        prompt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: プロンプト
+          title: Prompt
+        ref_image:
+          anyOf:
+          - format: binary
+            type: string
+          - type: 'null'
+          description: 参照画像ファイル
+          title: Ref Image
+        seed_value:
+          default: 100000000000000
+          description: シード値
+          title: Seed Value
+          type: integer
+        upload_file:
+          description: 処理する画像ファイル
+          format: binary
+          title: Upload File
+          type: string
+      required:
+      - upload_file
+      - control_net_model
+      - lora_model
+      - points
+      title: Body_operate_partial_correction_api_v1_operate_partial_correction_post
+      type: object
+    Body_operate_shading_api_v1_operate_shading_post:
+      properties:
+        upload_file:
+          description: 処理する画像ファイル
+          format: binary
+          title: Upload File
+          type: string
+      required:
+      - upload_file
+      title: Body_operate_shading_api_v1_operate_shading_post
+      type: object
     Body_operate_upscale_api_v1_operate_upscale_post:
       properties:
         scale:
@@ -89,41 +191,9 @@ components:
       enum:
       - name2lineart_v1.0
       - name2lineart_v2.0
+      - controlbody_v1.0
       title: ControlNetModelEnum
       type: string
-    DBRouterResponseBodyFail:
-      properties:
-        error_cause:
-          description: エラーの原因
-          title: Error Cause
-          type: string
-        error_message:
-          description: エラーメッセージ
-          title: Error Message
-          type: string
-      required:
-      - error_message
-      - error_cause
-      title: DBRouterResponseBodyFail
-      type: object
-    DBRouterResponseBodySuccessful-Input:
-      properties:
-        available_models:
-          items:
-            $ref: '#/components/schemas/MLModelParamsPerType'
-          title: Available Models
-          type: array
-      title: DBRouterResponseBodySuccessful
-      type: object
-    DBRouterResponseBodySuccessful-Output:
-      properties:
-        available_models:
-          items:
-            $ref: '#/components/schemas/MLModelParamsPerType'
-          title: Available Models
-          type: array
-      title: DBRouterResponseBodySuccessful
-      type: object
     HTTPValidationError:
       properties:
         detail:
@@ -132,93 +202,6 @@ components:
           title: Detail
           type: array
       title: HTTPValidationError
-      type: object
-    LoraModelEnum:
-      enum:
-      - newmadoka
-      - newiwata
-      - newhamao
-      - iwata
-      - hamao
-      - madoka
-      - zaizen
-      - mita
-      - nishikawa
-      - tsurumi
-      - yamazaki
-      - kajiwara
-      - hirai
-      - hajime
-      - higashiyama
-      - tetsuko
-      - sasaki
-      - kajiwara-jun
-      - tsutsuno
-      - aida
-      - a-sensei
-      - sakai
-      title: LoraModelEnum
-      type: string
-    MLModelParams:
-      properties:
-        display_name:
-          description: フロント画面で表示するモデル名
-          examples:
-          - 新円LoRA
-          title: Display Name
-          type: string
-        file_name:
-          description: S3 に格納されているモデル名
-          examples:
-          - newmadoka_v3.1.safetensors
-          title: File Name
-          type: string
-        model_id:
-          description: モデルのID
-          examples:
-          - newmadoka
-          title: Model Id
-          type: string
-        model_type:
-          description: モデルのタイプ
-          examples:
-          - loras
-          - controlnet
-          title: Model Type
-          type: string
-        params:
-          anyOf:
-          - type: object
-          - type: 'null'
-          description: モデルのパラメータ
-          title: Params
-      required:
-      - model_type
-      - model_id
-      - display_name
-      - file_name
-      - params
-      title: MLModelParams
-      type: object
-    MLModelParamsPerType:
-      properties:
-        model_params:
-          description: タイプに合致するモデルパラメータのリスト
-          items:
-            $ref: '#/components/schemas/MLModelParams'
-          title: Model Params
-          type: array
-        model_type:
-          description: モデルのタイプ
-          examples:
-          - loras
-          - controlnet
-          title: Model Type
-          type: string
-      required:
-      - model_type
-      - model_params
-      title: MLModelParamsPerType
       type: object
     ScaleEnum:
       enum:
@@ -292,6 +275,76 @@ paths:
       summary: 画像生成
       tags:
       - 外部API処理
+  /api/v1/operate/partial_correction:
+    post:
+      description: 画像の部分修正を行うAPI。指定された領域の顔を修正し、結果を返します。
+      operationId: operate_partial_correction_api_v1_operate_partial_correction_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_operate_partial_correction_api_v1_operate_partial_correction_post'
+        required: true
+      responses:
+        '200':
+          content:
+            application/zip:
+              example:
+                content_type: application/zip
+                filename: fixed_images.zip
+          description: 修正された画像ファイルと設定のzip
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+        '500':
+          description: Internal server error
+      security:
+      - HTTPBearer: []
+      summary: 部分修正
+      tags:
+      - 外部API処理
+  /api/v1/operate/shading:
+    post:
+      description: 陰影を推定する API。入力画像のキャラの陰影を推定して出力します。
+      operationId: operate_shading_api_v1_operate_shading_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_operate_shading_api_v1_operate_shading_post'
+        required: true
+      responses:
+        '200':
+          content:
+            application/zip:
+              example:
+                content_type: application/zip
+                filename: shading_images.zip
+          description: 生成された画像ファイルと設定のzip
+        '400':
+          description: Bad request
+        '404':
+          description: Not found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+        '500':
+          description: Internal server error
+      security:
+      - HTTPBearer: []
+      summary: 陰影推定
+      tags:
+      - 外部API処理
   /api/v1/operate/upscale:
     post:
       description: 画像を拡大するAPI。指定された倍率で拡大し、結果を返します。
@@ -327,38 +380,4 @@ paths:
       summary: 画像拡大
       tags:
       - 外部API処理
-  /v1/db/fetch_available_models/{user_id}:
-    get:
-      operationId: fetch_available_models_v1_db_fetch_available_models__user_id__get
-      parameters:
-      - in: path
-        name: user_id
-        required: true
-        schema:
-          title: User Id
-          type: string
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DBRouterResponseBodySuccessful-Input'
-          description: Successful Response
-        '404':
-          description: Not found
-        '422':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-          description: Validation Error
-        '500':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DBRouterResponseBodyFail'
-          description: Internal Server Error
-      summary: Fetch Available Models
-      tags:
-      - db
 
