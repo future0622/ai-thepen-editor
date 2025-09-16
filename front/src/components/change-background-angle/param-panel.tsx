@@ -141,7 +141,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       left: "50%",
                       transform: "translateX(-50%)",
                     }}
-                    startIcon={<ThreeSixty sx={{ "transform": "rotate(270deg)" }} />}
+                    startIcon={<ThreeSixty sx={{ transform: "rotate(270deg)" }} />}
                   >
                     上へ
                   </Button>
@@ -154,7 +154,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       left: "50%",
                       transform: "translateX(-50%)",
                     }}
-                    startIcon={<ThreeSixty sx={{ "transform": "rotate(270deg) scaleX(-1)" }} />}
+                    startIcon={<ThreeSixty sx={{ transform: "rotate(270deg) scaleX(-1)" }} />}
                   >
                     下へ
                   </Button>
