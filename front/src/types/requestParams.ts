@@ -3,11 +3,12 @@ import type {
   ElementaryBodyType,
   FaceInpaintControlNetModelOptions,
   GeneratingControlNetModelOptions,
+  LoRaTrainingModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
   UpscaleScaleOptions,
 } from "./const";
-import { AvailableModelVO } from "./vos/available-models-vo";
+import type { AvailableModelVO } from "./vos/available-models-vo";
 
 export type CropRequestParams = {
   cropTargetRect: [number, number, number, number] | null;
@@ -153,4 +154,11 @@ export type ChangeBackgroundAngleRequestParams = {
     | "zoom_in"
     | "zoom_out";
   num: number;
+};
+
+export type CharaTrainingRequestParams = {
+  trainingBaseModel: LoRaTrainingModelOptions;
+  outputName: string;
+  imageFiles: File[]; // アップロードされた画像ファイル
+  captionFiles: File[]; // アップロードされたcsvファイル
 };

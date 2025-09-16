@@ -1,7 +1,10 @@
 import JSZip from "jszip";
+import { loraTrainingModelFiles } from "../types/const";
+import type { JobStatusResponse } from "../types/jobTypes";
 import type {
   ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
+  CharaTrainingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintRequestParams,
@@ -394,7 +397,39 @@ export const AIProcessRequest = {
 
     return { images: imageFiles, config: configJson };
   },
+  async executeLoraTraining(
+    accessToken: string,
+    userId: string,
+    requestParams: CharaTrainingRequestParams,
+  ): Promise<{ message: string }> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
+    const formData = new FormData();
 
+    formData.append("user_id", userId);
+    const fileName = loraTrainingModelFiles[requestParams.trainingBaseModel as keyof typeof loraTrainingModelFiles];
+    formData.append("checkpoint_file_name", fileName);
+    formData.append("output_name", requestParams.outputName);
+    for (const file of requestParams.imageFiles) {
+      formData.append("image_files", file);
+    }
+    for (const file of requestParams.captionFiles) {
+      formData.append("caption_files", file);
+    }
+
+    const response = await axios.post<{ message: string }>("/job/execute/lora_training", formData);
+
+    return response.data;
+  },
+
+  async getJobStatus(accessToken: string, userId: string): Promise<JobStatusResponse> {
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined);
+    const response = await axios.get<JobStatusResponse>(`/job/status/${encodeURIComponent(userId)}`).catch((error) => {
+      console.error("Failed to get job status:", error);
+      throw new Error("Failed to get job status");
+    });
+
+    return response.data;
+  },
   async changeBackgroundAngle(
     accessToken: string,
     imageFile: File,

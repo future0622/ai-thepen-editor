@@ -56,6 +56,7 @@ export enum EditorMenu {
   poseExtraction = "poseExtraction",
   charaGenerating = "charaGenerating",
   charaModelPrediction = "charaModelPrediction",
+  charaTraining = "charaTraining",
 }
 
 export const EditorMenuLabel = new Map<EditorMenu, string>([
@@ -78,6 +79,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.poseExtraction, "ポーズ抽出"],
   [EditorMenu.charaGenerating, "キャラクター出力"],
   [EditorMenu.charaModelPrediction, "キャラクターモデル推定"],
+  [EditorMenu.charaTraining, "キャラクター学習"],
 ]);
 
 export const LEFT_SIDEBAR_WIDTH = 320;
@@ -214,6 +216,16 @@ export const DEFAULT_NEGATIVE_PROMPT = [
   "pointy ears",
 ];
 
+export enum LoRaTrainingModelOptions {
+  pen_base_v1_0 = "pen_base_v1.0",
+  mita_v3_6_merged = "mita_v3.6-merged",
+}
+
+export const loraTrainingModelFiles: Record<LoRaTrainingModelOptions, string> = {
+  [LoRaTrainingModelOptions.pen_base_v1_0]: "pen_base_v1.0-training.safetensors",
+  [LoRaTrainingModelOptions.mita_v3_6_merged]: "mita_v3.6-merged.safetensors",
+};
+
 export const DEFAULT_MAX_PROGRESS = 90;
 export const DEFAULT_SEED_VALUE = 1000000000;
 export const CONFIG_FILE_NAME = "config.json";
@@ -265,21 +277,23 @@ export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingC
 export const convertAvailableModelsToLoRaModelGroups = (availableModels: AvailableModelVO[]): LoRaModelGroup[] => {
   const artistWorkMap = new Map<string, Map<string, AvailableModelVO[]>>();
 
-  availableModels.forEach((model) => {
-    const { params } = model;
-    const { artist, title } = params;
+  for (const model of availableModels) {
+    const { artist, title } = model.params;
 
-    if (!artistWorkMap.has(artist)) {
-      artistWorkMap.set(artist, new Map());
+    let workMap = artistWorkMap.get(artist);
+    if (!workMap) {
+      workMap = new Map<string, AvailableModelVO[]>();
+      artistWorkMap.set(artist, workMap);
     }
 
-    const workMap = artistWorkMap.get(artist)!;
-    if (!workMap.has(title)) {
-      workMap.set(title, []);
+    let list = workMap.get(title);
+    if (!list) {
+      list = [];
+      workMap.set(title, list);
     }
 
-    workMap.get(title)!.push(model);
-  });
+    list.push(model);
+  }
 
   const loraModelGroups: LoRaModelGroup[] = [];
   artistWorkMap.forEach((workMap, artist) => {

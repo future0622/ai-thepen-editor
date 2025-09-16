@@ -9,6 +9,7 @@ import {
   ElementaryBodyType,
   FaceInpaintControlNetModelOptions,
   GeneratingControlNetModelOptions,
+  LoRaTrainingModelOptions,
   MinorAdjustMode,
   TaggingModelOptions,
 } from "../types/const";
@@ -16,6 +17,7 @@ import type {
   CanvasUiStateType,
   ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
+  CharaTrainingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintDrawLineType,
@@ -344,6 +346,24 @@ export const charaGeneratingParamsState = atom<CharaGeneratingRequestParams>({
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     oftenUsePrompts: [],
     placeInPanel: true,
+  },
+});
+
+// キャラ
+export const charaTrainingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.CHARA_TRAINING_PROCESS,
+  default: {
+    isSubmitting: false,
+    progress: 0,
+  },
+});
+export const charaTrainingParamsState = atom<CharaTrainingRequestParams>({
+  key: RECOIL_ATOM_KEYS.CHARA_TRAINING_PARAMS,
+  default: {
+    trainingBaseModel: LoRaTrainingModelOptions.pen_base_v1_0,
+    outputName: "",
+    imageFiles: [],
+    captionFiles: [],
   },
 });
 

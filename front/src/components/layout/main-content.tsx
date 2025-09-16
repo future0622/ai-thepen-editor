@@ -38,6 +38,7 @@ import {
 import ChangeBackgroundAngleToolContent from "../change-background-angle/tool-content";
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
+import CharaTrainingToolContent from "../chara-training/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -221,6 +222,8 @@ const MainContent: React.FC<{
 
         {parentTab === ParentTab.sub && (
           <Tabs
+            variant="scrollable"
+            scrollButtons="auto"
             value={tab}
             onChange={(_, newValue) => onChangeTab(newValue)}
             sx={{
@@ -261,6 +264,11 @@ const MainContent: React.FC<{
                 key={EditorMenu.charaModelPrediction}
                 value={EditorMenu.charaModelPrediction}
                 label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)}
+              />,
+              <Tab
+                key={EditorMenu.charaTraining}
+                value={EditorMenu.charaTraining}
+                label={EditorMenuLabel.get(EditorMenu.charaTraining)}
               />,
             ]}
           </Tabs>
@@ -305,6 +313,8 @@ const MainContent: React.FC<{
             <CharaGeneratingToolContent />
           ) : EditorMenu.charaModelPrediction === tab ? (
             <CharaModelPredictionToolContent />
+          ) : EditorMenu.charaTraining === tab ? (
+            <CharaTrainingToolContent />
           ) : (
             <></>
           )}
