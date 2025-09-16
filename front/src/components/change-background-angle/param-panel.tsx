@@ -1,4 +1,4 @@
-import { RotateLeft, RotateRight, ZoomIn, ZoomOut } from "@mui/icons-material";
+import { ThreeSixty, ZoomIn, ZoomOut } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
@@ -8,95 +8,6 @@ import { useRecoilState } from "recoil";
 import { changeBackgroundAngleParamsState } from "../../states/global-state";
 import { EditorMenu, EditorMenuLabel } from "../../types/const";
 import BaseImageUploadButton from "../common/base-image-upload-button";
-
-const ArrowIcon = () => (
-  <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" fill="none">
-    <defs>
-      <marker
-        id="arrow"
-        viewBox="0 0 6 6"
-        refX="3"
-        refY="3"
-        markerWidth="2.5"
-        markerHeight="2.5"
-        orient="auto-start-reverse"
-      >
-        <path d="M0,0 L6,3 L0,6 Z" fill="currentColor" />
-      </marker>
-    </defs>
-    <line
-      x1="40"
-      y1="40"
-      x2="40"
-      y2="10"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      markerEnd="url(#arrow)"
-    />
-    <line
-      x1="40"
-      y1="40"
-      x2="40"
-      y2="70"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      markerEnd="url(#arrow)"
-    />
-    <line
-      x1="40"
-      y1="40"
-      x2="10"
-      y2="40"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      markerEnd="url(#arrow)"
-    />
-    <line
-      x1="40"
-      y1="40"
-      x2="70"
-      y2="40"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      markerEnd="url(#arrow)"
-    />
-    <circle cx="40" cy="40" r="2" fill="currentColor" />
-  </svg>
-);
-
-const RotateUpIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
-    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.5" />
-    <line x1="12" y1="16" x2="12" y2="8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <polyline
-      points="9,11 12,8 15,11"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const RotateDownIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
-    <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.5" />
-    <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <polyline
-      points="9,13 12,16 15,13"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 const ChangeBackgroundAngleParamPanel = () => {
   const [params, setParams] = useRecoilState(changeBackgroundAngleParamsState);
@@ -230,7 +141,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       left: "50%",
                       transform: "translateX(-50%)",
                     }}
-                    startIcon={<RotateUpIcon />}
+                    startIcon={<ThreeSixty sx={{ "transform": "rotate(270deg)" }} />}
                   >
                     上へ
                   </Button>
@@ -243,7 +154,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       left: "50%",
                       transform: "translateX(-50%)",
                     }}
-                    startIcon={<RotateDownIcon />}
+                    startIcon={<ThreeSixty sx={{ "transform": "rotate(270deg) scaleX(-1)" }} />}
                   >
                     下へ
                   </Button>
@@ -256,7 +167,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       top: "50%",
                       transform: "translateY(-50%)",
                     }}
-                    startIcon={<RotateLeft />}
+                    startIcon={<ThreeSixty sx={{ transform: "scaleY(-1)" }} />}
                   >
                     左へ
                   </Button>
@@ -269,7 +180,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                       top: "50%",
                       transform: "translateY(-50%)",
                     }}
-                    startIcon={<RotateRight />}
+                    startIcon={<ThreeSixty sx={{ transform: "scale(-1)" }} />}
                   >
                     右へ
                   </Button>
@@ -320,3 +231,62 @@ const ChangeBackgroundAngleParamPanel = () => {
 };
 
 export default ChangeBackgroundAngleParamPanel;
+
+const ArrowIcon = () => (
+  <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <defs>
+      <marker
+        id="arrow"
+        viewBox="0 0 6 6"
+        refX="3"
+        refY="3"
+        markerWidth="2.5"
+        markerHeight="2.5"
+        orient="auto-start-reverse"
+      >
+        <path d="M0,0 L6,3 L0,6 Z" fill="currentColor" />
+      </marker>
+    </defs>
+    <line
+      x1="40"
+      y1="40"
+      x2="40"
+      y2="10"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="40"
+      y2="70"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="10"
+      y2="40"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <line
+      x1="40"
+      y1="40"
+      x2="70"
+      y2="40"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      markerEnd="url(#arrow)"
+    />
+    <circle cx="40" cy="40" r="2" fill="currentColor" />
+  </svg>
+);
