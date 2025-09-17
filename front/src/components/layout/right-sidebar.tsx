@@ -71,18 +71,6 @@ const RightSidebar: FC = () => {
     const imageFile = new File([imageBlob], fileName, { type: imageBlob.type });
     uploadFiles.push(imageFile);
 
-    // For non-admin users, download image directly
-    if (userTeam !== "admin" && userTeam !== "cmam") {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(imageBlob);
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-      return;
-    }
-
     // For admin users, create zip with config files
     const zip = new JSZip();
     zip.file(fileName, imageBlob);
@@ -123,6 +111,18 @@ const RightSidebar: FC = () => {
         const filledImageFile = new File([imageBlob], "filled_image.png", { type: imageBlob.type });
         uploadFiles.push(filledImageFile);
       }
+    }
+    // For non-admin users, download image directly
+    if (userTeam !== "admin" && userTeam !== "cmam") {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(imageBlob);
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+      await StorageRequest.uploadToS3(accessToken, user.email, uploadFiles, history.operation);
+      return;
     }
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
