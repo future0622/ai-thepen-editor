@@ -25,7 +25,10 @@ const DefaultHeader = () => {
   };
 
   const handleHelpClick = (): void => {
-    window.open("https://amanaimages.notion.site/PEN-editor-2684c98dbb3080e7889dc32f2549298d?source=copy_link", "_blank");
+    window.open(
+      "https://amanaimages.notion.site/PEN-editor-2684c98dbb3080e7889dc32f2549298d?source=copy_link",
+      "_blank",
+    );
   };
 
   const toggleLeftSideMenu = (): void => {
