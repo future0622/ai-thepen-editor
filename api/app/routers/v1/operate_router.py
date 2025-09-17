@@ -571,16 +571,17 @@ async def operate_change_background_angle(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
-    angle_type: str = Form(...),
+    angle_types: str = Form(...),
     num: int = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
+        angle_types_list = json.loads(angle_types)
         output_filepaths = await change_background_angle_service.change_background_angle(
             upload_file.file,
             upload_file.filename,
             tmp_folder_path,
-            angle_type,
+            angle_types_list,
             num,
         )
         zip_buffer = await write_zip(output_filepaths)

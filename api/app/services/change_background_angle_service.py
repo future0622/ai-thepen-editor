@@ -19,7 +19,7 @@ class ChangeBackgroundAngleService:
         file_data,
         file_name: str,
         tmp_folder_path: str,
-        angle_type: str,
+        angle_types: list[str],
         num: int,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
@@ -31,14 +31,14 @@ class ChangeBackgroundAngleService:
         self._logger.info(
             f"""
             input_filepath: {input_filepath},
-            angle_type: {angle_type},
+            angle_types: {angle_types},
             num: {num}
             """
         )
 
         output_filepaths, config_filepath = penclient.change_background_angle(
             image_filepath=input_filepath,
-            angle_type=angle_type,
+            angle_types=angle_types,
             num=num,
             output_folder=tmp_folder_path,
         )
