@@ -45,7 +45,7 @@ const ChangeBackgroundAngleParamPanel = () => {
       if (isSelected) {
         return {
           ...prev,
-          angleTypes: currentAngleTypes.filter(type => type !== angleType),
+          angleTypes: currentAngleTypes.filter((type) => type !== angleType),
         };
       } else {
         return {
