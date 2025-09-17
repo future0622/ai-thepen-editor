@@ -8,9 +8,12 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import JSZip from "jszip";
 
+import { useAuth0 } from "@auth0/auth0-react";
 import type { FC } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
+import { StorageRequest } from "../../requests/storage-request";
 import {
+  accessTokenState,
   currentInputImageState,
   currentOutputImageState,
   generatingParamsState,
@@ -30,7 +33,9 @@ import { DateUtil } from "../../utils/date-util";
 
 const RightSidebar: FC = () => {
   const isOpenRightSideMenu = useRecoilValue(rightSideMenuState);
+  const { user } = useAuth0();
   const userTeam = useRecoilValue(userTeamState);
+  const accessToken = useRecoilValue(accessTokenState);
   const [operationHistories, setOperationHistories] = useRecoilState(operationHistoriesState);
   const setCurrentInputImage = useSetRecoilState(currentInputImageState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
@@ -57,10 +62,14 @@ const RightSidebar: FC = () => {
   const handleDownloadHistory = async (id: string) => {
     const history = operationHistories.find((history) => history.id === id);
     if (!history) return;
+    if (!user || !user.email || !accessToken) return;
+    const uploadFiles: File[] = [];
 
     const response = await fetch(history.contentUrl);
     const imageBlob = await response.blob();
     const fileName = `${history.operation}-${history.file.name}`;
+    const imageFile = new File([imageBlob], fileName, { type: imageBlob.type });
+    uploadFiles.push(imageFile);
 
     // For non-admin users, download image directly
     if (userTeam !== "admin" && userTeam !== "cmam") {
@@ -89,22 +98,30 @@ const RightSidebar: FC = () => {
       };
       const jsonString = JSON.stringify(croppedAreaJson, null, 2);
       zip.file("config_cropping.json", jsonString);
+      const configFile = new File([jsonString], "config_cropping.json", { type: "application/json" });
+      uploadFiles.push(configFile);
     } else if (history.operation === EditorMenu.generate) {
       const config = history.config;
       if (config) {
         const jsonString = JSON.stringify(config, null, 2);
         zip.file("config_generating.json", jsonString);
+        const configFile = new File([jsonString], "config_generating.json", { type: "application/json" });
+        uploadFiles.push(configFile);
       }
     } else if (history.operation === EditorMenu.faceInpaint) {
       const config = history.config;
       if (config) {
         const jsonString = JSON.stringify(config, null, 2);
         zip.file("config_inpainting.json", jsonString);
+        const configFile = new File([jsonString], "config_inpainting.json", { type: "application/json" });
+        uploadFiles.push(configFile);
       }
       if (history.filledImage) {
         const response = await fetch(history.filledImage);
         const imageBlob = await response.blob();
         zip.file("filled_image.png", imageBlob);
+        const filledImageFile = new File([imageBlob], "filled_image.png", { type: imageBlob.type });
+        uploadFiles.push(filledImageFile);
       }
     }
 
@@ -116,6 +133,7 @@ const RightSidebar: FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(link.href);
+    await StorageRequest.uploadToS3(accessToken, user.email, uploadFiles, history.operation);
   };
 
   return (
