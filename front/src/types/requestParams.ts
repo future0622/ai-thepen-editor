@@ -141,7 +141,7 @@ export type GenerateBackgroundRequestParams = {
 };
 
 export type ChangeBackgroundAngleRequestParams = {
-  angleType:
+  angleTypes: (
     | "move_up"
     | "move_down"
     | "move_left"
@@ -151,6 +151,7 @@ export type ChangeBackgroundAngleRequestParams = {
     | "rotate_left"
     | "rotate_right"
     | "zoom_in"
-    | "zoom_out";
+    | "zoom_out"
+  )[];
   num: number;
 };

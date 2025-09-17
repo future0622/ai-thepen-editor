@@ -407,7 +407,7 @@ export const changeBackgroundAngleProcessState = atom<OperationProcessVO>({
 export const changeBackgroundAngleParamsState = atom<ChangeBackgroundAngleRequestParams>({
   key: RECOIL_ATOM_KEYS.CHANGE_BACKGROUND_ANGLE_PARAMS,
   default: {
-    angleType: "move_up",
+    angleTypes: ["move_up"],
     num: 1,
   },
 });

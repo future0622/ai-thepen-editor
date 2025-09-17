@@ -38,7 +38,22 @@ const ChangeBackgroundAngleParamPanel = () => {
       | "zoom_in"
       | "zoom_out",
   ) => {
-    setParams((prev) => ({ ...prev, angleType }));
+    setParams((prev) => {
+      const currentAngleTypes = prev.angleTypes;
+      const isSelected = currentAngleTypes.includes(angleType);
+      
+      if (isSelected) {
+        return {
+          ...prev,
+          angleTypes: currentAngleTypes.filter(type => type !== angleType),
+        };
+      } else {
+        return {
+          ...prev,
+          angleTypes: [...currentAngleTypes, angleType],
+        };
+      }
+    });
   };
 
   return (
@@ -76,7 +91,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                 >
                   <ArrowIcon />
                   <Button
-                    variant={params.angleType === "move_up" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("move_up") ? "contained" : "outlined"}
                     sx={{
                       position: "absolute",
                       top: 0,
@@ -88,7 +103,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     上へ
                   </Button>
                   <Button
-                    variant={params.angleType === "move_down" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("move_down") ? "contained" : "outlined"}
                     sx={{
                       position: "absolute",
                       bottom: 0,
@@ -100,7 +115,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     下へ
                   </Button>
                   <Button
-                    variant={params.angleType === "move_left" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("move_left") ? "contained" : "outlined"}
                     sx={{
                       position: "absolute",
                       left: 0,
@@ -112,7 +127,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     左へ
                   </Button>
                   <Button
-                    variant={params.angleType === "move_right" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("move_right") ? "contained" : "outlined"}
                     sx={{
                       position: "absolute",
                       right: 0,
@@ -133,7 +148,7 @@ const ChangeBackgroundAngleParamPanel = () => {
               <Box display="flex" justifyContent="center">
                 <Box position="relative" width={220} height={150}>
                   <Button
-                    variant={params.angleType === "rotate_up" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("rotate_up") ? "contained" : "outlined"}
                     onClick={() => handleAngleTypeChange("rotate_up")}
                     sx={{
                       position: "absolute",
@@ -146,7 +161,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     上へ
                   </Button>
                   <Button
-                    variant={params.angleType === "rotate_down" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("rotate_down") ? "contained" : "outlined"}
                     onClick={() => handleAngleTypeChange("rotate_down")}
                     sx={{
                       position: "absolute",
@@ -159,7 +174,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     下へ
                   </Button>
                   <Button
-                    variant={params.angleType === "rotate_left" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("rotate_left") ? "contained" : "outlined"}
                     onClick={() => handleAngleTypeChange("rotate_left")}
                     sx={{
                       position: "absolute",
@@ -172,7 +187,7 @@ const ChangeBackgroundAngleParamPanel = () => {
                     左へ
                   </Button>
                   <Button
-                    variant={params.angleType === "rotate_right" ? "contained" : "outlined"}
+                    variant={params.angleTypes.includes("rotate_right") ? "contained" : "outlined"}
                     onClick={() => handleAngleTypeChange("rotate_right")}
                     sx={{
                       position: "absolute",
@@ -193,14 +208,14 @@ const ChangeBackgroundAngleParamPanel = () => {
               </Typography>
               <Box display="flex" gap={1}>
                 <Button
-                  variant={params.angleType === "zoom_in" ? "contained" : "outlined"}
+                  variant={params.angleTypes.includes("zoom_in") ? "contained" : "outlined"}
                   onClick={() => handleAngleTypeChange("zoom_in")}
                   startIcon={<ZoomIn />}
                 >
                   拡大
                 </Button>
                 <Button
-                  variant={params.angleType === "zoom_out" ? "contained" : "outlined"}
+                  variant={params.angleTypes.includes("zoom_out") ? "contained" : "outlined"}
                   onClick={() => handleAngleTypeChange("zoom_out")}
                   startIcon={<ZoomOut />}
                 >
