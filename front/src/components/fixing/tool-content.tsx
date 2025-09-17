@@ -201,7 +201,7 @@ const FixingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>ラフ修正を行います</Typography>
+          <Typography width={"100%"}>画像をアップロードして、編集指示を記入して下さい</Typography>
         </Grid>
       </Grid>
       <ExecuteButtonContainer>
