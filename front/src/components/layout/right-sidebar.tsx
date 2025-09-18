@@ -57,19 +57,59 @@ const RightSidebar: FC = () => {
 
     // 切り抜き済みの場合は線の太さ自動調整モードチェック
     setGeneratingParams((prev) => ({ ...prev, placeInPanel: Boolean(selectedHistory.croppedArea) }));
+
+    // 画像と設定ファイルをS3にアップロード
+    if (!user || !user.email || !accessToken) return;
+    const uploadFiles: File[] = [];
+    const response = await fetch(selectedHistory.contentUrl);
+    const imageBlob = await response.blob();
+    const fileName = `${selectedHistory.operation}-${selectedHistory.file.name}`;
+    const imageFile = new File([imageBlob], fileName, { type: imageBlob.type });
+    uploadFiles.push(imageFile);
+
+    if (selectedHistory.operation === EditorMenu.crop && selectedHistory.croppedArea) {
+      const croppedAreaJson = {
+        cropped_area: {
+          left: selectedHistory.croppedArea[0],
+          top: selectedHistory.croppedArea[1],
+          right: selectedHistory.croppedArea[2],
+          bottom: selectedHistory.croppedArea[3],
+        },
+      };
+      const jsonString = JSON.stringify(croppedAreaJson, null, 2);
+      const configFile = new File([jsonString], "config_cropping.json", { type: "application/json" });
+      uploadFiles.push(configFile);
+    } else if (selectedHistory.operation === EditorMenu.generate) {
+      const config = selectedHistory.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        const configFile = new File([jsonString], "config_generating.json", { type: "application/json" });
+        uploadFiles.push(configFile);
+      }
+    } else if (selectedHistory.operation === EditorMenu.faceInpaint) {
+      const config = selectedHistory.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        const configFile = new File([jsonString], "config_inpainting.json", { type: "application/json" });
+        uploadFiles.push(configFile);
+      }
+      if (selectedHistory.filledImage) {
+        const response = await fetch(selectedHistory.filledImage);
+        const imageBlob = await response.blob();
+        const filledImageFile = new File([imageBlob], "filled_image.png", { type: imageBlob.type });
+        uploadFiles.push(filledImageFile);
+      }
+    }
+
+    await StorageRequest.uploadToS3(accessToken, user.email, uploadFiles, selectedHistory.operation);
   };
 
   const handleDownloadHistory = async (id: string) => {
     const history = operationHistories.find((history) => history.id === id);
     if (!history) return;
-    if (!user || !user.email || !accessToken) return;
-    const uploadFiles: File[] = [];
-
     const response = await fetch(history.contentUrl);
     const imageBlob = await response.blob();
     const fileName = `${history.operation}-${history.file.name}`;
-    const imageFile = new File([imageBlob], fileName, { type: imageBlob.type });
-    uploadFiles.push(imageFile);
 
     // For admin users, create zip with config files
     const zip = new JSZip();
@@ -86,30 +126,22 @@ const RightSidebar: FC = () => {
       };
       const jsonString = JSON.stringify(croppedAreaJson, null, 2);
       zip.file("config_cropping.json", jsonString);
-      const configFile = new File([jsonString], "config_cropping.json", { type: "application/json" });
-      uploadFiles.push(configFile);
     } else if (history.operation === EditorMenu.generate) {
       const config = history.config;
       if (config) {
         const jsonString = JSON.stringify(config, null, 2);
         zip.file("config_generating.json", jsonString);
-        const configFile = new File([jsonString], "config_generating.json", { type: "application/json" });
-        uploadFiles.push(configFile);
       }
     } else if (history.operation === EditorMenu.faceInpaint) {
       const config = history.config;
       if (config) {
         const jsonString = JSON.stringify(config, null, 2);
         zip.file("config_inpainting.json", jsonString);
-        const configFile = new File([jsonString], "config_inpainting.json", { type: "application/json" });
-        uploadFiles.push(configFile);
       }
       if (history.filledImage) {
         const response = await fetch(history.filledImage);
         const imageBlob = await response.blob();
         zip.file("filled_image.png", imageBlob);
-        const filledImageFile = new File([imageBlob], "filled_image.png", { type: imageBlob.type });
-        uploadFiles.push(filledImageFile);
       }
     }
     // For non-admin users, download image directly
@@ -121,7 +153,6 @@ const RightSidebar: FC = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(link.href);
-      await StorageRequest.uploadToS3(accessToken, user.email, uploadFiles, history.operation);
       return;
     }
 
@@ -133,7 +164,6 @@ const RightSidebar: FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(link.href);
-    await StorageRequest.uploadToS3(accessToken, user.email, uploadFiles, history.operation);
   };
 
   return (
