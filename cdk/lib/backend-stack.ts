@@ -199,8 +199,8 @@ export class Application extends Construct {
 
     // task definition
     const taskDefinition = new ecs.FargateTaskDefinition(this, "TaskDef", {
-      memoryLimitMiB: 4096,
-      cpu: 1024,
+      memoryLimitMiB: 8192,
+      cpu: 2048,
     });
     // task definition に対して各テーブルへのアクセス権限を付与
     props.userTable.grantReadWriteData(taskDefinition.taskRole);
