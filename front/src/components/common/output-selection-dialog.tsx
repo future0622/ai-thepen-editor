@@ -95,7 +95,11 @@ const OutputSelectionDialog = ({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={(_, reason) => {
+        if (reason !== "backdropClick") {
+          onClose();
+        }
+      }}
       maxWidth="md"
       fullWidth
       PaperComponent={PaperComponent}
