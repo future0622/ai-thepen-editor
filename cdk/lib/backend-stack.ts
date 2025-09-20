@@ -400,7 +400,7 @@ export class ComfyuiEcs extends Construct {
       blockDevices: [
         {
           deviceName: "/dev/xvda",
-          volume: autoscaling.BlockDeviceVolume.ebs(200),
+          volume: autoscaling.BlockDeviceVolume.ebs(400),
         },
       ],
     });
