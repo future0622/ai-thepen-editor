@@ -199,8 +199,8 @@ export class Application extends Construct {
 
     // task definition
     const taskDefinition = new ecs.FargateTaskDefinition(this, "TaskDef", {
-      memoryLimitMiB: 4096,
-      cpu: 1024,
+      memoryLimitMiB: 8192,
+      cpu: 2048,
     });
     // task definition に対して各テーブルへのアクセス権限を付与
     props.userTable.grantReadWriteData(taskDefinition.taskRole);
@@ -379,7 +379,7 @@ export class ComfyuiEcs extends Construct {
     // Auto Scaling Group
     const instanceType = props.env === "dev" ? "g4dn.2xlarge" : "g6e.2xlarge";
     const minCapacity = props.env === "dev" ? 1 : 1;
-    const maxCapacity = props.env === "dev" ? 1 : 3;
+    const maxCapacity = props.env === "dev" ? 1 : 5;
     const memoryReservationMiB = props.env === "dev" ? 15360 : 63488; // 15 GB / 62 GB
 
     const autoScalingGroup = new autoscaling.AutoScalingGroup(this, "ComfyuiAutoScalingGroup", {
@@ -400,7 +400,7 @@ export class ComfyuiEcs extends Construct {
       blockDevices: [
         {
           deviceName: "/dev/xvda",
-          volume: autoscaling.BlockDeviceVolume.ebs(200),
+          volume: autoscaling.BlockDeviceVolume.ebs(400),
         },
       ],
     });
@@ -514,11 +514,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // 接続数が 0 の場合
-          change: -3, // インスタンス数を減らす
+          change: -5, // インスタンス数を減らす
         },
         {
           lower: 1, // 接続数が 1 以上 の場合
-          change: 3, // インスタンスを増やす
+          change: 5, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
@@ -534,11 +534,11 @@ export class ComfyuiEcs extends Construct {
       scalingSteps: [
         {
           upper: 0, // リクエスト数が 0 の場合
-          change: -3, // インスタンスを減らす
+          change: -5, // インスタンスを減らす
         },
         {
           lower: 1, // リクエスト数が 1 以上 の場合
-          change: 3, // インスタンスを増やす
+          change: 5, // インスタンスを増やす
         },
       ],
       adjustmentType: autoscaling.AdjustmentType.CHANGE_IN_CAPACITY,
