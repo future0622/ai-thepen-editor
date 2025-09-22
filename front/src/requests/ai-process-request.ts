@@ -476,7 +476,6 @@ export const AIProcessRequest = {
     requestParams: ColorPaintingRequestParams,
     croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string; referencedColored: string; areasOnly: string }> {
-
     if (!requestParams.loraModel) throw new Error("Lora model is required for color painting");
 
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
@@ -548,7 +547,7 @@ export const AIProcessRequest = {
       images: imageFiles,
       config: configJson,
       referencedColored: referencedColoredUrl,
-      areasOnly: areasOnlyUrl
+      areasOnly: areasOnlyUrl,
     };
   },
 };

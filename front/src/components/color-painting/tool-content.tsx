@@ -30,7 +30,7 @@ const ColorPaintingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const colorPaintingRequestParams = useRecoilValue(colorPaintingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [outputConfig, setOutputConfig] = useState<{ config: string; referencedColored: string; areasOnly: string;}>({
+  const [outputConfig, setOutputConfig] = useState<{ config: string; referencedColored: string; areasOnly: string }>({
     config: "",
     referencedColored: "",
     areasOnly: "",

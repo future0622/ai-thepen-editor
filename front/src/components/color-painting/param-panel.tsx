@@ -38,13 +38,15 @@ const ColorPaintingParamPanel = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
-  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels).filter(
-    (group) =>
-      group.works.some((work) =>
-        work.models.some(
-          (model) => model.params.color_palette && model.params.color_palette.length > 0 && !model.params.color_palette.includes("no_color_palette")
-        )
-      )
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels).filter((group) =>
+    group.works.some((work) =>
+      work.models.some(
+        (model) =>
+          model.params.color_palette &&
+          model.params.color_palette.length > 0 &&
+          !model.params.color_palette.includes("no_color_palette"),
+      ),
+    ),
   );
 
   const handleInputChange = (event: React.ChangeEvent | Event) => {
@@ -120,7 +122,10 @@ const ColorPaintingParamPanel = () => {
                 <AccordionDetails sx={{ pt: 0 }}>
                   {group.works.map((work) => {
                     const filteredModels = work.models.filter(
-                      (model) => model.params.color_palette && model.params.color_palette.length > 0 && !model.params.color_palette.includes("no_color_palette")
+                      (model) =>
+                        model.params.color_palette &&
+                        model.params.color_palette.length > 0 &&
+                        !model.params.color_palette.includes("no_color_palette"),
                     );
                     if (filteredModels.length === 0) return null;
                     return (
@@ -298,4 +303,5 @@ const ColorPaintingParamPanel = () => {
     </>
   );
 };
+
 export default ColorPaintingParamPanel;
