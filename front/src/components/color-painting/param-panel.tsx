@@ -17,7 +17,6 @@ import {
   availableLoraModelsState,
   colorPaintingFeatureTagOptionsState,
   colorPaintingParamsState,
-  currentInputImageState,
 } from "../../states/global-state";
 import {
   EditorMenu,
@@ -38,7 +37,6 @@ const ColorPaintingParamPanel = () => {
   const [featureTagOptions, setFeatureTagOptions] = useRecoilState(colorPaintingFeatureTagOptionsState);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels).filter(
     (group) =>
@@ -81,13 +79,6 @@ const ColorPaintingParamPanel = () => {
         oftenUsePrompts: [...prev.oftenUsePrompts, value],
       }));
     }
-  };
-
-  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setColorPaintingParams((prev) => ({
-      ...prev,
-      placeInPanel: event.target.checked,
-    }));
   };
 
   return (
