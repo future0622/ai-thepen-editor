@@ -509,7 +509,7 @@ export const AIProcessRequest = {
     }
 
     if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
-    console.log(formData)
+
     const response = await axios.post<Blob>("/operate/color_generating", formData).catch(() => {
       throw new Error("Failed to color painting");
     });
