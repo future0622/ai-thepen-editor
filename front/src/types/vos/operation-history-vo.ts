@@ -10,5 +10,7 @@ export type OperationHistoryVO = {
   originalSize: [number, number] | null; //width, height
   config: string | null;
   filledImage: string | null;
+  referencedColored?: string | null;
+  areasOnly?: string | null;
   createdAt: string;
 };
