@@ -20,6 +20,8 @@ class GenerateBackgroundService:
         file_name: str,
         tmp_folder_path: str,
         num: int,
+        prompt: str = "",
+        NL_mode: bool = False,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -30,7 +32,9 @@ class GenerateBackgroundService:
         self._logger.info(
             f"""
             input_filepath: {input_filepath},
-            num: {num}
+            num: {num},
+            prompt: {prompt},
+            NL_mode: {NL_mode}
             """
         )
 
@@ -38,6 +42,8 @@ class GenerateBackgroundService:
             image_filepath=input_filepath,
             num=num,
             output_folder=tmp_folder_path,
+            prompt=prompt,
+            NL_mode=NL_mode,
         )
         
         self._logger.info(

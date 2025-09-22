@@ -138,4 +138,6 @@ export type CharaGeneratingRequestParams = {
 
 export type GenerateBackgroundRequestParams = {
   num: number;
+  prompt: string;
+  NL_mode: boolean;
 };

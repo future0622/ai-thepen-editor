@@ -1,4 +1,6 @@
 import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -39,9 +41,6 @@ const GenerateBackgroundParamPanel = () => {
 
         <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
           <Grid item xs={12}>
-            <Typography variant="subtitle2" gutterBottom>
-              生成枚数
-            </Typography>
             <TextField
               fullWidth
               onChange={handleInputChange}
@@ -52,6 +51,30 @@ const GenerateBackgroundParamPanel = () => {
               value={params.num}
               variant="outlined"
             />
+          </Grid>
+          <Grid item xs={12}>
+            <Box display="flex" flexDirection="column" alignItems="end">
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                multiline
+                rows={6}
+                name="prompt"
+                label="追加リクエスト"
+                value={params.prompt}
+                variant="outlined"
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={params.NL_mode}
+                    onChange={(e) => setParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                    name="NL_mode"
+                  />
+                }
+                label="日本語モード"
+              />
+            </Box>
           </Grid>
         </Grid>
       </Box>
