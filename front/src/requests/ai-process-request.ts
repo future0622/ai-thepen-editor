@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import type {
   CharaGeneratingRequestParams,
+  ColorPaintingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintRequestParams,
@@ -392,5 +393,87 @@ export const AIProcessRequest = {
     }
 
     return { images: imageFiles, config: configJson };
+  },
+
+  async colorPainting(
+    accessToken: string,
+    imageFile: File,
+    requestParams: ColorPaintingRequestParams,
+    croppedArea: [number, number, number, number] | null,
+  ): Promise<{ images: Blob[]; config: string; referencedColored: string; areasOnly: string }> {
+
+    if (!requestParams.loraModel) throw new Error("Lora model is required for color painting");
+
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+
+    // shouldersをfaceに統合
+    const oftenUsePrompts = [
+      ...new Set(requestParams.oftenUsePrompts.map((prompt) => (prompt === "shoulders" ? "face" : prompt))),
+    ];
+    const defaultTags = [requestParams.loraModel.params.trigger_words, ...oftenUsePrompts, ...requestParams.featureTags]
+      .filter(Boolean)
+      .join(", ");
+
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("lora_file_name", requestParams.loraModel.file_name);
+    formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
+    formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("seed_value", requestParams.seedValue.toString());
+    formData.append("num", requestParams.num.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("default_tags", defaultTags);
+    formData.append("boldness", requestParams.boldness.toString());
+    formData.append("NL_mode", requestParams.NL_mode.toString());
+
+    // color_paletteパラメータを追加
+    if (requestParams.loraModel.params.color_palette) {
+      formData.append("color_palette", JSON.stringify(requestParams.loraModel.params.color_palette));
+    }
+
+    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    console.log(formData)
+    const response = await axios.post<Blob>("/operate/color_generating", formData).catch(() => {
+      throw new Error("Failed to color painting");
+    });
+
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    let configJson = "";
+    let referencedColoredUrl = "";
+    let areasOnlyUrl = "";
+
+    for (const fileName in content.files) {
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else if (fileName.includes("reference_colored")) {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        referencedColoredUrl = URL.createObjectURL(imageBlob);
+        imageFiles.push(imageBlob);
+      } else if (fileName.includes("areas_only")) {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        areasOnlyUrl = URL.createObjectURL(imageBlob);
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
+    }
+
+    return {
+      images: imageFiles,
+      config: configJson,
+      referencedColored: referencedColoredUrl,
+      areasOnly: areasOnlyUrl
+    };
   },
 };

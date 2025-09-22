@@ -1,10 +1,6 @@
 import base64
 import json
 import os
-import shutil
-import uuid
-import zipfile
-from io import BytesIO
 from typing import Optional, Annotated
 
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
@@ -14,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.middlewares.authentication import VerifyToken
 from app.services.chara_generating_service import CharaGeneratingService
+from app.services.color_generating_service import ColorGeneratingService
 from app.services.crop_service import CropService
 from app.services.face_expression_service import FaceExpressionService
 from app.services.face_inpaint_service import FaceInpaintService
@@ -22,14 +19,13 @@ from app.services.generating_service import GeneratingService
 from app.services.image_search_service import ImageSearcherService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
-from app.services.image_search_service import ImageSearcherService
 from app.services.generate_background_service import GenerateBackgroundService
 from app.services.shading_service import ShadingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
-from app.types.const import TMP_FOLDER_PREFIX
 from app.types.custom_enum import ControlNetModelEnum
+from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder, write_zip
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -38,6 +34,7 @@ transparent_service = TransparentService()
 tagging_service = TaggingService()
 fixing_service = FixingService()
 generating_service = GeneratingService()
+color_generating_service = ColorGeneratingService()
 face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
 face_expression_service = FaceExpressionService()
@@ -58,31 +55,11 @@ router = APIRouter(
 )
 
 
-async def create_tmp_folder() -> str:
-    tmp_folder_id = str(uuid.uuid4())
-    tmp_folder_path = f"{TMP_FOLDER_PREFIX}_{tmp_folder_id}"
-    # create tmp folder
-    os.makedirs(tmp_folder_path)
-    return tmp_folder_path
-
-
-async def rm_tmp_folder(folder: str):
-    shutil.rmtree(folder, ignore_errors=True)
-
-
-async def write_zip(filepaths: list[str]) -> BytesIO:
-    zip_buffer = BytesIO()
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        for output_filepath in filepaths:
-            zip_file.write(output_filepath)
-
-    zip_buffer.seek(0)
-    return zip_buffer
-
 class CropResponseBody(BaseModel):
     file_data: str = Field(description="Base64エンコードされた画像データ")
     original_size: tuple[int, int] = Field(description="元の画像のサイズ")
     filename: str = Field(description="出力ファイル名")
+
 
 @router.post("/crop")
 async def operate_crop(
@@ -96,14 +73,16 @@ async def operate_crop(
         if crop_area is not None:
             crop_area: list[float] = json.loads(crop_area)  # JSON文字列をリストに変換
             crop_area = tuple(int(abs(i)) for i in crop_area)
-        output_filepath, original_size = await crop_service.crop(upload_file.file, upload_file.filename, tmp_folder_path, crop_area)
+        output_filepath, original_size = await crop_service.crop(
+            upload_file.file, upload_file.filename, tmp_folder_path, crop_area
+        )
         print(f"output_filepath: {output_filepath}, original_size: {original_size}")
-        
+
         with open(output_filepath, "rb") as f:
             file_data = f.read()
-        
+
         file_base64 = base64.b64encode(file_data).decode("utf-8")
-        
+
         return CropResponseBody(
             file_data=file_base64,
             original_size=original_size,
@@ -134,7 +113,7 @@ async def operate_upscale(
 
 
 @router.post("/transparent")
-async def operate_upscale(
+async def operate_transparent(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
@@ -153,7 +132,7 @@ async def operate_upscale(
 
 
 @router.post("/tagging")
-async def operate_upscale(
+async def operate_tagging(
     background_tasks: BackgroundTasks,
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
@@ -511,6 +490,7 @@ async def operate_chara_generating(
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
 
+
 @router.post("/image-search")
 async def operate_image_search(
     background_tasks: BackgroundTasks,
@@ -577,6 +557,87 @@ async def operate_shading(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/color_generating")
+async def operate_color_generating(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: Annotated[str, Security(auth.verify)],
+    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    lora_file_name: Annotated[str, Form(description="LoRAファイル名")],
+    checkpoint_file_name: Annotated[str, Form(description="チェックポイントファイル名")],
+    control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
+    lora_strength: Annotated[float, Form(description="LoRA強度")] = 1.0,
+    seed_value: Annotated[int, Form(description="シード値")] = 1000000000,
+    num: Annotated[int, Form(description="生成する画像の数")] = 1,
+    prompt: Annotated[str, Form(description="プロンプト")] = "",
+    negative_prompt: Annotated[str, Form(description="ネガティブプロンプト")] = "",
+    default_tags: Annotated[str, Form(description="デフォルトタグ")] = "",
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
+    NL_mode: Annotated[bool, Form(description="日本語モード")] = False,
+    color_palette: Annotated[str, Form(description="カラーパレット(JSON形式)")] = "",
+    cropped_area_json: Annotated[str, Form(description="切り抜き領域(JSON形式)")] = None,
+):
+    """
+    画像の下塗りを生成するAPI
+    """
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        # color_paletteをパース
+        color_palette_list = (
+            [color.strip().strip('"') for color in color_palette.split(",") if color.strip()] if color_palette else []
+        )
+
+        # cropped_areaをパース
+        cropped_int_area = None
+        if cropped_area_json:
+            try:
+                cropped_area = json.loads(cropped_area_json)
+                if len(cropped_area) == 4:
+                    cropped_int_area = tuple(int(x) for x in cropped_area)
+            except (json.JSONDecodeError, ValueError, TypeError):
+                pass
+
+        # default_tagsを分割
+        default_tags_list = [tag.strip() for tag in default_tags.split(",") if tag.strip()] if default_tags else []
+
+        # negative_promptを分割
+        negative_prompt_list = [
+            tag.strip() for tag in negative_prompt.split(",") if tag.strip()
+        ] if negative_prompt else []
+
+        output_filepaths = await color_generating_service.color_generating(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            color_palette=color_palette_list,
+            lora_file_name=lora_file_name,
+            checkpoint_file_name=checkpoint_file_name,
+            control_net_model="name2lineart_v2.0",  # デフォルト値
+            control_net_strength=control_net_strength,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            num=num,
+            place_in_panel=False,  # デフォルト値,
+            boldness=boldness,
+            prompts=prompt,
+            negative_prompt_tags=negative_prompt_list,
+            default_tags=default_tags_list,
+            cropped_area=cropped_int_area,
+            NL_mode=NL_mode,
+        )
+
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=color_generated.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")

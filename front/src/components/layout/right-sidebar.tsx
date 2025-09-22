@@ -106,6 +106,22 @@ const RightSidebar: FC = () => {
         const imageBlob = await response.blob();
         zip.file("filled_image.png", imageBlob);
       }
+    } else if (history.operation === EditorMenu.colorPainting) {
+      const config = history.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        zip.file("config_color_painting.json", jsonString);
+      }
+      if (history.referencedColored) {
+        const response = await fetch(history.referencedColored);
+        const imageBlob = await response.blob();
+        zip.file("reference_colored.png", imageBlob);
+      }
+      if (history.areasOnly) {
+        const response = await fetch(history.areasOnly);
+        const imageBlob = await response.blob();
+        zip.file("areas_only.png", imageBlob);
+      }
     }
 
     const zipBlob = await zip.generateAsync({ type: "blob" });

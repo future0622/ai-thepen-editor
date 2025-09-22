@@ -49,6 +49,7 @@ export enum EditorMenu {
   generateBackground = "generateBackground",
   // sub
   imageSearch = "imageSearch",
+  colorPainting = "colorPainting",
   tag = "tag",
   fill = "fill",
   faceExpression = "faceExpression",
@@ -63,6 +64,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.minorAdjust, "コマの修正"],
   [EditorMenu.fill, "画像修正"],
   [EditorMenu.imageSearch, "ストック画像検索"],
+  [EditorMenu.colorPainting, "下塗り"],
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.generate, "オートペン入れ（全体）"],
   [EditorMenu.faceInpaint, "オートペン入れ（部分）"],
