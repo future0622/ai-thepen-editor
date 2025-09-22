@@ -544,6 +544,8 @@ async def operate_generate_background(
     auth0_user_id: str = Security(auth.verify),
     upload_file: UploadFile = File(...),
     num: int = Form(...),
+    prompt: Optional[str] = Form(None),
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -552,6 +554,8 @@ async def operate_generate_background(
             upload_file.filename,
             tmp_folder_path,
             num,
+            prompt or "",
+            NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

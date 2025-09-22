@@ -412,6 +412,8 @@ export const generateBackgroundParamsState = atom<GenerateBackgroundRequestParam
   key: RECOIL_ATOM_KEYS.GENERATE_BACKGROUND_PARAMS,
   default: {
     num: 1,
+    prompt: "",
+    NL_mode: false,
   },
 });
 

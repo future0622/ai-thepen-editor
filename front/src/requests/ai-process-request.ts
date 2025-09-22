@@ -371,6 +371,8 @@ export const AIProcessRequest = {
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("num", requestParams.num.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
 
     const response = await axios.post<Blob>("/operate/generate-background", formData).catch(() => {
       throw new Error("Failed to generate background");
