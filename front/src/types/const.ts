@@ -276,10 +276,50 @@ export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingC
   [CharaGeneratingControlNetModelOptions.name2lineart_v1_0]: "ネームto線画_v1",
 };
 
-export const convertAvailableModelsToLoRaModelGroups = (availableModels: AvailableModelVO[]): LoRaModelGroup[] => {
+type ModelFilterOptions = {
+  colorPalette?: boolean;
+  painting?: boolean; // 将来の拡張用
+};
+
+export const convertAvailableModelsToLoRaModelGroups = (
+  availableModels: AvailableModelVO[],
+  filterOptions?: ModelFilterOptions,
+): LoRaModelGroup[] => {
+  // フィルタリング処理
+  let filteredModels = availableModels;
+
+  if (filterOptions) {
+    filteredModels = availableModels.filter((model) => {
+      // color_palette フィルタリング
+      if (filterOptions.colorPalette === true) {
+        const hasColorPalette =
+          model.params.color_palette &&
+          model.params.color_palette.length > 0 &&
+          !model.params.color_palette.includes("no_color_palette");
+        if (hasColorPalette) return true;
+      } /*else if (filterOptions.painting === true) {
+        const isPainting = model.params.painting
+        if (isPainting) return true;
+      }*/
+      return false;
+    });
+  } else {
+    // option なしの場合は各条件を除外したものを返す
+    filteredModels = availableModels.filter((model) => {
+      const hasColorPalette =
+        model.params.color_palette &&
+        model.params.color_palette.length > 0 &&
+        !model.params.color_palette.includes("no_color_palette");
+
+      //const isPainting = model.params.painting
+      if (!hasColorPalette) return true;
+      return false;
+    });
+  }
+
   const artistWorkMap = new Map<string, Map<string, AvailableModelVO[]>>();
 
-  for (const model of availableModels) {
+  for (const model of filteredModels) {
     const { artist, title } = model.params;
 
     let workMap = artistWorkMap.get(artist);
