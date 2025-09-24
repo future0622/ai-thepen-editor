@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
-import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -119,19 +118,11 @@ const FixingToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
+  const pointOnMouseDown = (x: number, y: number) => {
+    setCurrentFillTargetLines([...currentFillTargetLines, x, y]);
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFillTargetLines([...currentFillTargetLines, pos.x, pos.y]);
+  const drawOnMouseMove = (x: number, y: number) => {
+    setCurrentFillTargetLines([...currentFillTargetLines, x, y]);
   };
   const confirmOnMouseUp = () => {
     if (!inputImageCanvasRef.current || !currentInputImage) return;

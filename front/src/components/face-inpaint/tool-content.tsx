@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
-import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -142,19 +141,11 @@ const FaceInpaintToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFaceInpaintTargetLines([pos.x, pos.y, pos.x + 0.001, pos.y + 0.001]);
+  const pointOnMouseDown = (x: number, y: number) => {
+    setCurrentFaceInpaintTargetLines([x, y, x + 0.001, y + 0.001]);
   };
-  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const stage = e.target.getStage();
-    if (!stage) return;
-    const pos = stage.getPointerPosition();
-    if (!pos) return;
-    setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, pos.x, pos.y]);
+  const drawOnMouseMove = (x: number, y: number) => {
+    setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, x, y]);
   };
   const confirmOnMouseUp = () => {
     if (!inputImageCanvasRef.current || !currentInputImage) return;
