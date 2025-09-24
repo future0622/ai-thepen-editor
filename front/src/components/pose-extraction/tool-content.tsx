@@ -113,7 +113,7 @@ const PoseExtractionToolContent = () => {
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
               <Typography>対象画像</Typography>
-              {currentInputImage?.url &&<ImageCanvas imageUrl={currentInputImage.url} />}
+              {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
             </Grid>
           </Grid>
         </Fragment>

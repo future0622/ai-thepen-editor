@@ -31,7 +31,17 @@ const InputImageCanvas = forwardRef<
   }
 >(
   (
-    { imageUrl, cropRect, mouseDownAction, mouseMoveAction, mouseUpAction, children, useHoverCircle, lineWidth, isPenMode },
+    {
+      imageUrl,
+      cropRect,
+      mouseDownAction,
+      mouseMoveAction,
+      mouseUpAction,
+      children,
+      useHoverCircle,
+      lineWidth,
+      isPenMode,
+    },
     ref,
   ) => {
     const stageRef = useRef<Konva.Stage>(null);
@@ -190,10 +200,7 @@ const InputImageCanvas = forwardRef<
             scaleX={canvasState.imageScale}
             scaleY={canvasState.imageScale}
           >
-            <Image
-              id="image-node"
-              image={image}
-            />
+            <Image id="image-node" image={image} />
             {children}
           </Layer>
 
@@ -214,7 +221,7 @@ const InputImageCanvas = forwardRef<
               <Circle
                 x={cursorPosition.x}
                 y={cursorPosition.y}
-                radius={lineWidth * canvasState.imageScale / 2}
+                radius={(lineWidth * canvasState.imageScale) / 2}
                 stroke="black"
                 fill={isPenMode ? "black" : undefined}
                 strokeWidth={1}
