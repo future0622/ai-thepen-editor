@@ -30,10 +30,10 @@ const ColorPaintingToolContent = () => {
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const colorPaintingRequestParams = useRecoilValue(colorPaintingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [outputConfig, setOutputConfig] = useState<{ config: string; referencedColored: string; areasOnly: string }>({
+  const [outputConfig, setOutputConfig] = useState<{ config: string; referencedColored: string[]; areasOnly: string[] }>({
     config: "",
-    referencedColored: "",
-    areasOnly: "",
+    referencedColored: [],
+    areasOnly: [],
   });
 
   const [colorPaintingProcess, setColorPaintingProcess] = useRecoilState(colorPaintingProcessState);
@@ -95,6 +95,10 @@ const ColorPaintingToolContent = () => {
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
     if (!currentInputImage?.file) return;
+
+    // confirmedImageと一致するoutputImagesのインデックスを特定
+    const selectedIndex = outputImages.findIndex(outputImage => outputImage === confirmedImage);
+
     const imageUrl = URL.createObjectURL(confirmedImage);
     const file = new File([confirmedImage], currentInputImage.file.name, { type: confirmedImage.type });
 
@@ -110,8 +114,8 @@ const ColorPaintingToolContent = () => {
         createdAt: new Date().toISOString(),
         filledImage: null,
         config: outputConfig.config,
-        referencedColored: outputConfig.referencedColored,
-        areasOnly: outputConfig.areasOnly,
+        referencedColored: outputConfig.referencedColored[selectedIndex] || outputConfig.referencedColored[0],
+        areasOnly: outputConfig.areasOnly[selectedIndex] || outputConfig.areasOnly[0],
       },
       ...prev.map((history) => history),
     ]);
