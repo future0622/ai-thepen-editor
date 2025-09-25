@@ -48,6 +48,9 @@ export const RECOIL_ATOM_KEYS = {
   IMAGE_SEARCH_PARAMS: `${ATOM}image-search-params`,
   INPAINT_FEATURE_TAG_OPTIONS: `${ATOM}inpaint-feature-tag-options`,
   GENERATING_FEATURE_TAG_OPTIONS: `${ATOM}generating-feature-tag-options`,
+  COLOR_PAINTING_PARAMS: `${ATOM}color-painting-params`,
+  COLOR_PAINTING_PROCESS: `${ATOM}color-painting-process`,
+  COLOR_PAINTING_FEATURE_TAG_OPTIONS: `${ATOM}color-painting-feature-tag-options`,
   CHARA_TRAINING_PROCESS: `${ATOM}chara-training-process`,
   CHARA_TRAINING_PARAMS: `${ATOM}chara-training-params`,
 } as const;

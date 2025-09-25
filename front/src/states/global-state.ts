@@ -17,6 +17,7 @@ import type {
   CanvasUiStateType,
   ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
+  ColorPaintingRequestParams,
   CharaTrainingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
@@ -230,6 +231,39 @@ export const faceInpaintParamsState = atom<FaceInpaintRequestParams>({
     placeInPanel: true,
     NL_mode: false, // NLモードを使用するか
   },
+});
+
+// 下塗り機能
+export const colorPaintingParamsState = atom<ColorPaintingRequestParams>({
+  key: RECOIL_ATOM_KEYS.COLOR_PAINTING_PARAMS,
+  default: {
+    num: 1,
+    controlNetStrength: 0.6,
+    loraModel: null,
+    loraStrength: 1,
+    seedValue: DEFAULT_SEED_VALUE,
+    prompt: "",
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    featureTags: [],
+    oftenUsePrompts: [],
+    currentLineWidth: 80,
+    placeInPanel: true,
+    boldness: 0,
+    NL_mode: false,
+  },
+});
+
+export const colorPaintingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.COLOR_PAINTING_PROCESS,
+  default: {
+    progress: 0,
+    isSubmitting: false,
+  },
+});
+
+export const colorPaintingFeatureTagOptionsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.COLOR_PAINTING_FEATURE_TAG_OPTIONS,
+  default: [],
 });
 
 // ペン入れフォーム

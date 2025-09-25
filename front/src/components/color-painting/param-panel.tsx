@@ -1,0 +1,289 @@
+import AddIcon from "@mui/icons-material/Add";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Grid from "@mui/material/Grid";
+import Slider from "@mui/material/Slider";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
+import { useRecoilState, useRecoilValue } from "recoil";
+import {
+  availableLoraModelsState,
+  colorPaintingFeatureTagOptionsState,
+  colorPaintingParamsState,
+} from "../../states/global-state";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  LAYOUT_BUTTON_MAIN_BG_COLOR,
+  LAYOUT_BUTTON_MAIN_HOVER_COLOR,
+  OFTEN_USE_PROMPT_SET_LABELS,
+  convertAvailableModelsToLoRaModelGroups,
+} from "../../types/const";
+import type { AvailableModelVO } from "../../types/vos/available-models-vo";
+import BaseImageUploadButton from "../common/base-image-upload-button";
+import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
+import StrengthSlider from "../common/inputs/strength-slider";
+import RequiredRequestDialog from "../common/required-request-dialog";
+
+const ColorPaintingParamPanel = () => {
+  const [colorPaintingParams, setColorPaintingParams] = useRecoilState(colorPaintingParamsState);
+  const [featureTagOptions, setFeatureTagOptions] = useRecoilState(colorPaintingFeatureTagOptionsState);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const availableLoraModels = useRecoilValue(availableLoraModelsState);
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels, { colorPalette: true });
+
+  const handleInputChange = (event: React.ChangeEvent | Event) => {
+    const target = event.target as HTMLInputElement;
+    const value = target.value;
+    const name = target.name;
+    if (name === "loraModel") {
+      const selectedModel = availableLoraModels.find((model: AvailableModelVO) => model.model_id === value);
+      setColorPaintingParams((prev) => ({
+        ...prev,
+        loraModel: selectedModel || null,
+        featureTags: [],
+      }));
+      const featureTags = selectedModel?.params.feature_tags || [];
+      setFeatureTagOptions(featureTags);
+    } else {
+      setColorPaintingParams((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const target = event.target;
+    const value = target.value;
+    if (colorPaintingParams.oftenUsePrompts.includes(value)) {
+      setColorPaintingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
+      }));
+    } else {
+      setColorPaintingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
+      }));
+    }
+  };
+
+  return (
+    <>
+      <Box p={2}>
+        <Typography width={"100%"} textAlign={"center"}>
+          {EditorMenuLabel.get(EditorMenu.colorPainting)}
+        </Typography>
+        <Typography mt={1} width={"100%"} textAlign={"left"}>
+          指定されたキャラクターの下塗りを生成します
+        </Typography>
+        <Box mt={3}>
+          <BaseImageUploadButton />
+        </Box>
+        <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+          <Grid item xs={12} px={1} margin={"0 auto"}>
+            <Typography>ペンの太さ {colorPaintingParams.currentLineWidth}px</Typography>
+            <Slider
+              name={"currentLineWidth"}
+              onChange={handleInputChange}
+              step={1}
+              min={10}
+              max={80}
+              value={colorPaintingParams.currentLineWidth}
+              marks={[
+                { value: 10, label: "10" },
+                { value: 80, label: "80" },
+              ]}
+            />
+          </Grid>
+
+          <Grid item xs={12}>
+            <Typography>キャラクターを選ぶ: {colorPaintingParams.loraModel?.display_name || "未選択"}</Typography>
+            {loraModelGroups.map((group) => (
+              <Accordion sx={{ mt: 1 }} key={group.artist}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Typography>{group.artist}</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ pt: 0 }}>
+                  {group.works.map((work) => (
+                    <LoRaSelectRadioList
+                      key={work.title}
+                      title={work.title}
+                      models={work.models}
+                      selectedLoRaValue={colorPaintingParams.loraModel}
+                      handleInputChange={handleInputChange}
+                    />
+                  ))}
+                </AccordionDetails>
+              </Accordion>
+            ))}
+          </Grid>
+          <Grid item xs={12}>
+            <StrengthSlider
+              title="ネームに近づける →"
+              name="controlNetStrength"
+              value={colorPaintingParams.controlNetStrength}
+              onStrengthChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              name="num"
+              label="生成枚数"
+              type="number"
+              InputProps={{ inputProps: { min: 1, max: 4 } }}
+              onBlur={() => {
+                if (colorPaintingParams.num < 1) {
+                  setColorPaintingParams((prev) => ({ ...prev, num: 1 }));
+                } else if (colorPaintingParams.num > 4) {
+                  setColorPaintingParams((prev) => ({ ...prev, num: 4 }));
+                }
+              }}
+              value={colorPaintingParams.num}
+              variant="outlined"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <Button
+              sx={{
+                backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
+                "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
+              }}
+              variant="contained"
+              onClick={() => setDialogOpen(true)}
+              startIcon={<AddIcon />}
+            >
+              必須リクエスト
+            </Button>
+            {(colorPaintingParams.oftenUsePrompts.length > 0 || colorPaintingParams.featureTags.length > 0) && (
+              <Box mt={2} p={2} border={1} borderColor="divider" borderRadius={1}>
+                <Typography variant="subtitle2" mb={1}>
+                  選択中のリクエスト:
+                </Typography>
+                {colorPaintingParams.oftenUsePrompts.length > 0 && (
+                  <Box mb={1}>
+                    <Typography variant="body2" color="text.secondary">
+                      {colorPaintingParams.oftenUsePrompts
+                        .map((prompt: string) => OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt)
+                        .join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+                {colorPaintingParams.featureTags.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2">選択中の特徴タグ: </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {colorPaintingParams.featureTags.join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            )}
+          </Grid>
+          <Grid item xs={12}>
+            <Box display="flex" flexDirection="column" alignItems="end">
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                multiline
+                rows={6}
+                name="prompt"
+                label="追加リクエスト"
+                value={colorPaintingParams.prompt}
+                variant="outlined"
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={colorPaintingParams.NL_mode}
+                    onChange={(e) => setColorPaintingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                    name="NL_mode"
+                  />
+                }
+                label="日本語モード"
+              />
+            </Box>
+          </Grid>
+          <Grid item xs={12}>
+            <Box>
+              <Typography>{`線の太さ: ${colorPaintingParams.boldness}`}</Typography>
+              <Slider
+                name={"boldness"}
+                onChange={handleInputChange}
+                step={0.2}
+                min={-4}
+                max={4}
+                value={colorPaintingParams.boldness}
+                marks={[
+                  { value: -4, label: "-4" },
+                  { value: 0, label: "0" },
+                  { value: 4, label: "4" },
+                ]}
+              />
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
+      <Box mt={2}>
+        <Accordion sx={{ mt: 1, borderRadius: 4 }}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography>詳細設定</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+              <Grid item xs={12}>
+                <StrengthSlider
+                  title="キャラクターに近づける →"
+                  value={colorPaintingParams.loraStrength}
+                  name="loraStrength"
+                  onStrengthChange={handleInputChange}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  onChange={handleInputChange}
+                  name="seedValue"
+                  label="シード値"
+                  type="number"
+                  value={colorPaintingParams.seedValue}
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  onChange={handleInputChange}
+                  multiline
+                  rows={6}
+                  name="negativePrompt"
+                  label="NGリクエスト"
+                  value={colorPaintingParams.negativePrompt}
+                  variant="outlined"
+                />
+              </Grid>
+            </Grid>
+          </AccordionDetails>
+        </Accordion>
+      </Box>
+      <RequiredRequestDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        generatingParams={colorPaintingParams}
+        setGeneratingParams={setColorPaintingParams}
+        featureTagOptions={featureTagOptions}
+        handlePromptSetChange={handlePromptSetChange}
+      />
+    </>
+  );
+};
+
+export default ColorPaintingParamPanel;
