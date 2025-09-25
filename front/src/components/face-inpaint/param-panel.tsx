@@ -28,9 +28,9 @@ import {
   EditorMenu,
   EditorMenuLabel,
   LAYOUT_BUTTON_BG_COLOR,
-  LAYOUT_HOVER_COLOR,
   LAYOUT_BUTTON_MAIN_BG_COLOR,
   LAYOUT_BUTTON_MAIN_HOVER_COLOR,
+  LAYOUT_HOVER_COLOR,
   OFTEN_USE_PROMPT_SET_LABELS,
   convertAvailableModelsToLoRaModelGroups,
   faceInpaintControlNetModelOptionsLabel,
@@ -107,7 +107,7 @@ const FaceInpaintParamPanel = () => {
           {EditorMenuLabel.get(EditorMenu.faceInpaint)}
         </Typography>
         <Typography mt={1} width={"100%"} textAlign={"left"}>
-          オートペン入れを、特定の領域のみ行います
+          特定の領域のみオートペン入れを行います
         </Typography>
         <Box mt={3}>
           <BaseImageUploadButton />
