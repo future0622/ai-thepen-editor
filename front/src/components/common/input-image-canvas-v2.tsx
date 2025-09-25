@@ -2,14 +2,11 @@ import Box from "@mui/material/Box";
 import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Circle, Image, Layer, Rect, Stage } from "react-konva";
+import { Circle, Image, Layer, Stage } from "react-konva";
 import { useRecoilState } from "recoil";
 import useImage from "use-image";
 import { canvasUiState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, CropTargetRect } from "../../types/const";
-import { DrawUtil } from "../../utils/draw-util";
-
-const BLUE_RGBA = [0, 0, 255, 1];
+import { CANVAS_BACKGROUND_COLOR } from "../../types/const";
 
 export interface InputImageCanvasRef {
   stageRef: React.RefObject<Konva.Stage>;
@@ -20,10 +17,9 @@ const InputImageCanvas = forwardRef<
   InputImageCanvasRef,
   {
     imageUrl: string;
-    cropRect?: CropTargetRect;
-    mouseDownAction?: (x: number, y: number) => void;
-    mouseMoveAction?: (x: number, y: number) => void;
-    mouseUpAction?: (x: number, y: number) => void;
+    mouseDownAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    mouseMoveAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    mouseUpAction: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
     children?: React.ReactNode;
     useHoverCircle?: boolean;
     lineWidth?: number;
@@ -31,17 +27,7 @@ const InputImageCanvas = forwardRef<
   }
 >(
   (
-    {
-      imageUrl,
-      cropRect,
-      mouseDownAction,
-      mouseMoveAction,
-      mouseUpAction,
-      children,
-      useHoverCircle,
-      lineWidth,
-      isPenMode,
-    },
+    { imageUrl, mouseDownAction, mouseMoveAction, mouseUpAction, children, useHoverCircle, lineWidth, isPenMode },
     ref,
   ) => {
     const stageRef = useRef<Konva.Stage>(null);
@@ -116,16 +102,7 @@ const InputImageCanvas = forwardRef<
 
     const handleMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
       setIsDrawing(true);
-      const stage = e.target.getStage();
-      if (!stage) return;
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
-      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
-      mouseDownAction?.(
-        (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
-        (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
-      );
+      mouseDownAction(e);
     };
 
     const handleMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
@@ -136,25 +113,12 @@ const InputImageCanvas = forwardRef<
       const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
       const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
       setCursorPosition({ x: adjustedX, y: adjustedY });
-      if (isDrawing) {
-        mouseMoveAction?.(
-          (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
-          (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
-        );
-      }
+      if (!isDrawing) return;
+      mouseMoveAction(e);
     };
 
     const handleMouseUp = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-      const stage = e.target.getStage();
-      if (!stage) return;
-      const pos = stage.getPointerPosition();
-      if (!pos) return;
-      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
-      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
-      mouseUpAction?.(
-        (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
-        (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
-      );
+      mouseUpAction(e);
       setIsDrawing(false);
     };
 
@@ -193,35 +157,25 @@ const InputImageCanvas = forwardRef<
           onTouchMove={handleMouseMove}
           onTouchEnd={handleMouseUp}
         >
-          <Layer
-            ref={layerRef}
-            x={canvasState.imagePosition.x}
-            y={canvasState.imagePosition.y}
-            scaleX={canvasState.imageScale}
-            scaleY={canvasState.imageScale}
-          >
-            <Image id="image-node" image={image} />
+          <Layer ref={layerRef}>
+            <Image
+              id="image-node"
+              image={image}
+              x={canvasState.imagePosition.x}
+              y={canvasState.imagePosition.y}
+              scaleX={canvasState.imageScale}
+              scaleY={canvasState.imageScale}
+            />
             {children}
           </Layer>
 
           {/* Hover Layer */}
           <Layer>
-            {cropRect && (
-              <Rect
-                x={cropRect.x * canvasState.imageScale + canvasState.imagePosition.x}
-                y={cropRect.y * canvasState.imageScale + canvasState.imagePosition.y}
-                width={cropRect.width * canvasState.imageScale}
-                height={cropRect.height * canvasState.imageScale}
-                stroke={`rgba(${BLUE_RGBA.join(",")})`}
-                fill={DrawUtil.getOpacifiedColor(BLUE_RGBA, 0.3)}
-                strokeWidth={2}
-              />
-            )}
             {isHovering && useHoverCircle && lineWidth && !canvasState.isPanning && (
               <Circle
                 x={cursorPosition.x}
                 y={cursorPosition.y}
-                radius={(lineWidth * canvasState.imageScale) / 2}
+                radius={lineWidth / 2}
                 stroke="black"
                 fill={isPenMode ? "black" : undefined}
                 strokeWidth={1}

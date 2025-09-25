@@ -8,6 +8,7 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
@@ -169,32 +170,45 @@ const MinorAdjustToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (x: number, y: number) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
+
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
         isPanning: true,
-        dragStartPosition: { x, y },
+        dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
       }));
     } else {
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
       if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
-        setCurrentMinorAdjustEraserTargetLines([x, y, x + 0.001, y + 0.001]);
+        setCurrentMinorAdjustEraserTargetLines([adjustedX, adjustedY, adjustedX + 0.001, adjustedY + 0.001]);
       } else {
-        setCurrentMinorAdjustPenTargetLines([x, y, x + 0.001, y + 0.001]);
+        setCurrentMinorAdjustPenTargetLines([adjustedX, adjustedY, adjustedX + 0.001, adjustedY + 0.001]);
       }
     }
   };
-  const drawOnMouseMove = (x: number, y: number) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
-        stagePosition: { x: x - prev.dragStartPosition.x, y: y - prev.dragStartPosition.y },
+        stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
       }));
     } else {
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
       if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
-        setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, x, y]);
+        setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, adjustedX, adjustedY]);
       } else {
-        setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, x, y]);
+        setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, adjustedX, adjustedY]);
       }
     }
   };

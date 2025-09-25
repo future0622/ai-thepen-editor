@@ -153,7 +153,14 @@ const CharaGeneratingToolContent = () => {
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
-          {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
+          {currentInputImage?.url && (
+            <ImageCanvas
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+              imageUrl={currentInputImage.url}
+            />
+          )}
         </Grid>
         <Grid item xs={6}>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}

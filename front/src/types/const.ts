@@ -348,10 +348,3 @@ export const convertAvailableModelsToLoRaModelGroups = (
 
   return loraModelGroups;
 };
-
-export type CropTargetRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};

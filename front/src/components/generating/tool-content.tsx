@@ -7,6 +7,7 @@ import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
@@ -144,21 +145,29 @@ const GeneratingToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (x: number, y: number) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
         isPanning: true,
-        dragStartPosition: { x, y },
+        dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
       }));
     }
   };
 
-  const drawOnMouseMove = (x: number, y: number) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
-        stagePosition: { x: x - prev.dragStartPosition.x, y: y - prev.dragStartPosition.y },
+        stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
       }));
     }
   };
@@ -214,6 +223,7 @@ const GeneratingToolContent = () => {
             <ImageCanvas
               mouseDownAction={pointOnMouseDown}
               mouseMoveAction={drawOnMouseMove}
+              mouseUpAction={() => {}}
               imageUrl={currentInputImage.url}
             />
           )}

@@ -11,7 +11,7 @@ import {
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas from "../common/input-image-canvas-v2";
+import InputImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -175,7 +175,14 @@ const FinishBatchToolContent: FC = () => {
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
-          {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
+          {currentInputImage?.url && (
+            <InputImageCanvas
+              imageUrl={currentInputImage.url}
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+            ></InputImageCanvas>
+          )}
         </Grid>
         <Grid item xs={6}>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}

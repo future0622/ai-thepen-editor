@@ -7,7 +7,9 @@ import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useRef, useState } from "react";
+import { Rect } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
@@ -22,11 +24,14 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { CropTargetRect, EditorMenu, ZOOM_RATE } from "../../types/const";
+import { EditorMenu, ZOOM_RATE } from "../../types/const";
+import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas from "../common/input-image-canvas-v2";
+import InputImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+
+const BLUE_RGBA = [0, 0, 255, 1];
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -35,9 +40,18 @@ const CropToolContent = () => {
   const [cropRequestParams, setCropRequestParams] = useRecoilState(cropParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
-  const [cropTargetRect, setCropTargetRect] = useState<CropTargetRect | undefined>(undefined);
+  const [cropTargetRect, setCropTargetRect] = useState<
+    | {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      }
+    | undefined
+  >(undefined);
   const [cropProcess, setCropProcess] = useRecoilState(cropProcessState);
   const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
+  const canvasStateValue = useRecoilValue(canvasUiState);
   const isCanceledRef = useRef(false);
 
   const handleOperateCrop = async () => {
@@ -107,28 +121,40 @@ const CropToolContent = () => {
     }));
   };
 
-  const pointOnMouseDown = (x: number, y: number) => {
+  const pointOnMouseDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
         isPanning: true,
-        dragStartPosition: { x, y },
+        dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
       }));
     } else {
-      setCropTargetRect({ x, y, width: 0, height: 0 });
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      setCropTargetRect({ x: adjustedX, y: adjustedY, width: 0, height: 0 });
     }
   };
 
-  const drawOnMouseMove = (x: number, y: number) => {
+  const drawOnMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
+    const pos = stage.getPointerPosition();
+    if (!pos) return;
     if (canvasState.isPanning) {
       setCanvasState((prev) => ({
         ...prev,
-        stagePosition: { x: x - prev.dragStartPosition.x, y: y - prev.dragStartPosition.y },
+        stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
       }));
     } else {
       if (!cropTargetRect) return;
-      const width = x - cropTargetRect.x;
-      const height = y - cropTargetRect.y;
+      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+      const width = adjustedX - cropTargetRect.x;
+      const height = adjustedY - cropTargetRect.y;
       setCropTargetRect({
         ...cropTargetRect,
         width,
@@ -142,14 +168,22 @@ const CropToolContent = () => {
     if (canvasState.isPanning) {
       return;
     }
-    if (!cropTargetRect) {
+    const rect = cropTargetRect
+      ? [
+          (cropTargetRect.x - canvasStateValue.imagePosition.x) / canvasStateValue.imageScale,
+          (cropTargetRect.y - canvasStateValue.imagePosition.y) / canvasStateValue.imageScale,
+          cropTargetRect.width / canvasStateValue.imageScale,
+          cropTargetRect.height / canvasStateValue.imageScale,
+        ]
+      : null;
+    if (!rect) {
       setCropRequestParams((prev) => ({ ...prev, cropTargetRect: null }));
       return;
     }
-    const startX = cropTargetRect.x;
-    const startY = cropTargetRect.y;
-    const width = cropTargetRect.width;
-    const height = cropTargetRect.height;
+    const startX = rect[0];
+    const startY = rect[1];
+    const width = rect[2];
+    const height = rect[3];
 
     const img = new window.Image();
     img.src = currentInputImage.url;
@@ -232,13 +266,24 @@ const CropToolContent = () => {
         )}
         <Grid item xs={6}>
           {currentInputImage?.url && (
-            <ImageCanvas
+            <InputImageCanvas
               imageUrl={currentInputImage.url}
               mouseDownAction={pointOnMouseDown}
               mouseMoveAction={drawOnMouseMove}
               mouseUpAction={confirmOnMouseUp}
-              cropRect={cropTargetRect}
-            />
+            >
+              {cropTargetRect && (
+                <Rect
+                  x={cropTargetRect.x}
+                  y={cropTargetRect.y}
+                  width={cropTargetRect.width}
+                  height={cropTargetRect.height}
+                  stroke={`rgba(${BLUE_RGBA.join(",")})`}
+                  fill={DrawUtil.getOpacifiedColor(BLUE_RGBA, 0.3)}
+                  strokeWidth={2}
+                />
+              )}
+            </InputImageCanvas>
           )}
         </Grid>
         <Grid item xs={6}>

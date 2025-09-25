@@ -150,7 +150,14 @@ const GenerateBackgroundToolContent = () => {
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={12} mt={1}>
-            {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
+            {currentInputImage?.url && (
+              <ImageCanvas
+                mouseDownAction={() => {}}
+                mouseMoveAction={() => {}}
+                mouseUpAction={() => {}}
+                imageUrl={currentInputImage.url}
+              />
+            )}
           </Grid>
         </Grid>
         <Grid item xs={6}>
