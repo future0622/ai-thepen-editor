@@ -17,8 +17,8 @@ import type {
   CanvasUiStateType,
   ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
-  ColorPaintingRequestParams,
   CharaTrainingRequestParams,
+  ColorPaintingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintDrawLineType,
@@ -238,7 +238,7 @@ export const colorPaintingParamsState = atom<ColorPaintingRequestParams>({
   key: RECOIL_ATOM_KEYS.COLOR_PAINTING_PARAMS,
   default: {
     num: 1,
-    controlNetStrength: 0.6,
+    controlNetStrength: 1.0,
     loraModel: null,
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,

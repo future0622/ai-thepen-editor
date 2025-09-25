@@ -4,8 +4,8 @@ import type { JobStatusResponse } from "../types/jobTypes";
 import type {
   ChangeBackgroundAngleRequestParams,
   CharaGeneratingRequestParams,
-  ColorPaintingRequestParams,
   CharaTrainingRequestParams,
+  ColorPaintingRequestParams,
   CropRequestParams,
   FaceExpressionRequestParams,
   FaceInpaintRequestParams,
@@ -475,7 +475,7 @@ export const AIProcessRequest = {
     imageFile: File,
     requestParams: ColorPaintingRequestParams,
     croppedArea: [number, number, number, number] | null,
-  ): Promise<{ images: Blob[]; config: string; referencedColored: string; areasOnly: string }> {
+  ): Promise<{ images: Blob[]; config: string; referencedColored: string[]; areasOnly: string[] }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for color painting");
 
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
@@ -518,8 +518,8 @@ export const AIProcessRequest = {
     const content = await zip.loadAsync(zipBlob);
     const imageFiles: Blob[] = [];
     let configJson = "";
-    let referencedColoredUrl = "";
-    let areasOnlyUrl = "";
+    let referencedColoredUrl = [];
+    let areasOnlyUrl = [];
 
     for (const fileName in content.files) {
       if (fileName.includes("config")) {
@@ -530,12 +530,12 @@ export const AIProcessRequest = {
       } else if (fileName.includes("reference_colored")) {
         const file = content.files[fileName];
         const imageBlob = await file.async("blob");
-        referencedColoredUrl = URL.createObjectURL(imageBlob);
+        referencedColoredUrl.push(URL.createObjectURL(imageBlob));
         imageFiles.push(imageBlob);
       } else if (fileName.includes("areas_only")) {
         const file = content.files[fileName];
         const imageBlob = await file.async("blob");
-        areasOnlyUrl = URL.createObjectURL(imageBlob);
+        areasOnlyUrl.push(URL.createObjectURL(imageBlob));
       } else {
         const file = content.files[fileName];
         const imageBlob = await file.async("blob");
