@@ -132,14 +132,7 @@ const FaceExpressionToolContent = () => {
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
           <Typography>対象画像</Typography>
-          {currentInputImage?.url && (
-            <ImageCanvas
-              imageUrl={currentInputImage.url}
-              mouseDownAction={() => {}}
-              mouseMoveAction={() => {}}
-              mouseUpAction={() => {}}
-            />
-          )}
+          {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
