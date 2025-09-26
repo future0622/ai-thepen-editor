@@ -220,7 +220,7 @@ async def job_status(user_id: str) -> JobStatusResponse:
 
             # 72 時間超えなら skip
             created_at = datetime.strptime(job_order.created_at, "%Y-%m-%d %H:%M:%S").astimezone(ZoneInfo("Asia/Tokyo"))
-            if (now - created_at).seconds > 259200:
+            if (now - created_at).total_seconds() > 259200:
                 continue
 
             job_orders.append(job_order)
