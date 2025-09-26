@@ -195,7 +195,7 @@ const InputImageCanvas = forwardRef<
     const handleZoomIn = () => {
       setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale * ZOOM_RATE));
     };
-  
+
     const handlePanning = () => {
       setIsPanning(!isPanning);
     };
