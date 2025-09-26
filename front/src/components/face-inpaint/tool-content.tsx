@@ -1,11 +1,5 @@
-import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
-import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
-import ZoomOutOutlinedIcon from "@mui/icons-material/ZoomOutOutlined";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import Konva from "konva";
 import { useRef, useState } from "react";
@@ -13,7 +7,6 @@ import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
-import { computeCanvasUiState } from "../../states/canvas-functions";
 import {
   accessTokenState,
   canvasUiState,
@@ -25,7 +18,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { DEFAULT_MAX_PROGRESS, EditorMenu, ZOOM_RATE } from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
@@ -244,20 +237,6 @@ const FaceInpaintToolContent = () => {
     }));
   };
 
-  const handleZoomOut = () => {
-    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale / ZOOM_RATE));
-  };
-  const handleZoomIn = () => {
-    setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale * ZOOM_RATE));
-  };
-
-  const handlePanning = () => {
-    setCanvasState((prev) => ({
-      ...prev,
-      isPanning: !prev.isPanning,
-    }));
-  };
-
   return (
     <Fragment>
       <Grid container>
@@ -276,41 +255,6 @@ const FaceInpaintToolContent = () => {
         <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
-        {currentInputImage?.url && (
-          <Grid item xs={12}>
-            <Box display={"flex"} alignItems={"center"} flexDirection={"row"}>
-              <Tooltip title="画像を縮小します">
-                <IconButton size="small" onClick={handleZoomOut}>
-                  <ZoomOutOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-
-              <Typography variant="subtitle2" component="div" align="center">
-                {Math.floor(canvasState.stageScale * 100)}%
-              </Typography>
-              <Tooltip title="画像を拡大します">
-                <IconButton size="small" onClick={handleZoomIn}>
-                  <ZoomInOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="位置を調整します">
-                <IconButton
-                  size="small"
-                  onClick={handlePanning}
-                  sx={{
-                    backgroundColor: canvasState.isPanning ? "#1976d2" : "transparent",
-                    color: canvasState.isPanning ? "white" : "#666666",
-                    "&:hover": {
-                      backgroundColor: canvasState.isPanning ? "#1565c0" : "rgba(255, 255, 255, 0.08)",
-                    },
-                  }}
-                >
-                  <PanToolOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Grid>
-        )}
         <Grid item xs={6} container>
           <Grid item xs={6}>
             <Typography>対象画像</Typography>

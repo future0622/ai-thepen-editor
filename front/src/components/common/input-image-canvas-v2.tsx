@@ -1,12 +1,14 @@
-import Box from "@mui/material/Box";
+import { PanToolOutlined, ZoomInOutlined, ZoomOutOutlined } from "@mui/icons-material";
+import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Circle, Image, Layer, Rect, Stage } from "react-konva";
 import { useRecoilState } from "recoil";
 import useImage from "use-image";
+import { computeCanvasUiState } from "../../states/canvas-functions";
 import { canvasUiState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, CropTargetRect } from "../../types/const";
+import { CANVAS_BACKGROUND_COLOR, CropTargetRect, ZOOM_RATE } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 
 const BLUE_RGBA = [0, 0, 255, 1];
@@ -60,6 +62,7 @@ const InputImageCanvas = forwardRef<
     const [isDrawing, setIsDrawing] = useState(false);
     const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
     const [isHovering, setIsHovering] = useState(false);
+    const [isPanning, setIsPanning] = useState(false);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
     useEffect(() => {
@@ -120,12 +123,20 @@ const InputImageCanvas = forwardRef<
       if (!stage) return;
       const pos = stage.getPointerPosition();
       if (!pos) return;
-      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
-      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
-      mouseDownAction?.(
-        (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
-        (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
-      );
+      if (isPanning) {
+        setCanvasState((prev) => ({
+          ...prev,
+          isPanning: true,
+          dragStartPosition: { x: pos.x - stage.x(), y: pos.y - stage.y() },
+        }));
+      } else {
+        const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+        const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+        mouseDownAction?.(
+          (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
+          (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
+        );
+      }
     };
 
     const handleMouseMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
@@ -136,7 +147,12 @@ const InputImageCanvas = forwardRef<
       const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
       const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
       setCursorPosition({ x: adjustedX, y: adjustedY });
-      if (isDrawing) {
+      if (canvasState.isPanning) {
+        setCanvasState((prev) => ({
+          ...prev,
+          stagePosition: { x: pos.x - prev.dragStartPosition.x, y: pos.y - prev.dragStartPosition.y },
+        }));
+      } else if (isDrawing) {
         mouseMoveAction?.(
           (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
           (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
@@ -149,12 +165,19 @@ const InputImageCanvas = forwardRef<
       if (!stage) return;
       const pos = stage.getPointerPosition();
       if (!pos) return;
-      const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
-      const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
-      mouseUpAction?.(
-        (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
-        (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
-      );
+      if (canvasState.isPanning) {
+        setCanvasState((prev) => ({
+          ...prev,
+          isPanning: false,
+        }));
+      } else {
+        const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+        const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+        mouseUpAction?.(
+          (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
+          (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
+        );
+      }
       setIsDrawing(false);
     };
 
@@ -166,69 +189,112 @@ const InputImageCanvas = forwardRef<
       setIsHovering(false);
     };
 
-    return (
-      <Box
-        height={"60vh"}
-        width={"100%"}
-        style={{
-          border: "1px solid lightgray",
-          backgroundColor: CANVAS_BACKGROUND_COLOR,
-        }}
-        ref={containerRef}
-      >
-        <Stage
-          ref={stageRef}
-          scaleX={canvasState.stageScale}
-          scaleY={canvasState.stageScale}
-          width={stageSize.width}
-          x={canvasState.stagePosition.x}
-          y={canvasState.stagePosition.y}
-          height={stageSize.height}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onTouchStart={handleMouseDown}
-          onTouchMove={handleMouseMove}
-          onTouchEnd={handleMouseUp}
-        >
-          <Layer
-            ref={layerRef}
-            x={canvasState.imagePosition.x}
-            y={canvasState.imagePosition.y}
-            scaleX={canvasState.imageScale}
-            scaleY={canvasState.imageScale}
-          >
-            <Image id="image-node" image={image} />
-            {children}
-          </Layer>
+    const handleZoomOut = () => {
+      setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale / ZOOM_RATE));
+    };
+    const handleZoomIn = () => {
+      setCanvasState((prev) => computeCanvasUiState(prev, prev.stageScale * ZOOM_RATE));
+    };
+  
+    const handlePanning = () => {
+      setIsPanning(!isPanning);
+    };
 
-          {/* Hover Layer */}
-          <Layer>
-            {cropRect && (
-              <Rect
-                x={cropRect.x * canvasState.imageScale + canvasState.imagePosition.x}
-                y={cropRect.y * canvasState.imageScale + canvasState.imagePosition.y}
-                width={cropRect.width * canvasState.imageScale}
-                height={cropRect.height * canvasState.imageScale}
-                stroke={`rgba(${BLUE_RGBA.join(",")})`}
-                fill={DrawUtil.getOpacifiedColor(BLUE_RGBA, 0.3)}
-                strokeWidth={2}
-              />
-            )}
-            {isHovering && useHoverCircle && lineWidth && !canvasState.isPanning && (
-              <Circle
-                x={cursorPosition.x}
-                y={cursorPosition.y}
-                radius={(lineWidth * canvasState.imageScale) / 2}
-                stroke="black"
-                fill={isPenMode ? "black" : undefined}
-                strokeWidth={1}
-              />
-            )}
-          </Layer>
-        </Stage>
+    return (
+      <Box display="flex" flexDirection="column" gap={2}>
+        <Box display="flex" alignItems="center">
+          <Tooltip title="画像を縮小します">
+            <IconButton size="small" onClick={handleZoomOut}>
+              <ZoomOutOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Typography variant="subtitle2" component="div" align="center">
+            {Math.floor(canvasState.stageScale * 100)}%
+          </Typography>
+          <Tooltip title="画像を拡大します">
+            <IconButton size="small" onClick={handleZoomIn}>
+              <ZoomInOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="位置を調整します">
+            <IconButton
+              size="small"
+              onClick={handlePanning}
+              sx={{
+                backgroundColor: isPanning ? "#1976d2" : "transparent",
+                color: isPanning ? "white" : "#666666",
+                "&:hover": {
+                  backgroundColor: isPanning ? "#1565c0" : "rgba(255, 255, 255, 0.08)",
+                },
+              }}
+            >
+              <PanToolOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Box>
+        <Box
+          height={"60vh"}
+          width={"100%"}
+          style={{
+            border: "1px solid lightgray",
+            backgroundColor: CANVAS_BACKGROUND_COLOR,
+          }}
+          ref={containerRef}
+        >
+          <Stage
+            ref={stageRef}
+            scaleX={canvasState.stageScale}
+            scaleY={canvasState.stageScale}
+            width={stageSize.width}
+            x={canvasState.stagePosition.x}
+            y={canvasState.stagePosition.y}
+            height={stageSize.height}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onTouchStart={handleMouseDown}
+            onTouchMove={handleMouseMove}
+            onTouchEnd={handleMouseUp}
+          >
+            <Layer
+              ref={layerRef}
+              x={canvasState.imagePosition.x}
+              y={canvasState.imagePosition.y}
+              scaleX={canvasState.imageScale}
+              scaleY={canvasState.imageScale}
+            >
+              <Image id="image-node" image={image} />
+              {children}
+            </Layer>
+
+            {/* Hover Layer */}
+            <Layer>
+              {cropRect && (
+                <Rect
+                  x={cropRect.x * canvasState.imageScale + canvasState.imagePosition.x}
+                  y={cropRect.y * canvasState.imageScale + canvasState.imagePosition.y}
+                  width={cropRect.width * canvasState.imageScale}
+                  height={cropRect.height * canvasState.imageScale}
+                  stroke={`rgba(${BLUE_RGBA.join(",")})`}
+                  fill={DrawUtil.getOpacifiedColor(BLUE_RGBA, 0.3)}
+                  strokeWidth={2}
+                />
+              )}
+              {isHovering && useHoverCircle && lineWidth && !isPanning && (
+                <Circle
+                  x={cursorPosition.x}
+                  y={cursorPosition.y}
+                  radius={(lineWidth * canvasState.imageScale) / 2}
+                  stroke="black"
+                  fill={isPenMode ? "black" : undefined}
+                  strokeWidth={1}
+                />
+              )}
+            </Layer>
+          </Stage>
+        </Box>
       </Box>
     );
   },
