@@ -1,14 +1,12 @@
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import Konva from "konva";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
-  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   minorAdjustParamsState,
@@ -17,7 +15,6 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
-import { DrawUtil } from "../../utils/draw-util";
 import { FileUtil } from "../../utils/file-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
@@ -40,7 +37,6 @@ const MinorAdjustToolContent = () => {
   const [confirmedMinorAdjustTargetLines, setConfirmedMinorAdjustTargetLines] = useState<
     { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]
   >([]); // points: [x1,y1,x2,y2...]
-  const canvasState = useRecoilValue(canvasUiState);
 
   const isCanceledRef = useRef(false);
   useKeyDownListener(
@@ -53,46 +49,19 @@ const MinorAdjustToolContent = () => {
     },
   );
 
-  const renderStage = (newMinorAdjustTargetLines: { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]) => {
+  const renderStage = () => {
     if (!inputImageCanvasRef.current || !currentInputImage) return;
     const { stageRef, layerRef } = inputImageCanvasRef.current;
     if (!stageRef.current || !layerRef.current) return;
-    const img = new window.Image();
-    img.src = currentInputImage.url;
-    const tempStage = DrawUtil.createTempStage(img.width, img.height);
-
-    const originalLayer = layerRef.current;
-    const clonedLayer = originalLayer.clone();
-    const imageNode = clonedLayer.findOne("#image-node");
-    if (imageNode) {
-      imageNode.scale({ x: 1, y: 1 });
-      imageNode.position({ x: 0, y: 0 });
-    }
-    // clonedLayerからScale元のLine Layerを削除
-    const lineNodes = clonedLayer.find("Line");
-    for (const lineNode of lineNodes) {
-      lineNode.destroy();
-    }
-    for (const line of newMinorAdjustTargetLines) {
-      const scaledPoints = DrawUtil.getScaledXYPointsFromImageScale(
-        line.points,
-        canvasState.imagePosition,
-        canvasState.imageScale,
-      );
-
-      const lineNode = new Konva.Line({
-        points: scaledPoints,
-        stroke: line.mode === MinorAdjustMode.pen ? "black" : "white",
-        strokeWidth: line.lineWidth / canvasState.imageScale,
-        lineCap: "round",
-        lineJoin: "round",
-      });
-      clonedLayer.add(lineNode);
-    }
-    tempStage.add(clonedLayer);
-    const dataURL = tempStage.toDataURL();
-    if (!setStageUrl) return;
-    setStageUrl(dataURL);
+    const clonedStage = stageRef.current.clone();
+    const image = new window.Image();
+    image.src = currentInputImage.url;
+    clonedStage.size({ width: image.width, height: image.height });
+    const imageLayer = clonedStage.findOne("#image-layer");
+    imageLayer?.position({ x: 0, y: 0 });
+    imageLayer?.scale({ x: 1, y: 1 });
+    const dataURL = clonedStage.toDataURL();
+    setStageUrl?.(dataURL);
   };
 
   const undo = () => {
@@ -101,7 +70,7 @@ const MinorAdjustToolContent = () => {
     const newConfirmedMinorAdjustTargetLines = [...confirmedMinorAdjustTargetLines];
     newConfirmedMinorAdjustTargetLines.pop();
     setConfirmedMinorAdjustTargetLines(newConfirmedMinorAdjustTargetLines);
-    renderStage(newConfirmedMinorAdjustTargetLines);
+    renderStage();
   };
 
   const handleOperateMinorAdjust = async () => {
@@ -190,7 +159,7 @@ const MinorAdjustToolContent = () => {
 
     setCurrentMinorAdjustPenTargetLines([]);
     setCurrentMinorAdjustEraserTargetLines([]);
-    renderStage(newMinorAdjustTargetLines);
+    renderStage();
   };
 
   return (
