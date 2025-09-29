@@ -4,6 +4,7 @@ on:
     tags:
       - "v*"
       - "!v*-skip-deployment"
+  workflow_dispatch:
 jobs:
   deploy-api:
     runs-on: ubuntu-latest
