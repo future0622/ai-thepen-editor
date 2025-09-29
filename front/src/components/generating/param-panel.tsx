@@ -129,8 +129,8 @@ const GeneratingParamPanel = () => {
           <Grid item xs={12}>
             <Box display="flex" alignItems="center" gap={1}>
               <Typography variant="body1">ネームに近づける →</Typography>
-              <Tooltip 
-                title="ネームに近づける度合いを調整できます。デフォルト値6（推奨）・数値を上げる → 読み込んだネームに近い仕上がり・数値を下げる → AI学習したキャラクターデザインに近い仕上がり" 
+              <Tooltip
+                title="ネームに近づける度合いを調整できます。デフォルト値6（推奨）・数値を上げる → 読み込んだネームに近い仕上がり・数値を下げる → AI学習したキャラクターデザインに近い仕上がり"
                 arrow
                 enterDelay={300}
               >
@@ -176,8 +176,8 @@ const GeneratingParamPanel = () => {
               >
                 必須リクエスト
               </Button>
-              <Tooltip 
-                title="キャラクターを正しく生成するために必要な情報を指定します。（例：構図、キャラクターの目線、特徴タグなど）" 
+              <Tooltip
+                title="キャラクターを正しく生成するために必要な情報を指定します。（例：構図、キャラクターの目線、特徴タグなど）"
                 arrow
                 enterDelay={300}
               >
@@ -232,8 +232,8 @@ const GeneratingParamPanel = () => {
                   }
                   label="日本語モード"
                 />
-                <Tooltip 
-                  title="日本語での入力が可能です。文章形式でも、単語を区切って入力しても認識されます。例：・ブレザーを着た悲しんでいる男性・ブレザー、悲しい、男性" 
+                <Tooltip
+                  title="日本語での入力が可能です。文章形式でも、単語を区切って入力しても認識されます。例：・ブレザーを着た悲しんでいる男性・ブレザー、悲しい、男性"
                   arrow
                   enterDelay={300}
                 >
@@ -255,8 +255,8 @@ const GeneratingParamPanel = () => {
                 }
                 label={"線の太さ自動調整モード"}
               />
-              <Tooltip 
-                title="CLIP STUDIOに仕上がりデータを配置する際、コマのサイズに合わせて線の太さを自動調整します。" 
+              <Tooltip
+                title="CLIP STUDIOに仕上がりデータを配置する際、コマのサイズに合わせて線の太さを自動調整します。"
                 arrow
                 enterDelay={300}
               >
@@ -314,8 +314,8 @@ const GeneratingParamPanel = () => {
               <Grid item xs={12}>
                 <Box display="flex" alignItems="center" gap={1}>
                   <Typography variant="body1">キャラクターに近づける →</Typography>
-                  <Tooltip 
-                    title="AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）" 
+                  <Tooltip
+                    title="AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）"
                     arrow
                     enterDelay={300}
                   >
@@ -340,8 +340,8 @@ const GeneratingParamPanel = () => {
                     value={generatingParams.seedValue}
                     variant="outlined"
                   />
-                  <Tooltip 
-                    title="生成結果に変化をつけるための値です。同じプロンプトでも、シード値を変えると異なる結果が得られます。同じ値なら同じ結果を再現できます。" 
+                  <Tooltip
+                    title="生成結果に変化をつけるための値です。同じプロンプトでも、シード値を変えると異なる結果が得られます。同じ値なら同じ結果を再現できます。"
                     arrow
                     enterDelay={300}
                   >
@@ -361,8 +361,8 @@ const GeneratingParamPanel = () => {
                     value={generatingParams.negativePrompt}
                     variant="outlined"
                   />
-                  <Tooltip 
-                    title="生成してほしくない要素があれば、ここに英語でワードを追加して下さい。" 
+                  <Tooltip
+                    title="生成してほしくない要素があれば、ここに英語でワードを追加して下さい。"
                     arrow
                     enterDelay={300}
                   >

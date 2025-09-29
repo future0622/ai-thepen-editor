@@ -230,8 +230,8 @@ const RequiredRequestDialog = ({
             <Typography variant="subtitle1" mb={1}>
               特徴タグ：
             </Typography>
-            <Tooltip 
-              title="AI学習時に設定したキャラクターデザインの特徴的な要素です。AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）" 
+            <Tooltip
+              title="AI学習時に設定したキャラクターデザインの特徴的な要素です。AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）"
               arrow
               enterDelay={300}
             >
