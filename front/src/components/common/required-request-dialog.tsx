@@ -98,9 +98,7 @@ const RequiredRequestDialog = ({
       ...OFTEN_USE_PROMPT_SET.composition,
       ...OFTEN_USE_PROMPT_SET.mouth,
     ];
-    const filteredPrompts = generatingParams.oftenUsePrompts.filter(
-      (prompt: string) => !basicTags.includes(prompt)
-    );
+    const filteredPrompts = generatingParams.oftenUsePrompts.filter((prompt: string) => !basicTags.includes(prompt));
     setGeneratingParams((prev: any) => ({ ...prev, oftenUsePrompts: filteredPrompts }));
     setTimeout(() => {
       if (dialogContentRef.current) {
@@ -188,20 +186,10 @@ const RequiredRequestDialog = ({
               基本タグ：
             </Typography>
             <Box display="flex" gap={1}>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={handleBasicTagsSelectAll}
-                sx={{ fontSize: "0.75rem" }}
-              >
+              <Button size="small" variant="outlined" onClick={handleBasicTagsSelectAll} sx={{ fontSize: "0.75rem" }}>
                 全選択
               </Button>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={handleBasicTagsDeselectAll}
-                sx={{ fontSize: "0.75rem" }}
-              >
+              <Button size="small" variant="outlined" onClick={handleBasicTagsDeselectAll} sx={{ fontSize: "0.75rem" }}>
                 全解除
               </Button>
             </Box>
@@ -219,7 +207,7 @@ const RequiredRequestDialog = ({
                   label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
                   onClick={() => {
                     const event = {
-                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) },
                     } as React.ChangeEvent<HTMLInputElement>;
                     handlePromptSetChangeWithScroll(event);
                   }}
@@ -250,7 +238,7 @@ const RequiredRequestDialog = ({
                   label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
                   onClick={() => {
                     const event = {
-                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) },
                     } as React.ChangeEvent<HTMLInputElement>;
                     handlePromptSetChangeWithScroll(event);
                   }}
@@ -281,7 +269,7 @@ const RequiredRequestDialog = ({
                   label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
                   onClick={() => {
                     const event = {
-                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) },
                     } as React.ChangeEvent<HTMLInputElement>;
                     handlePromptSetChangeWithScroll(event);
                   }}
@@ -312,7 +300,7 @@ const RequiredRequestDialog = ({
                   label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
                   onClick={() => {
                     const event = {
-                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) },
                     } as React.ChangeEvent<HTMLInputElement>;
                     handlePromptSetChangeWithScroll(event);
                   }}
@@ -339,20 +327,10 @@ const RequiredRequestDialog = ({
               特徴タグ：
             </Typography>
             <Box display="flex" gap={1}>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={handleFeatureTagsSelectAll}
-                sx={{ fontSize: "0.75rem" }}
-              >
+              <Button size="small" variant="outlined" onClick={handleFeatureTagsSelectAll} sx={{ fontSize: "0.75rem" }}>
                 全選択
               </Button>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={handleFeatureTagsDeselectAll}
-                sx={{ fontSize: "0.75rem" }}
-              >
+              <Button size="small" variant="outlined" onClick={handleFeatureTagsDeselectAll} sx={{ fontSize: "0.75rem" }}>
                 全解除
               </Button>
             </Box>
