@@ -53,14 +53,29 @@ const MinorAdjustParamPanel = () => {
           </FormControl>
         </Grid>
         <Grid item xs={12} px={1} margin={"0 auto"}>
-          <Typography>ペンの太さ {minorAdjustParams.currentLineWidth}px</Typography>
+          <Typography>消しゴムの太さ {minorAdjustParams.eraserLineWidth}px</Typography>
           <Slider
-            name={"currentLineWidth"}
+            name={"eraserLineWidth"}
             onChange={handleInputChange}
             step={1}
             min={1}
             max={80}
-            value={minorAdjustParams.currentLineWidth}
+            value={minorAdjustParams.eraserLineWidth}
+            marks={[
+              { value: 1, label: "1" },
+              { value: 80, label: "80" },
+            ]}
+          />
+        </Grid>
+        <Grid item xs={12} px={1} margin={"0 auto"}>
+          <Typography>ペンの太さ {minorAdjustParams.penLineWidth}px</Typography>
+          <Slider
+            name={"penLineWidth"}
+            onChange={handleInputChange}
+            step={1}
+            min={1}
+            max={80}
+            value={minorAdjustParams.penLineWidth}
             marks={[
               { value: 1, label: "1" },
               { value: 80, label: "80" },

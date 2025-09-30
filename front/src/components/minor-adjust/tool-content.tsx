@@ -182,9 +182,12 @@ const MinorAdjustToolContent = () => {
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
         : currentMinorAdjustPenTargetLines;
+    const lineWidth = minorAdjustParams.mode === MinorAdjustMode.eraser 
+      ? minorAdjustParams.eraserLineWidth 
+      : minorAdjustParams.penLineWidth;
     const newMinorAdjustTargetLines = [
       ...confirmedMinorAdjustTargetLines,
-      { points: currentMinorAdustPoints, lineWidth: minorAdjustParams.currentLineWidth, mode: minorAdjustParams.mode },
+      { points: currentMinorAdustPoints, lineWidth: lineWidth, mode: minorAdjustParams.mode },
     ];
     setConfirmedMinorAdjustTargetLines(newMinorAdjustTargetLines);
 
@@ -212,7 +215,7 @@ const MinorAdjustToolContent = () => {
               mouseMoveAction={drawOnMouseMove}
               mouseUpAction={confirmOnMouseUp}
               useHoverCircle
-              lineWidth={minorAdjustParams.currentLineWidth}
+              lineWidth={minorAdjustParams.mode === MinorAdjustMode.eraser ? minorAdjustParams.eraserLineWidth : minorAdjustParams.penLineWidth}
               isPenMode={minorAdjustParams.mode === "pen"}
             >
               {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
@@ -229,7 +232,7 @@ const MinorAdjustToolContent = () => {
                 <Line
                   points={currentMinorAdjustEraserTargetLines}
                   stroke={"white"}
-                  strokeWidth={minorAdjustParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.eraserLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
@@ -238,7 +241,7 @@ const MinorAdjustToolContent = () => {
                 <Line
                   points={currentMinorAdjustPenTargetLines}
                   stroke={"black"}
-                  strokeWidth={minorAdjustParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.penLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
