@@ -330,7 +330,12 @@ const RequiredRequestDialog = ({
               <Button size="small" variant="outlined" onClick={handleFeatureTagsSelectAll} sx={{ fontSize: "0.75rem" }}>
                 全選択
               </Button>
-              <Button size="small" variant="outlined" onClick={handleFeatureTagsDeselectAll} sx={{ fontSize: "0.75rem" }}>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleFeatureTagsDeselectAll}
+                sx={{ fontSize: "0.75rem" }}
+              >
                 全解除
               </Button>
             </Box>
