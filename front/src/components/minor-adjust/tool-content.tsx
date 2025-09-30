@@ -182,9 +182,10 @@ const MinorAdjustToolContent = () => {
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
         : currentMinorAdjustPenTargetLines;
-    const lineWidth = minorAdjustParams.mode === MinorAdjustMode.eraser 
-      ? minorAdjustParams.eraserLineWidth 
-      : minorAdjustParams.penLineWidth;
+    const lineWidth =
+      minorAdjustParams.mode === MinorAdjustMode.eraser 
+        ? minorAdjustParams.eraserLineWidth 
+        : minorAdjustParams.penLineWidth;
     const newMinorAdjustTargetLines = [
       ...confirmedMinorAdjustTargetLines,
       { points: currentMinorAdustPoints, lineWidth: lineWidth, mode: minorAdjustParams.mode },
@@ -215,7 +216,11 @@ const MinorAdjustToolContent = () => {
               mouseMoveAction={drawOnMouseMove}
               mouseUpAction={confirmOnMouseUp}
               useHoverCircle
-              lineWidth={minorAdjustParams.mode === MinorAdjustMode.eraser ? minorAdjustParams.eraserLineWidth : minorAdjustParams.penLineWidth}
+              lineWidth={
+                minorAdjustParams.mode === MinorAdjustMode.eraser
+                  ? minorAdjustParams.eraserLineWidth
+                  : minorAdjustParams.penLineWidth
+              }
               isPenMode={minorAdjustParams.mode === "pen"}
             >
               {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
