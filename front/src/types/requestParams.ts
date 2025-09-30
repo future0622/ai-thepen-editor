@@ -175,6 +175,22 @@ export type ChangeBackgroundAngleRequestParams = {
   num: number;
 };
 
+export type PaintingRequestParams = {
+  controlNetModel: GeneratingControlNetModelOptions;
+  controlNetStrength: number; // 0-1
+  loraModel: AvailableModelVO | null;
+  loraStrength: number; // 0-1
+  seedValue: number; // default: 1000000000
+  num: number;
+  prompt: string;
+  negativePrompt: string;
+  oftenUsePrompts: string[];
+  featureTags: string[]; // 特徴タグ
+  placeInPanel: boolean;
+  boldness: number; // -4~4
+  NL_mode: boolean; // NLモードを使用するか
+};
+
 export type CharaTrainingRequestParams = {
   trainingBaseModel: LoRaTrainingModelOptions;
   outputName: string;

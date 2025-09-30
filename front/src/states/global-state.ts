@@ -29,6 +29,7 @@ import type {
   GeneratingRequestParams,
   ImageSearchRequestParams,
   MinorAdjustParams,
+  PaintingRequestParams,
   PoseExtractionRequestParams,
   TaggingRequestParams,
   UpscaleRequestParams,
@@ -263,6 +264,37 @@ export const colorPaintingProcessState = atom<OperationProcessVO>({
 
 export const colorPaintingFeatureTagOptionsState = atom<string[]>({
   key: RECOIL_ATOM_KEYS.COLOR_PAINTING_FEATURE_TAG_OPTIONS,
+  default: [],
+});
+
+// 着彩機能
+export const paintingParamsState = atom<PaintingRequestParams>({
+  key: RECOIL_ATOM_KEYS.PAINTING_PARAMS,
+  default: {
+    controlNetModel: GeneratingControlNetModelOptions.name2lineart_v2_0,
+    controlNetStrength: 0.6,
+    loraModel: null,
+    loraStrength: 1,
+    seedValue: DEFAULT_SEED_VALUE,
+    num: 1,
+    prompt: "",
+    negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
+    featureTags: [],
+    oftenUsePrompts: [],
+    placeInPanel: true,
+    boldness: 0,
+    NL_mode: false, // NLモードを使用するか
+  },
+});
+export const paintingProcessState = atom<OperationProcessVO>({
+  key: RECOIL_ATOM_KEYS.PAINTING_PROCESS,
+  default: {
+    progress: 0,
+    isSubmitting: false,
+  },
+});
+export const paintingFeatureTagOptionsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.PAINTING_FEATURE_TAG_OPTIONS,
   default: [],
 });
 

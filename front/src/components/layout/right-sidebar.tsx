@@ -170,6 +170,12 @@ const RightSidebar: FC = () => {
         const imageBlob = await response.blob();
         zip.file("areas_only.png", imageBlob);
       }
+    } else if (history.operation === EditorMenu.painting) {
+      const config = history.config;
+      if (config) {
+        const jsonString = JSON.stringify(config, null, 2);
+        zip.file("config_generating.json", jsonString);
+      }
     }
     // For non-admin users, download image directly
     if (userTeam !== "admin" && userTeam !== "cmam") {

@@ -13,5 +13,6 @@ export type AvailableModelVO = {
     title_order: number;
     feature_tags: string[]; // 特徴タグ
     color_palette: string[]; // カラーパレット
+    painting: boolean; // 着彩モデルかどうか
   };
 };

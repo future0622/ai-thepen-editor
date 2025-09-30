@@ -51,6 +51,7 @@ export enum EditorMenu {
   // sub
   imageSearch = "imageSearch",
   colorPainting = "colorPainting",
+  painting = "painting",
   tag = "tag",
   fill = "fill",
   faceExpression = "faceExpression",
@@ -67,6 +68,7 @@ export const EditorMenuLabel = new Map<EditorMenu, string>([
   [EditorMenu.fill, "画像修正"],
   [EditorMenu.imageSearch, "ストック画像検索"],
   [EditorMenu.colorPainting, "下塗り"],
+  [EditorMenu.painting, "着彩"],
   [EditorMenu.tag, "タグ付け"],
   [EditorMenu.generate, "オートペン入れ（全体）"],
   [EditorMenu.faceInpaint, "オートペン入れ（部分）"],
@@ -297,10 +299,10 @@ export const convertAvailableModelsToLoRaModelGroups = (
           model.params.color_palette.length > 0 &&
           !model.params.color_palette.includes("no_color_palette");
         if (hasColorPalette) return true;
-      } /*else if (filterOptions.painting === true) {
-        const isPainting = model.params.painting
+      } else if (filterOptions.painting === true) {
+        const isPainting = model.params.painting;
         if (isPainting) return true;
-      }*/
+      }
       return false;
     });
   } else {

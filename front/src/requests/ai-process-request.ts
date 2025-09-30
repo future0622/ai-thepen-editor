@@ -13,6 +13,7 @@ import type {
   GenerateBackgroundRequestParams,
   GeneratingRequestParams,
   ImageSearchRequestParams,
+  PaintingRequestParams,
   PoseExtractionRequestParams,
   TaggingRequestParams,
   UpscaleRequestParams,
@@ -173,6 +174,61 @@ export const AIProcessRequest = {
     }
     return { images: imageFiles, config: configJson };
   },
+
+  async painting(
+    accessToken: string,
+    imageFile: File,
+    requestParams: PaintingRequestParams,
+    croppedArea: [number, number, number, number] | null,
+  ): Promise<{ images: Blob[]; config: string }> {
+    if (!requestParams.loraModel) throw new Error("Lora model is required for painting");
+    const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
+    // shouldersをfaceに統合
+    const oftenUsePrompts = [
+      ...new Set(requestParams.oftenUsePrompts.map((prompt) => (prompt === "shoulders" ? "face" : prompt))),
+    ];
+    const defaultTags = [requestParams.loraModel.params.trigger_words, ...oftenUsePrompts, ...requestParams.featureTags]
+      .filter(Boolean)
+      .join(", ");
+    const formData = new FormData();
+    formData.append("upload_file", imageFile);
+    formData.append("control_net_model", requestParams.controlNetModel);
+    formData.append("control_net_strength", requestParams.controlNetStrength.toString());
+    formData.append("lora_strength", requestParams.loraStrength.toString());
+    formData.append("seed_value", requestParams.seedValue.toString());
+    formData.append("num", requestParams.num.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("negative_prompt", requestParams.negativePrompt);
+    formData.append("place_in_panel", requestParams.placeInPanel.toString());
+    formData.append("boldness", requestParams.boldness.toString());
+    formData.append("lora_file_name", requestParams.loraModel.file_name);
+    formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
+    formData.append("default_tags", defaultTags);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
+    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
+    const response = await axios.post<Blob>("/operate/painting", formData).catch(() => {
+      throw new Error("Failed to painting");
+    });
+    const zipBlob = response.data;
+    const zip = new JSZip();
+    const content = await zip.loadAsync(zipBlob);
+    const imageFiles: Blob[] = [];
+    let configJson = "";
+    for (const fileName in content.files) {
+      if (fileName.includes("config")) {
+        const jsonData = await zip.file(fileName)?.async("string");
+        if (jsonData) {
+          configJson = JSON.parse(jsonData);
+        }
+      } else {
+        const file = content.files[fileName];
+        const imageBlob = await file.async("blob");
+        imageFiles.push(imageBlob);
+      }
+    }
+    return { images: imageFiles, config: configJson };
+  },
+
   async faceInpaint(
     accessToken: string,
     imageFile: File,
