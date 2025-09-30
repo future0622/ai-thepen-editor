@@ -200,7 +200,7 @@ const MinorAdjustToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>消しゴム又はペンを選択し、太さを調節した後、ネームを修正してください</Typography>
+          <Typography width={"100%"}>消しゴム又はペンを選択し、ネームを修正してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>
