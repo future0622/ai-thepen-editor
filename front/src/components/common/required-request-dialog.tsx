@@ -1,14 +1,12 @@
-import { Button } from "@mui/material";
+import { Button, Chip } from "@mui/material";
 import Box from "@mui/material/Box";
-import Checkbox from "@mui/material/Checkbox";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { OFTEN_USE_PROMPT_SET, OFTEN_USE_PROMPT_SET_LABELS } from "../../types/const";
 
 interface RequiredRequestDialogProps {
@@ -66,6 +64,50 @@ const RequiredRequestDialog = ({
     },
     [generatingParams.featureTags, setGeneratingParams],
   );
+
+  const handleFeatureTagsSelectAll = useCallback(() => {
+    setGeneratingParams((prev: any) => ({ ...prev, featureTags: featureTagOptions }));
+  }, [setGeneratingParams, featureTagOptions]);
+
+  const handleFeatureTagsDeselectAll = useCallback(() => {
+    setGeneratingParams((prev: any) => ({ ...prev, featureTags: [] }));
+  }, [setGeneratingParams]);
+
+  // 基本タグの全選択/全解除
+  const handleBasicTagsSelectAll = useCallback(() => {
+    const scrollTop = dialogContentRef.current?.scrollTop || 0;
+    const allBasicTags = [
+      ...OFTEN_USE_PROMPT_SET.angle,
+      ...OFTEN_USE_PROMPT_SET.perspective,
+      ...OFTEN_USE_PROMPT_SET.composition,
+      ...OFTEN_USE_PROMPT_SET.mouth,
+    ];
+    setGeneratingParams((prev: any) => ({ ...prev, oftenUsePrompts: allBasicTags }));
+    setTimeout(() => {
+      if (dialogContentRef.current) {
+        dialogContentRef.current.scrollTop = scrollTop;
+      }
+    }, 0);
+  }, [setGeneratingParams]);
+
+  const handleBasicTagsDeselectAll = useCallback(() => {
+    const scrollTop = dialogContentRef.current?.scrollTop || 0;
+    const basicTags = [
+      ...OFTEN_USE_PROMPT_SET.angle,
+      ...OFTEN_USE_PROMPT_SET.perspective,
+      ...OFTEN_USE_PROMPT_SET.composition,
+      ...OFTEN_USE_PROMPT_SET.mouth,
+    ];
+    const filteredPrompts = generatingParams.oftenUsePrompts.filter(
+      (prompt: string) => !basicTags.includes(prompt)
+    );
+    setGeneratingParams((prev: any) => ({ ...prev, oftenUsePrompts: filteredPrompts }));
+    setTimeout(() => {
+      if (dialogContentRef.current) {
+        dialogContentRef.current.scrollTop = scrollTop;
+      }
+    }, 0);
+  }, [generatingParams.oftenUsePrompts, setGeneratingParams]);
 
   const handleDialogOk = () => {
     onClose();
@@ -139,124 +181,198 @@ const RequiredRequestDialog = ({
         </Typography>
       </DialogTitle>
       <DialogContent ref={dialogContentRef}>
-        <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            アングル：
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={2}>
-            {OFTEN_USE_PROMPT_SET.angle.map((prompt) => (
-              <FormControlLabel
-                key={prompt}
-                control={
-                  <Checkbox
-                    checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChangeWithScroll}
-                    value={prompt}
-                  />
-                }
-                label={OFTEN_USE_PROMPT_SET_LABELS[prompt]}
-              />
-            ))}
+        {/* 基本タグセクション */}
+        <Box mb={4}>
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+            <Typography variant="h6" component="h2">
+              基本タグ：
+            </Typography>
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleBasicTagsSelectAll}
+                sx={{ fontSize: "0.75rem" }}
+              >
+                全選択
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleBasicTagsDeselectAll}
+                sx={{ fontSize: "0.75rem" }}
+              >
+                全解除
+              </Button>
+            </Box>
+          </Box>
+
+          {/* アングル */}
+          <Box mb={3}>
+            <Typography variant="subtitle1" mb={1}>
+              アングル：
+            </Typography>
+            <Box display="flex" flexWrap="wrap" gap={1}>
+              {OFTEN_USE_PROMPT_SET.angle.map((prompt) => (
+                <Chip
+                  key={prompt}
+                  label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
+                  onClick={() => {
+                    const event = {
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                    } as React.ChangeEvent<HTMLInputElement>;
+                    handlePromptSetChangeWithScroll(event);
+                  }}
+                  sx={{
+                    cursor: "pointer",
+                    backgroundColor: "transparent",
+                    color: "white",
+                    border: generatingParams.oftenUsePrompts.includes(prompt) ? "1px solid #1976d2" : "1px solid white",
+                    borderRadius: "4px",
+                    "&:hover": {
+                      backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          </Box>
+
+          {/* 目線 */}
+          <Box mb={3}>
+            <Typography variant="subtitle1" mb={1}>
+              目線：
+            </Typography>
+            <Box display="flex" flexWrap="wrap" gap={1}>
+              {OFTEN_USE_PROMPT_SET.perspective.map((prompt) => (
+                <Chip
+                  key={prompt}
+                  label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
+                  onClick={() => {
+                    const event = {
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                    } as React.ChangeEvent<HTMLInputElement>;
+                    handlePromptSetChangeWithScroll(event);
+                  }}
+                  sx={{
+                    cursor: "pointer",
+                    backgroundColor: "transparent",
+                    color: "white",
+                    border: generatingParams.oftenUsePrompts.includes(prompt) ? "1px solid #1976d2" : "1px solid white",
+                    borderRadius: "4px",
+                    "&:hover": {
+                      backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          </Box>
+
+          {/* 体の範囲 */}
+          <Box mb={3}>
+            <Typography variant="subtitle1" mb={1}>
+              体の範囲：
+            </Typography>
+            <Box display="flex" flexWrap="wrap" gap={1}>
+              {OFTEN_USE_PROMPT_SET.composition.map((prompt) => (
+                <Chip
+                  key={prompt}
+                  label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
+                  onClick={() => {
+                    const event = {
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                    } as React.ChangeEvent<HTMLInputElement>;
+                    handlePromptSetChangeWithScroll(event);
+                  }}
+                  sx={{
+                    cursor: "pointer",
+                    backgroundColor: "transparent",
+                    color: "white",
+                    border: generatingParams.oftenUsePrompts.includes(prompt) ? "1px solid #1976d2" : "1px solid white",
+                    borderRadius: "4px",
+                    "&:hover": {
+                      backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          </Box>
+
+          {/* 口（唇） */}
+          <Box mb={3}>
+            <Typography variant="subtitle1" mb={1}>
+              口（唇）：
+            </Typography>
+            <Box display="flex" flexWrap="wrap" gap={1}>
+              {OFTEN_USE_PROMPT_SET.mouth.map((prompt) => (
+                <Chip
+                  key={prompt}
+                  label={`${OFTEN_USE_PROMPT_SET_LABELS[prompt]} ${generatingParams.oftenUsePrompts.includes(prompt) ? "×" : "+"}`}
+                  onClick={() => {
+                    const event = {
+                      target: { value: prompt, checked: !generatingParams.oftenUsePrompts.includes(prompt) }
+                    } as React.ChangeEvent<HTMLInputElement>;
+                    handlePromptSetChangeWithScroll(event);
+                  }}
+                  sx={{
+                    cursor: "pointer",
+                    backgroundColor: "transparent",
+                    color: "white",
+                    border: generatingParams.oftenUsePrompts.includes(prompt) ? "1px solid #1976d2" : "1px solid white",
+                    borderRadius: "4px",
+                    "&:hover": {
+                      backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
           </Box>
         </Box>
 
+        {/* 特徴タグセクション */}
         <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            目：
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={2}>
-            {OFTEN_USE_PROMPT_SET.perspective.map((prompt) => (
-              <FormControlLabel
-                key={prompt}
-                control={
-                  <Checkbox
-                    checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChangeWithScroll}
-                    value={prompt}
-                  />
-                }
-                label={OFTEN_USE_PROMPT_SET_LABELS[prompt]}
-              />
-            ))}
-          </Box>
-        </Box>
-
-        <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            体の範囲：
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={2}>
-            {OFTEN_USE_PROMPT_SET.composition.map((prompt) => (
-              <FormControlLabel
-                key={prompt}
-                control={
-                  <Checkbox
-                    checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChangeWithScroll}
-                    value={prompt}
-                  />
-                }
-                label={OFTEN_USE_PROMPT_SET_LABELS[prompt]}
-              />
-            ))}
-          </Box>
-        </Box>
-
-        <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            口（唇）：
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={2}>
-            {OFTEN_USE_PROMPT_SET.mouth.map((prompt) => (
-              <FormControlLabel
-                key={prompt}
-                control={
-                  <Checkbox
-                    checked={generatingParams.oftenUsePrompts.includes(prompt)}
-                    onChange={handlePromptSetChangeWithScroll}
-                    value={prompt}
-                  />
-                }
-                label={OFTEN_USE_PROMPT_SET_LABELS[prompt]}
-              />
-            ))}
-          </Box>
-        </Box>
-
-        <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            特徴タグ：
-          </Typography>
-          <Box mb={2} display="flex" gap={1}>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={() => setGeneratingParams((prev: any) => ({ ...prev, featureTags: featureTagOptions }))}
-              sx={{ fontSize: "0.75rem" }}
-            >
-              全選択
-            </Button>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={() => setGeneratingParams((prev: any) => ({ ...prev, featureTags: [] }))}
-              sx={{ fontSize: "0.75rem" }}
-            >
-              全解除
-            </Button>
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+            <Typography variant="h6" component="h2">
+              特徴タグ：
+            </Typography>
+            <Box display="flex" gap={1}>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleFeatureTagsSelectAll}
+                sx={{ fontSize: "0.75rem" }}
+              >
+                全選択
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={handleFeatureTagsDeselectAll}
+                sx={{ fontSize: "0.75rem" }}
+              >
+                全解除
+              </Button>
+            </Box>
           </Box>
           <Box display="flex" flexWrap="wrap" gap={1}>
             {featureTagOptions.map((featureTag) => (
-              <FormControlLabel
+              <Chip
                 key={featureTag}
-                control={
-                  <Checkbox
-                    checked={generatingParams.featureTags.includes(featureTag)}
-                    onChange={() => handleFeatureTagChangeWithScroll(featureTag)}
-                    value={featureTag}
-                  />
-                }
-                label={featureTag}
+                label={`${featureTag} ${generatingParams.featureTags.includes(featureTag) ? "×" : "+"}`}
+                onClick={() => handleFeatureTagChangeWithScroll(featureTag)}
+                sx={{
+                  cursor: "pointer",
+                  backgroundColor: "transparent",
+                  color: "white",
+                  border: generatingParams.featureTags.includes(featureTag) ? "1px solid #1976d2" : "1px solid white",
+                  borderRadius: "4px",
+                  "&:hover": {
+                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                  },
+                }}
               />
             ))}
           </Box>
