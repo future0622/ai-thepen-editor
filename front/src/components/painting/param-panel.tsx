@@ -45,7 +45,10 @@ const PaintingParamPanel = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const currentInputImage = useRecoilValue(currentInputImageState);
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
-  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels, { colorPalette: false, painting: true });
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels, {
+    colorPalette: false,
+    painting: true,
+  });
 
   const handleInputChange = (
     event: React.ChangeEvent | SelectChangeEvent<GeneratingControlNetModelOptions> | Event,

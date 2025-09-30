@@ -300,7 +300,7 @@ export const convertAvailableModelsToLoRaModelGroups = (
           !model.params.color_palette.includes("no_color_palette");
         if (hasColorPalette) return true;
       } else if (filterOptions.painting === true) {
-        const isPainting = model.params.painting
+        const isPainting = model.params.painting;
         if (isPainting) return true;
       }
       return false;
