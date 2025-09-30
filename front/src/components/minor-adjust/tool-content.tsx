@@ -183,8 +183,8 @@ const MinorAdjustToolContent = () => {
         ? currentMinorAdjustEraserTargetLines
         : currentMinorAdjustPenTargetLines;
     const lineWidth =
-      minorAdjustParams.mode === MinorAdjustMode.eraser 
-        ? minorAdjustParams.eraserLineWidth 
+      minorAdjustParams.mode === MinorAdjustMode.eraser
+        ? minorAdjustParams.eraserLineWidth
         : minorAdjustParams.penLineWidth;
     const newMinorAdjustTargetLines = [
       ...confirmedMinorAdjustTargetLines,
