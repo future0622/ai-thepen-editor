@@ -259,6 +259,7 @@ const InputImageCanvas = forwardRef<
             onTouchEnd={handleMouseUp}
           >
             <Layer
+              id="image-layer"
               ref={layerRef}
               x={canvasState.imagePosition.x}
               y={canvasState.imagePosition.y}
