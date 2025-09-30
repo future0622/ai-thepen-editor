@@ -22,6 +22,7 @@ import {
   faceInpaintParamsState,
   generatingParamsState,
   leftSideMenuState,
+  paintingParamsState,
   popupMessageState,
   rightSideMenuState,
   userTeamState,
@@ -40,6 +41,7 @@ import ChangeBackgroundAngleToolContent from "../change-background-angle/tool-co
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
 import ColorPaintingToolContent from "../color-painting/tool-content";
+import PaintingToolContent from "../painting/tool-content";
 import CharaTrainingToolContent from "../chara-training/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
@@ -103,6 +105,7 @@ const MainContent: React.FC<{
   const setGeneratingParams = useSetRecoilState(generatingParamsState);
   const setFaceInpaintParams = useSetRecoilState(faceInpaintParamsState);
   const setColorPaintingParams = useSetRecoilState(colorPaintingParamsState);
+  const setPaintingParams = useSetRecoilState(paintingParamsState);
   const userTeam = useRecoilValue(userTeamState);
   const popupMessage = useRecoilValue(popupMessageState);
   const setPopupMessage = useSetRecoilState(popupMessageState);
@@ -140,6 +143,9 @@ const MainContent: React.FC<{
       ...prev,
     }));
     setColorPaintingParams((prev) => ({
+      ...prev,
+    }));
+    setPaintingParams((prev) => ({
       ...prev,
     }));
     resetCanvasUIState();
@@ -250,6 +256,7 @@ const MainContent: React.FC<{
             />
             <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
             <Tab value={EditorMenu.colorPainting} label={EditorMenuLabel.get(EditorMenu.colorPainting)} />
+            <Tab value={EditorMenu.painting} label={EditorMenuLabel.get(EditorMenu.painting)} />
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
               <Tab
@@ -292,6 +299,8 @@ const MainContent: React.FC<{
             <ImageSearchToolContent />
           ) : EditorMenu.colorPainting === tab ? (
             <ColorPaintingToolContent />
+          ) : EditorMenu.painting === tab ? (
+            <PaintingToolContent />
           ) : EditorMenu.fill === tab ? (
             <FixingToolContent />
           ) : EditorMenu.generateBackground === tab ? (

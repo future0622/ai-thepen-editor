@@ -21,6 +21,7 @@ import LineRemoveParamPanel from "../minor-adjust/param-panel";
 import PoseExtractionParamPanel from "../pose-extraction/param-panel";
 import TaggingParamPanel from "../tagging/param-panel";
 import ColorPaintingParamPanel from "../color-painting/param-panel";
+import PaintingParamPanel from "../painting/param-panel";
 type Props = {
   type: EditorMenu;
   finishSubTab: "all" | "upscale" | "transparent" | "placing";
@@ -78,6 +79,8 @@ const LeftSidebar: FC<Props> = ({ type, finishSubTab, setFinishSubTab }) => {
           <CharaModelPredictionParamPanel />
         ) : EditorMenu.colorPainting === type ? (
           <ColorPaintingParamPanel />
+        ) : EditorMenu.painting === type ? (
+          <PaintingParamPanel />
         ) : EditorMenu.charaTraining === type ? (
           <CharaTrainingParamPanel />
         ) : (

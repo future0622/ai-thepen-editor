@@ -18,6 +18,7 @@ from app.services.fixing_service import FixingService
 from app.services.generate_background_service import GenerateBackgroundService
 from app.services.generating_service import GeneratingService
 from app.services.image_search_service import ImageSearcherService
+from app.services.painting_service import PaintingService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
 from app.services.change_background_angle_service import ChangeBackgroundAngleService
@@ -36,6 +37,7 @@ tagging_service = TaggingService()
 fixing_service = FixingService()
 generating_service = GeneratingService()
 color_generating_service = ColorGeneratingService()
+painting_service = PaintingService()
 face_inpaint_service = FaceInpaintService()
 placing_service = PlacingService()
 face_expression_service = FaceExpressionService()
@@ -237,6 +239,67 @@ async def operate_generating(
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=fixed_images.zip",
+            "Content-Type": "application/zip",
+        }
+        response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")
+        return response
+    except Exception as e:
+        raise e
+    finally:
+        background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.post("/painting")
+async def operate_painting(
+    background_tasks: BackgroundTasks,
+    auth0_user_id: Annotated[str, Security(auth.verify)],
+    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    control_net_model: Annotated[str, Form(description="コントロールネットのモデル")],
+    control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
+    lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
+    seed_value: Annotated[int, Form(description="シード値")] = 100000000000000,
+    num: Annotated[int, Form(description="生成する画像の数")] = 1,
+    prompt: Annotated[Optional[str], Form(description="プロンプト")] = None,
+    negative_prompt: Annotated[Optional[str], Form(description="ネガティブプロンプト")] = None,
+    place_in_panel: Annotated[bool, Form(description="パネルに配置するか")] = True,
+    boldness: Annotated[float, Form(description="線の太さ")] = 1.0,
+    cropped_area_json: Annotated[Optional[str], Form(description="クロップ領域のJSON")] = None,
+    checkpoint_file_name: str = Form(None),
+    lora_file_name: str = Form(None),
+    default_tags: Annotated[Optional[str], Form(description="デフォルトタグ")] = None,
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+):
+    tmp_folder_path = await create_tmp_folder()
+    try:
+        negative_prompt_tags = negative_prompt.split(",") if negative_prompt is not None else []
+        default_tags_list = default_tags.split(",") if default_tags is not None else []
+        if cropped_area_json is not None:
+            cropped_area: list[float] = json.loads(cropped_area_json)  # JSON文字列をリストに変換
+            cropped_int_area = tuple(int(abs(i)) for i in cropped_area)
+        else:
+            cropped_int_area = None
+        output_filepaths = await painting_service.painting(
+            file_data=upload_file.file,
+            file_name=upload_file.filename,
+            tmp_folder_path=tmp_folder_path,
+            num=num,
+            control_net_model=control_net_model,
+            control_net_strength=control_net_strength,
+            lora_strength=lora_strength,
+            seed_value=seed_value,
+            prompts=prompt or "",
+            negative_prompt_tags=negative_prompt_tags,
+            place_in_panel=place_in_panel,
+            boldness=boldness,
+            cropped_int_area=cropped_int_area,
+            checkpoint_file_name=checkpoint_file_name,
+            lora_file_name=lora_file_name,
+            default_tags_list=default_tags_list,
+            NL_mode=NL_mode
+        )
+        zip_buffer = await write_zip(output_filepaths)
+        headers = {
+            "Content-Disposition": "attachment; filename=painted_images.zip",
             "Content-Type": "application/zip",
         }
         response = StreamingResponse(zip_buffer, headers=headers, media_type="application/zip")

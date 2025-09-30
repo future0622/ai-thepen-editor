@@ -1,0 +1,323 @@
+import AddIcon from "@mui/icons-material/Add";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Grid from "@mui/material/Grid";
+import Slider from "@mui/material/Slider";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
+import { useRecoilState, useRecoilValue } from "recoil";
+import {
+  availableLoraModelsState,
+  currentInputImageState,
+  paintingFeatureTagOptionsState,
+  paintingParamsState,
+} from "../../states/global-state";
+import {
+  EditorMenu,
+  EditorMenuLabel,
+  type GeneratingControlNetModelOptions,
+  LAYOUT_BUTTON_MAIN_BG_COLOR,
+  LAYOUT_BUTTON_MAIN_HOVER_COLOR,
+  OFTEN_USE_PROMPT_SET_LABELS,
+  convertAvailableModelsToLoRaModelGroups,
+  generatingControlNetModelOptionsLabel,
+} from "../../types/const";
+import type { AvailableModelVO } from "../../types/vos/available-models-vo";
+import BaseImageUploadButton from "../common/base-image-upload-button";
+import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
+import StrengthSlider from "../common/inputs/strength-slider";
+import RequiredRequestDialog from "../common/required-request-dialog";
+
+const PaintingParamPanel = () => {
+  const [paintingParams, setPaintingParams] = useRecoilState(paintingParamsState);
+  const [featureTagOptions, setFeatureTagOptions] = useRecoilState(paintingFeatureTagOptionsState);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const currentInputImage = useRecoilValue(currentInputImageState);
+  const availableLoraModels = useRecoilValue(availableLoraModelsState);
+  const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels, { colorPalette: false, painting: true });
+
+  const handleInputChange = (
+    event: React.ChangeEvent | SelectChangeEvent<GeneratingControlNetModelOptions> | Event,
+  ) => {
+    const target = event.target as HTMLInputElement;
+    const value = target.value;
+    const name = target.name;
+    if (name === "loraModel") {
+      const selectedModel = availableLoraModels.find((model: AvailableModelVO) => model.model_id === value);
+      setPaintingParams((prev) => ({
+        ...prev,
+        loraModel: selectedModel || null,
+        featureTags: [],
+      }));
+      const featureTags = selectedModel?.params.feature_tags || [];
+      setFeatureTagOptions(featureTags);
+    } else {
+      setPaintingParams((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const handlePromptSetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const target = event.target;
+    const value = target.value;
+    if (paintingParams.oftenUsePrompts.includes(value)) {
+      setPaintingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: prev.oftenUsePrompts.filter((prompt) => prompt !== value),
+      }));
+    } else {
+      setPaintingParams((prev) => ({
+        ...prev,
+        oftenUsePrompts: [...prev.oftenUsePrompts, value],
+      }));
+    }
+  };
+
+  const handleTogglePlaceInPanel = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // checkbox
+    setPaintingParams((prev) => ({
+      ...prev,
+      placeInPanel: event.target.checked,
+    }));
+  };
+
+  return (
+    <>
+      <Box p={2}>
+        <Typography width={"100%"} textAlign={"center"}>
+          {EditorMenuLabel.get(EditorMenu.painting)}
+        </Typography>
+        <Typography mt={1} width={"100%"} textAlign={"left"}>
+          指定されたキャラクターの着彩を生成します
+        </Typography>
+        <Box mt={3}>
+          <BaseImageUploadButton />
+        </Box>
+        <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+          <Grid item xs={12}>
+            <Typography>キャラクターを選ぶ: {paintingParams.loraModel?.display_name || "未選択"}</Typography>
+            {loraModelGroups.map((group) => (
+              <Accordion sx={{ mt: 1 }} key={group.artist}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Typography>{group.artist}</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ pt: 0 }}>
+                  {group.works.map((work) => (
+                    <LoRaSelectRadioList
+                      key={work.title}
+                      title={work.title}
+                      models={work.models}
+                      selectedLoRaValue={paintingParams.loraModel}
+                      handleInputChange={handleInputChange}
+                    />
+                  ))}
+                </AccordionDetails>
+              </Accordion>
+            ))}
+          </Grid>
+          <Grid item xs={12}>
+            <StrengthSlider
+              title="ネームに近づける →"
+              name="controlNetStrength"
+              value={paintingParams.controlNetStrength}
+              onStrengthChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              onChange={handleInputChange}
+              name="num"
+              label="生成枚数"
+              type="number"
+              InputProps={{ inputProps: { min: 1, max: 4 } }}
+              onBlur={() => {
+                if (paintingParams.num < 1) {
+                  setPaintingParams((prev) => ({ ...prev, num: 1 }));
+                } else if (paintingParams.num > 4) {
+                  setPaintingParams((prev) => ({ ...prev, num: 4 }));
+                }
+              }}
+              value={paintingParams.num}
+              variant="outlined"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <Button
+              sx={{
+                backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
+                "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
+              }}
+              variant="contained"
+              onClick={() => setDialogOpen(true)}
+              startIcon={<AddIcon />}
+            >
+              必須リクエスト
+            </Button>
+            {(paintingParams.oftenUsePrompts.length > 0 || paintingParams.featureTags.length > 0) && (
+              <Box mt={2} p={2} border={1} borderColor="divider" borderRadius={1}>
+                <Typography variant="subtitle2" mb={1}>
+                  選択中のリクエスト:
+                </Typography>
+                {paintingParams.oftenUsePrompts.length > 0 && (
+                  <Box mb={1}>
+                    <Typography variant="body2" color="text.secondary">
+                      {paintingParams.oftenUsePrompts
+                        .map((prompt: string) => OFTEN_USE_PROMPT_SET_LABELS[prompt] || prompt)
+                        .join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+                {paintingParams.featureTags.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2">選択中の特徴タグ: </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {paintingParams.featureTags.join(", ")}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            )}
+          </Grid>
+          <Grid item xs={12}>
+            <Box display="flex" flexDirection="column" alignItems="end">
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                multiline
+                rows={6}
+                name="prompt"
+                label="追加リクエスト"
+                value={paintingParams.prompt}
+                variant="outlined"
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={paintingParams.NL_mode}
+                    onChange={(e) => setPaintingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                    name="NL_mode"
+                  />
+                }
+                label="日本語モード"
+              />
+            </Box>
+          </Grid>
+          <Grid item xs={12}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  disabled={!currentInputImage?.croppedArea}
+                  onChange={(event) => handleTogglePlaceInPanel(event)}
+                  value={paintingParams.placeInPanel}
+                  checked={paintingParams.placeInPanel}
+                />
+              }
+              label={"線の太さ自動調整モード"}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <Box>
+              <Typography>{`線の太さ: ${paintingParams.boldness}`}</Typography>
+              <Slider
+                name={"boldness"}
+                onChange={handleInputChange}
+                step={0.2}
+                min={-4}
+                max={4}
+                value={paintingParams.boldness}
+                marks={[
+                  { value: -4, label: "-4" },
+                  { value: 0, label: "0" },
+                  { value: 4, label: "4" },
+                ]}
+              />
+            </Box>
+          </Grid>
+        </Grid>
+      </Box>
+      <Box mt={2}>
+        <Accordion sx={{ mt: 1, borderRadius: 4 }}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography>詳細設定</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Grid container rowSpacing={2} columnSpacing={1} mt={2}>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel id="control-net-model-select-label">作画制御(構図)ファイル</InputLabel>
+                  <Select
+                    value={paintingParams.controlNetModel}
+                    onChange={handleInputChange}
+                    name="controlNetModel"
+                    label="作画制御(構図)ファイル"
+                    labelId="control-net-model-select-label"
+                    variant="outlined"
+                    sx={{ border: "1px solid #ccc" }}
+                  >
+                    {Object.entries(generatingControlNetModelOptionsLabel).map(([key, label]) => (
+                      <MenuItem key={key} value={key}>
+                        {label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12}>
+                <StrengthSlider
+                  title="キャラクターに近づける →"
+                  value={paintingParams.loraStrength}
+                  name="loraStrength"
+                  onStrengthChange={handleInputChange}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  onChange={handleInputChange}
+                  name="seedValue"
+                  label="シード値"
+                  type="number"
+                  value={paintingParams.seedValue}
+                  variant="outlined"
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  onChange={handleInputChange}
+                  multiline
+                  rows={6}
+                  name="negativePrompt"
+                  label="NGリクエスト"
+                  value={paintingParams.negativePrompt}
+                  variant="outlined"
+                />
+              </Grid>
+            </Grid>
+          </AccordionDetails>
+        </Accordion>
+      </Box>
+      <RequiredRequestDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        generatingParams={paintingParams}
+        setGeneratingParams={setPaintingParams}
+        featureTagOptions={featureTagOptions}
+        handlePromptSetChange={handlePromptSetChange}
+      />
+    </>
+  );
+};
+
+export default PaintingParamPanel;
