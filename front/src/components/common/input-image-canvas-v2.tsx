@@ -271,7 +271,7 @@ const InputImageCanvas = forwardRef<
             </Layer>
 
             {/* Hover Layer */}
-            <Layer>
+            <Layer id="hover-layer">
               {cropRect && (
                 <Rect
                   x={cropRect.x * canvasState.imageScale + canvasState.imagePosition.x}

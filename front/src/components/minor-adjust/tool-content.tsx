@@ -60,6 +60,8 @@ const MinorAdjustToolContent = () => {
     const imageLayer = clonedStage.findOne("#image-layer");
     imageLayer?.position({ x: 0, y: 0 });
     imageLayer?.scale({ x: 1, y: 1 });
+    const hoverLayer = clonedStage.findOne("#hover-layer");
+    hoverLayer?.destroy();
     const dataURL = clonedStage.toDataURL();
     setStageUrl?.(dataURL);
   };
