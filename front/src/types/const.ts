@@ -280,7 +280,7 @@ export const charaGeneratingControlNetModelOptionsLabel: Record<CharaGeneratingC
 
 type ModelFilterOptions = {
   colorPalette?: boolean;
-  painting?: boolean; // 将来の拡張用
+  painting?: boolean;
 };
 
 export const convertAvailableModelsToLoRaModelGroups = (
@@ -312,10 +312,10 @@ export const convertAvailableModelsToLoRaModelGroups = (
         model.params.color_palette &&
         model.params.color_palette.length > 0 &&
         !model.params.color_palette.includes("no_color_palette");
-
-      //const isPainting = model.params.painting
-      if (!hasColorPalette) return true;
-      return false;
+      const isPainting = model.params.painting;
+      
+      if (hasColorPalette || isPainting) return false;
+      return true;
     });
   }
 
