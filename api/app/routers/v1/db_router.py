@@ -262,12 +262,12 @@ async def update_db(
 )
 async def fetch_tag(
     request_body: FetchTagRequestBody,
-    api_key: str = Security(auth.verifyAPI),
+    auth0_user_id: str = Security(auth.verify),
 ) -> FetchTagResponseBody:
     """
     Args:
         request_body: POST request body
-        api_key:      Authorization
+        auth0_user_id: 認証に利用
     """
 
     try:
