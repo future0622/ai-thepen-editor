@@ -8,6 +8,7 @@ export class DBStack extends cdk.Stack {
   public readonly modelTable: dynamodb.Table;
   public readonly userJobOrderTable: dynamodb.Table;
   public readonly jobOrderTable: dynamodb.Table;
+  public readonly tagTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -72,10 +73,26 @@ export class DBStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY, // cdk destroy で DB 削除可
     });
 
+    const tagTable = new dynamodb.Table(this, "tagTable", {
+      tableName: "tagDB",
+      partitionKey: {
+        name: "tag_name_en",
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: "character",
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST, // オンデマンド請求
+      tableClass: dynamodb.TableClass.STANDARD,
+      removalPolicy: cdk.RemovalPolicy.DESTROY, // cdk destroy で DB 削除可
+    });
+
     this.userTable = userTable;
     this.groupTable = groupTable;
     this.modelTable = modelTable;
     this.userJobOrderTable = userJobOrderTable;
     this.jobOrderTable = jobOrderTable;
+    this.tagTable = tagTable;
   }
 }

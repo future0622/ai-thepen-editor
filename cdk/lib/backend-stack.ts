@@ -55,6 +55,7 @@ type FargateProps = {
   modelTable: dynamodb.Table;
   userJobOrderTable: dynamodb.Table;
   jobOrderTable: dynamodb.Table;
+  tagTable: dynamodb.Table;
 };
 export class Application extends Construct {
   constructor(scope: Construct, id: string, props: FargateProps) {
@@ -208,6 +209,7 @@ export class Application extends Construct {
     props.modelTable.grantReadWriteData(taskDefinition.taskRole);
     props.userJobOrderTable.grantReadWriteData(taskDefinition.taskRole);
     props.jobOrderTable.grantReadWriteData(taskDefinition.taskRole);
+    props.tagTable.grantReadWriteData(taskDefinition.taskRole);
     // task definition に対して S3 フルアクセス権限を追加
     taskDefinition.taskRole.addManagedPolicy(iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"));
     // task definition に対して SSM parameter の操作権限を付与する
@@ -554,6 +556,7 @@ type BackendStackProps = {
   modelTable: dynamodb.Table;
   userJobOrderTable: dynamodb.Table;
   jobOrderTable: dynamodb.Table;
+  tagTable: dynamodb.Table;
 } & cdk.StackProps;
 
 export class BackendStack extends cdk.Stack {
@@ -580,6 +583,7 @@ export class BackendStack extends cdk.Stack {
       modelTable: props.modelTable,
       userJobOrderTable: props.userJobOrderTable,
       jobOrderTable: props.jobOrderTable,
+      tagTable: props.tagTable,
     });
 
     const comfyuiRepository = ecr.Repository.fromRepositoryName(this, "ComfyuiRepository", "custom-comfyui-ecs");
