@@ -43,7 +43,7 @@ class DynamoDBDownloader:
         ordered_col_names = known_col_names + sorted(unknown_col_names)
 
         # 行のソート
-        df["__domain__"] = df["user_id"].apply(lambda x: x.split("@")[1])
+        df["__domain__"] = df["user_id"].apply(lambda x: x.split("@")[1] if "@" in x else x)
         df = df.sort_values(["team_name", "__domain__", "user_id"], ascending=[True, False, True])
         df.pop("__domain__")
         df = df.reset_index()
@@ -63,9 +63,11 @@ class DynamoDBDownloader:
             data.append(row | params)
         df = pd.DataFrame(data)  # 上書き
 
+        list_type_columns = [col_name for col_name, val in df.iloc[0].to_dict().items() if isinstance(val, list)]
+
         # list 形式はカンマ区切りの string に直す
-        for list_cols in ["feature_tags"]:
-            df[list_cols] = df[list_cols].apply(lambda x: ",".join(x) if isinstance(x, list) else "")
+        for list_col in list_type_columns:
+            df[list_col] = df[list_col].apply(lambda x: ",".join(x) if isinstance(x, list) else "")
 
         # --- 以降、TSV に吐き出すための順番を整える作業 ---
         # 列のソート
@@ -83,7 +85,7 @@ class DynamoDBDownloader:
             "model_order",
             "feature_tags",
         ]
-        unknown_col_names = set(known_col_names) - set(df.columns)
+        unknown_col_names = set(df.columns) - set(known_col_names)
         ordered_col_names = known_col_names + sorted(unknown_col_names)
 
         # 行のソート
