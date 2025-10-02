@@ -57,6 +57,8 @@ const MinorAdjustToolContent = () => {
     const image = new window.Image();
     image.src = currentInputImage.url;
     clonedStage.size({ width: image.width, height: image.height });
+    clonedStage.position({ x: 0, y: 0 });
+    clonedStage.scale({ x: 1, y: 1 });
     const imageLayer = clonedStage.findOne("#image-layer");
     imageLayer?.position({ x: 0, y: 0 });
     imageLayer?.scale({ x: 1, y: 1 });
