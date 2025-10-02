@@ -195,6 +195,12 @@ class DynamoDBUploader:
                 diffs += [f"{key_name}[*]: _ -> {_value}" for _value in _inserts]
             if _deletes := (set(dynamodb_value) - set(local_value)):
                 diffs += [f"{key_name}[*]: {_value} -> _" for _value in _deletes]
+            if not diffs and local_value != dynamodb_value:
+                diffs += [
+                    f"{key_name}[{idx}]: {_db_value} -> {_local_value}"
+                    for idx, (_db_value, _local_value) in enumerate(zip(dynamodb_value, local_value))
+                    if _db_value != _local_value
+                ]
             return "\n".join(diffs)
 
         if local_value == dynamodb_value:
