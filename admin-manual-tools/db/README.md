@@ -11,6 +11,7 @@ Pen-Editor 内で利用する DB について取りまとめた Directory
 |userDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|どのユーザーがどのグループに所属しているのか管理するための DB|手動による挿入またはスクリプトによる自動挿入|
 |groupDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|どのグループがどのモデルを利用可能なのかを管理するための DB|手動による挿入またはスクリプトによる自動挿入|
 |modelDB|DynamoDB|[モデルアクセス制御](#モデルアクセス制御)|モデルの表示名や参照先ファイル、パラメータなどを管理するための DB|手動による挿入またはスクリプトによる自動挿入|
+|tagDB|DynamoDB|Feature Tag の画面表示名取得|英語のタグ名とキャラ名をキーとして、画面表示用の日本語タグ名を取得するための DB|手動による挿入またはスクリプトによる自動挿入|
 |userJobOrderDB|DynamoDB|LoRA Fewshot Learning|ユーザーがどの Job を発火したのかを管理するための DB|自動更新|
 |jobOrderDB|DynamoDB|LoRA Fewshot Learning|Job の状態や実行結果先などを格納するための DB|自動更新|
 
@@ -51,6 +52,14 @@ ref. https://docs.google.com/spreadsheets/d/1A6OvgWk-GZIPS2fJY9q5WziQMKMGsTvG3A8
 |Value|`params.checkpoint_file_name`|String|チェックポイントの S3 にあるファイル名 (LoRA のみ)|`mita_v3.6-merged.safetensors`|
 |Value|`params.trigger_words`|String|プロンプトとして利用するタグリスト (カンマ区切り)|`a-sensei,1girl,solo`|
 |Value|`params.feature_tags`|List[String]|特徴タグ|`['t-shirt', 'glasses']`|
+
+### tagDB
+
+|Category|Column|Type|Description|Example|
+|---|---|---|---|---|
+|Primary Key|`tag_name_en`|String|英語タグ名|`short hair`|
+|Sort Key|`character`|String|キャラクター名 (指定がなく共通の場合は `*` を入れてください)|`oomori`|
+|Value|`tag_name_ja`|String|日本語タグ名|`短髪`|
 
 ### userJobOrderDB
 

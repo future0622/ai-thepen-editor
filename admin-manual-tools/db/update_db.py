@@ -30,16 +30,19 @@ class DynamoDBUploader:
         self.db_user = DynamoDBOperator(table_name="userDB")
         self.db_model = DynamoDBOperator(table_name="modelDB")
         self.db_group = DynamoDBOperator(table_name="groupDB")
+        self.db_tag = DynamoDBOperator(table_name="tagDB")
 
         self.df_user = pd.read_csv(DATA_DIR / "user.tsv", sep="\t")
         self.df_model = pd.read_csv(DATA_DIR / "model.tsv", sep="\t")
         self.df_group = pd.read_csv(DATA_DIR / "group.tsv", sep="\t")
+        self.df_tag = pd.read_csv(DATA_DIR / "tag.tsv", sep="\t")
 
     def __call__(self) -> None:
         """userDB, groupDB, modelDB の更新を実施する"""
         self.update_user_db()
         self.update_model_db()
         self.update_group_db()
+        self.update_tag_db()
 
     def update_user_db(self) -> None:
         """userDB の更新を実施する"""
@@ -63,6 +66,11 @@ class DynamoDBUploader:
             ]
             row = {"team_name": team_name, "target_models": target_models}
             self._update_dynamodb_row(self.db_group, row, ["team_name"])
+
+    def update_tag_db(self) -> None:
+        """tagDB の更新を実施する"""
+        for row in self.df_tag.fillna("*").to_dict(orient="records"):
+            self._update_dynamodb_row(self.db_tag, row, ["tag_name_en", "character"])
 
     @staticmethod
     def _create_model_db_row(row: dict[str, Any]) -> dict[str, Any]:
