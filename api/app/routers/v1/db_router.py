@@ -96,7 +96,10 @@ class FetchTagResponseBody(BaseModel):
 @router.get(
     path="/fetch_available_models/{user_id}",
     responses={
-        200: {"model": FetchAvailableModelsResponseBodySuccessful, "description": "Successful Response"},
+        200: {
+            "model": FetchAvailableModelsResponseBodySuccessful,
+            "description": "Successful Response",
+        },
         500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
     },
 )
@@ -158,7 +161,8 @@ async def fetch_available_models(
             model_params_per_type[model_type].append(ModelDBSchema(**model_param))
 
     response.available_models = [
-        MLModelParamsPerType(model_type=model_type, model_params=model_params) for model_type, model_params in model_params_per_type.items()
+        MLModelParamsPerType(model_type=model_type, model_params=model_params)
+        for model_type, model_params in model_params_per_type.items()
     ]
 
     return response
