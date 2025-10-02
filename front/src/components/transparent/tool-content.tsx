@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -14,10 +13,10 @@ import {
   transparentProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const TransparentToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -94,7 +93,23 @@ const TransparentToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        transparentProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={transparentProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={250}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
           <Typography width={"100%"}>実行を押してください</Typography>
@@ -110,22 +125,7 @@ const TransparentToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
-      <ExecuteButtonContainer>
-        {transparentProcess.isSubmitting ? (
-          <LinerProgressBar
-            currentProgress={transparentProcess.progress}
-            maxProgress={DEFAULT_MAX_PROGRESS}
-            progressMilSec={250}
-            cancelProcess={cancelProcess}
-            setProgress={setProgress}
-          />
-        ) : (
-          <Button onClick={handleOperateTransparent} variant="contained" color="primary" tabIndex={-1}>
-            実行
-          </Button>
-        )}
-      </ExecuteButtonContainer>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

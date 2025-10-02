@@ -20,8 +20,8 @@ import {
   RIGHT_SIDEBAR_SELECTED_LINE_COLOR,
 } from "../../types/const";
 import type { JobOrderDBSchema } from "../../types/jobTypes";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import LinerProgressBar from "../common/liner-progress-bar";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const CharaTrainingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -191,7 +191,23 @@ const CharaTrainingToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        charaTrainingProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={charaTrainingProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       {/* ビュー切り替えタブ */}
       <Tabs
         value={viewMode}
@@ -220,23 +236,7 @@ const CharaTrainingToolContent = () => {
               <Typography width={"100%"}>キャラクター学習を行います</Typography>
             </Grid>
             <Grid item flex={1} />
-            <Grid item>
-              <ExecuteButtonContainer>
-                {charaTrainingProcess.isSubmitting ? (
-                  <LinerProgressBar
-                    currentProgress={charaTrainingProcess.progress}
-                    maxProgress={DEFAULT_MAX_PROGRESS}
-                    progressMilSec={1000}
-                    cancelProcess={cancelProcess}
-                    setProgress={setProgress}
-                  />
-                ) : (
-                  <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
-                    実行
-                  </Button>
-                )}
-              </ExecuteButtonContainer>
-            </Grid>
+            <Grid item></Grid>
           </Grid>
           <Grid item xs={12}>
             <Typography>対象画像</Typography>
@@ -412,7 +412,7 @@ const CharaTrainingToolContent = () => {
           )}
         </Fragment>
       )}
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 
