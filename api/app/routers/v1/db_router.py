@@ -30,6 +30,7 @@ user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
 group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
 model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
+tag_db = DynamoDBOperator(table_name="tagDB", region_name="ap-northeast-1")
 
 router = APIRouter(
     prefix="/v1/db",
@@ -53,18 +54,25 @@ class UpdateRequestBody(BaseModel):
     values: dict[str, Any] = Field(description="更新する DB の value")
 
 
+class FetchTagRequestBody(BaseModel):
+    """/v1/db/fetch_tag の endpoint に対する Request"""
+
+    tags: list[str] = Field(description="英語のタグリスト", default_factory=list)
+    character: str | None = Field(description="対象のキャラクター名(モデル名)", default=None)
+
+
 # Responses
+class ResponseBodyFail(BaseModel):
+    """エラー時の Response"""
+
+    error_message: str = Field(description="エラーメッセージ")
+    error_cause: str = Field(description="エラーの原因")
+
+
 class FetchAvailableModelsResponseBodySuccessful(BaseModel):
     """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 200)"""
 
     available_models: list[MLModelParamsPerType] = Field(default_factory=list)
-
-
-class FetchAvailableModelsResponseBodyFail(BaseModel):
-    """/v1/db/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 500)"""
-
-    error_message: str = Field(description="エラーメッセージ")
-    error_cause: str = Field(description="エラーの原因")
 
 
 class GetUserTeamResponseBody(BaseModel):
@@ -79,11 +87,17 @@ class UpdateResponseBody(BaseModel):
     message: str = Field(description="DB 更新に関するメッセージ")
 
 
+class FetchTagResponseBody(BaseModel):
+    """/v1/db/fetch_tag の endpoint に対する Response"""
+
+    tags: list[str] = Field(description="表示するタグリスト。入力と同じ順番で返す", default_factory=list)
+
+
 @router.get(
     path="/fetch_available_models/{user_id}",
     responses={
         200: {"model": FetchAvailableModelsResponseBodySuccessful, "description": "Successful Response"},
-        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
+        500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
     },
 )
 async def fetch_available_models(
@@ -130,7 +144,7 @@ async def fetch_available_models(
 
     except Exception as e:
         logger.error(repr(e))
-        detail = FetchAvailableModelsResponseBodyFail(
+        detail = ResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
@@ -154,7 +168,7 @@ async def fetch_available_models(
     path="/fetch_user_team/{email}",
     responses={
         200: {"model": GetUserTeamResponseBody, "description": "Successful Response"},
-        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
+        500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
     },
 )
 async def get_user_team(email: str) -> GetUserTeamResponseBody:
@@ -166,7 +180,7 @@ async def get_user_team(email: str) -> GetUserTeamResponseBody:
             return GetUserTeamResponseBody(team_name="other")
     except Exception as e:
         logger.error(repr(e))
-        detail = FetchAvailableModelsResponseBodyFail(
+        detail = ResponseBodyFail(
             error_message=str(e),
             error_cause=e.__class__.__name__,
         ).model_dump()
@@ -229,6 +243,58 @@ async def update_db(
         response = UpdateResponseBody(message="DB の更新に成功しました")
     else:
         detail = UpdateResponseBody(message=f"指定の DB が存在しません: {db_name}").model_dump()
+        raise HTTPException(status_code=500, detail=detail)
+
+    return response
+
+
+@router.post(
+    path="/fetch_tag",
+    responses={
+        200: {"model": FetchTagResponseBody, "description": "Successful Response"},
+        400: {"model": ResponseBodyFail, "description": "Bad Request"},
+        500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
+    },
+)
+async def fetch_tag(
+    request_body: FetchTagRequestBody,
+    api_key: str = Security(auth.verifyAPI),
+) -> FetchTagResponseBody:
+    """
+    Args:
+        request_body: POST request body
+        api_key:      Authorization
+    """
+
+    try:
+        if not request_body.tags:
+            return FetchTagResponseBody()
+
+        character = request_body.character or "*"
+
+        tags = []
+        for tag in request_body.tags:
+            # 指定キャラクタで取得
+            item = tag_db.read({"tag_name_en": tag, "character": character})
+            if item:
+                tags.append(item.get("tag_name_ja"))
+                continue
+            # キャラ指定なしで取得
+            item = tag_db.read({"tag_name_en": tag, "character": "*"})
+            if item:
+                tags.append(item.get("tag_name_ja"))
+                continue
+            # タグが見つからない場合はそのままタグを入れる
+            tags.append(tag)
+
+        response = FetchTagResponseBody(tags=tags)
+
+    except Exception as e:
+        logger.error(repr(e))
+        detail = ResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
         raise HTTPException(status_code=500, detail=detail)
 
     return response
