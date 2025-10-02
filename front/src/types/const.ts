@@ -289,7 +289,7 @@ export const convertAvailableModelsToLoRaModelGroups = (
 ): LoRaModelGroup[] => {
   // フィルタリング処理
   let filteredModels = availableModels;
-
+  console.log("filterOptions:", filteredModels);
   if (filterOptions) {
     filteredModels = availableModels.filter((model) => {
       // color_palette フィルタリング
@@ -313,14 +313,14 @@ export const convertAvailableModelsToLoRaModelGroups = (
         model.params.color_palette.length > 0 &&
         !model.params.color_palette.includes("no_color_palette");
       const isPainting = model.params.painting;
-      
+
       if (hasColorPalette || isPainting) return false;
       return true;
     });
   }
 
   const artistWorkMap = new Map<string, Map<string, AvailableModelVO[]>>();
-
+  console.log("filteredModels:", filteredModels);
   for (const model of filteredModels) {
     const { artist, title } = model.params;
 
@@ -343,10 +343,25 @@ export const convertAvailableModelsToLoRaModelGroups = (
   artistWorkMap.forEach((workMap, artist) => {
     const works: { title: string; models: AvailableModelVO[] }[] = [];
     workMap.forEach((models, title) => {
-      works.push({ title, models });
+      // モデルを model_order でソート
+      const sortedModels = models.sort((a, b) => a.params.model_order - b.params.model_order);
+      works.push({ title, models: sortedModels });
+    });
+    // works を title_order でソート
+    works.sort((a, b) => {
+      const aOrder = a.models[0]?.params.title_order ?? 0;
+      const bOrder = b.models[0]?.params.title_order ?? 0;
+      return aOrder - bOrder;
     });
     loraModelGroups.push({ artist, works });
   });
+  // loraModelGroups を artist_order でソート
+  loraModelGroups.sort((a, b) => {
+    const aOrder = a.works[0]?.models[0]?.params.artist_order ?? 0;
+    const bOrder = b.works[0]?.models[0]?.params.artist_order ?? 0;
+    return aOrder - bOrder;
+  });
+  console.log("loraModelGroups:", loraModelGroups);
 
   return loraModelGroups;
 };
