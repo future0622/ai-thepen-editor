@@ -289,7 +289,7 @@ export const convertAvailableModelsToLoRaModelGroups = (
 ): LoRaModelGroup[] => {
   // フィルタリング処理
   let filteredModels = availableModels;
-  console.log("filterOptions:", filteredModels);
+
   if (filterOptions) {
     filteredModels = availableModels.filter((model) => {
       // color_palette フィルタリング
@@ -320,7 +320,6 @@ export const convertAvailableModelsToLoRaModelGroups = (
   }
 
   const artistWorkMap = new Map<string, Map<string, AvailableModelVO[]>>();
-  console.log("filteredModels:", filteredModels);
   for (const model of filteredModels) {
     const { artist, title } = model.params;
 
@@ -361,7 +360,6 @@ export const convertAvailableModelsToLoRaModelGroups = (
     const bOrder = b.works[0]?.models[0]?.params.artist_order ?? 0;
     return aOrder - bOrder;
   });
-  console.log("loraModelGroups:", loraModelGroups);
 
   return loraModelGroups;
 };
