@@ -107,6 +107,12 @@ export const AIProcessRequest = {
     formData.append("prompt", prompts);
     formData.append("NL_mode", requestParams.NL_mode.toString());
     formData.append("points", JSON.stringify(requestParams.points));
+
+    // 参照画像を追加（最大6枚）
+    for (const refImage of requestParams.refImages) {
+      formData.append("ref_images", refImage.file);
+    }
+
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });
