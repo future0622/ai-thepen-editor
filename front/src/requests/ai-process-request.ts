@@ -99,7 +99,9 @@ export const AIProcessRequest = {
   },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
+    const prompts = requestParams.prompt
+      ? `${requestParams.prompt}` + "出力は画像のみ。説明テキストは返さないでください。"
+      : "";
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("model", requestParams.model);
