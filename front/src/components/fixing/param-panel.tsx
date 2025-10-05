@@ -11,12 +11,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useRecoilState } from "recoil";
 import { fixingParamsState } from "../../states/global-state";
-import {
-  EditorMenu,
-  EditorMenuLabel,
-  LAYOUT_BUTTON_BG_COLOR,
-  LAYOUT_HOVER_COLOR,
-} from "../../types/const";
+import { EditorMenu, EditorMenuLabel, LAYOUT_BUTTON_BG_COLOR, LAYOUT_HOVER_COLOR } from "../../types/const";
 import BaseImageUploadButton, { HiddenFileInput } from "../common/base-image-upload-button";
 
 const FixingParamPanel = () => {
@@ -63,9 +58,8 @@ const FixingParamPanel = () => {
   };
 
   return (
-    <>
-      <Box p={2}>
-        <Typography width={"100%"} textAlign={"center"}>
+    <Box p={2}>
+      <Typography width={"100%"} textAlign={"center"}>
         {EditorMenuLabel.get(EditorMenu.fill)}
       </Typography>
       <Typography mt={1} width={"100%"} textAlign={"left"}>
@@ -249,7 +243,6 @@ const FixingParamPanel = () => {
         </Grid>
       </Grid>
     </Box>
-    </>
   );
 };
 export default FixingParamPanel;
