@@ -200,6 +200,7 @@ export const fixingParamsState = atom<FixingRequestParams>({
     prompt: "",
     NL_mode: false, // NLモードを使用するか
     points: [],
+    refImages: [], // 参照画像（最大6枚）
   },
 });
 

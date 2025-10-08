@@ -161,9 +161,19 @@ async def operate_fixing(
     points: str = Form(...),
     prompt: Optional[str] = Form(None),
     NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
+    ref_images: list[UploadFile] = File(default=[]),
 ):
     tmp_folder_path = await create_tmp_folder()
     int_points: list[int] = json.loads(points)
+
+    # ref_images の処理
+    ref_images_data = []
+    ref_images_filenames = []
+    for ref_image in ref_images:
+        if ref_image is not None:
+            ref_images_data.append(ref_image.file)
+            ref_images_filenames.append(ref_image.filename)
+
     try:
         output_filepaths = await fixing_service.fixing(
             upload_file.file,
@@ -174,6 +184,8 @@ async def operate_fixing(
             int_points,
             prompt=prompt or "",
             NL_mode=NL_mode,
+            ref_images_data=ref_images_data,
+            ref_images_filenames=ref_images_filenames,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

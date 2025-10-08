@@ -33,6 +33,7 @@ export type FixingRequestParams = {
   prompt: string;
   NL_mode: boolean; // NLモードを使用するか
   points: number[];
+  refImages: { file: File; url: string }[]; // 参照画像（最大6枚）
 };
 
 export type MinorAdjustParams = {

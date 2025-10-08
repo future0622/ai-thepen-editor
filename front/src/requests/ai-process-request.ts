@@ -99,7 +99,9 @@ export const AIProcessRequest = {
   },
   async fixing(accessToken: string, imageFile: File, requestParams: FixingRequestParams): Promise<Blob[]> {
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
-    const prompts = requestParams.prompt ? `${requestParams.prompt}` : "";
+    const prompts = requestParams.prompt
+      ? `${requestParams.prompt}` + "出力は画像のみ。説明テキストは返さないでください。"
+      : "";
     const formData = new FormData();
     formData.append("upload_file", imageFile);
     formData.append("model", requestParams.model);
@@ -107,6 +109,12 @@ export const AIProcessRequest = {
     formData.append("prompt", prompts);
     formData.append("NL_mode", requestParams.NL_mode.toString());
     formData.append("points", JSON.stringify(requestParams.points));
+
+    // 参照画像を追加（最大6枚）
+    for (const refImage of requestParams.refImages) {
+      formData.append("ref_images", refImage.file);
+    }
+
     const response = await axios.post<Blob>("/operate/fixing", formData).catch(() => {
       throw new Error("Failed to fixing");
     });

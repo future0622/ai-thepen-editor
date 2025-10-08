@@ -188,6 +188,13 @@ const FixingToolContent = () => {
     }));
   };
 
+  const handleResetRefImages = () => {
+    setFixingRequestParams((prev) => ({
+      ...prev,
+      refImages: [],
+    }));
+  };
+
   return (
     <Fragment>
       <Grid container>
@@ -258,6 +265,25 @@ const FixingToolContent = () => {
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
+        {fixingRequestParams.refImages.length > 0 && (
+          <>
+            <Grid item xs={6} container>
+              <Grid item xs={6}>
+                <Typography>参照画像</Typography>
+              </Grid>
+              <Grid item xs={6} textAlign={"right"}>
+                <Button onClick={handleResetRefImages} variant="outlined" sx={{ textColor: "black" }}>
+                  参照画像をクリア
+                </Button>
+              </Grid>
+              {fixingRequestParams.refImages.map((refImage, index) => (
+                <Grid item xs={12} mt={1} key={index}>
+                  <OutputImageCanvas url={refImage.url} />
+                </Grid>
+              ))}
+            </Grid>
+          </>
+        )}
       </Grid>
 
       {/* CONFIRM DIALOG */}
