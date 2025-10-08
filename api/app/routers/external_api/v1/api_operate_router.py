@@ -351,6 +351,7 @@ async def operate_shading(
 )
 async def fetch_available_models(
     user_id: str,
+    auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
 ) -> FetchAvailableModelsResponseBodySuccessful:
     response = FetchAvailableModelsResponseBodySuccessful()
 
