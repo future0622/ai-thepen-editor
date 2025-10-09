@@ -1,6 +1,8 @@
 import { ThreeSixty, ZoomIn, ZoomOut } from "@mui/icons-material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -238,6 +240,30 @@ const ChangeBackgroundAngleParamPanel = () => {
               value={params.num}
               variant="outlined"
             />
+          </Grid>
+          <Grid item xs={12}>
+            <Box display="flex" flexDirection="column" alignItems="end">
+              <TextField
+                fullWidth
+                onChange={handleInputChange}
+                multiline
+                rows={6}
+                name="prompt"
+                label="追加リクエスト"
+                value={params.prompt}
+                variant="outlined"
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={params.NL_mode}
+                    onChange={(e) => setParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                    name="NL_mode"
+                  />
+                }
+                label="日本語モード"
+              />
+            </Box>
           </Grid>
         </Grid>
       </Box>

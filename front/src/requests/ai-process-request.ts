@@ -507,6 +507,8 @@ export const AIProcessRequest = {
     formData.append("upload_file", imageFile);
     formData.append("angle_types", JSON.stringify(requestParams.angleTypes));
     formData.append("num", requestParams.num.toString());
+    formData.append("prompt", requestParams.prompt);
+    formData.append("NL_mode", requestParams.NL_mode.toString());
 
     const response = await axios.post<Blob>("/operate/change-background-angle", formData).catch(() => {
       throw new Error("Failed to change background angle");
