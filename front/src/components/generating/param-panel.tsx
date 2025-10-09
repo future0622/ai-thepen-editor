@@ -1,5 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import { Button, Slider } from "@mui/material";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -13,14 +14,15 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
 import {
   availableLoraModelsState,
   currentInputImageState,
-  generatingParamsState,
   generatingFeatureTagOptionsState as featureTagOptionsState,
+  generatingParamsState,
 } from "../../states/global-state";
 import {
   EditorMenu,
@@ -125,8 +127,18 @@ const GeneratingParamPanel = () => {
             ))}
           </Grid>
           <Grid item xs={12}>
+            <Box display="flex" alignItems="center" gap={1}>
+              <Typography variant="body1">ネームに近づける →</Typography>
+              <Tooltip
+                title="ネームに近づける度合いを調整できます。デフォルト値6（推奨）・数値を上げる → 読み込んだネームに近い仕上がり・数値を下げる → AI学習したキャラクターデザインに近い仕上がり"
+                arrow
+                enterDelay={300}
+              >
+                <HelpOutlineIcon fontSize="small" />
+              </Tooltip>
+            </Box>
             <StrengthSlider
-              title="ネームに近づける →"
+              title=""
               name="controlNetStrength"
               value={generatingParams.controlNetStrength}
               onStrengthChange={handleInputChange}
@@ -152,17 +164,26 @@ const GeneratingParamPanel = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Button
-              sx={{
-                backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
-                "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
-              }}
-              variant="contained"
-              onClick={() => setDialogOpen(true)}
-              startIcon={<AddIcon />}
-            >
-              必須リクエスト
-            </Button>
+            <Box display="flex" alignItems="center" gap={1}>
+              <Button
+                sx={{
+                  backgroundColor: LAYOUT_BUTTON_MAIN_BG_COLOR,
+                  "&:hover": { backgroundColor: LAYOUT_BUTTON_MAIN_HOVER_COLOR },
+                }}
+                variant="contained"
+                onClick={() => setDialogOpen(true)}
+                startIcon={<AddIcon />}
+              >
+                必須リクエスト
+              </Button>
+              <Tooltip
+                title="キャラクターを正しく生成するために必要な情報を指定します。（例：構図、キャラクターの目線、特徴タグなど）"
+                arrow
+                enterDelay={300}
+              >
+                <HelpOutlineIcon fontSize="small" />
+              </Tooltip>
+            </Box>
             {(generatingParams.oftenUsePrompts.length > 0 || generatingParams.featureTags.length > 0) && (
               <Box mt={2} p={2} border={1} borderColor="divider" borderRadius={1}>
                 <Typography variant="subtitle2" mb={1}>
@@ -200,30 +221,48 @@ const GeneratingParamPanel = () => {
                 value={generatingParams.prompt}
                 variant="outlined"
               />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={generatingParams.NL_mode}
-                    onChange={(e) => setGeneratingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
-                    name="NL_mode"
-                  />
-                }
-                label="日本語モード"
-              />
+              <Box display="flex" alignItems="center" gap={1}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={generatingParams.NL_mode}
+                      onChange={(e) => setGeneratingParams((prev) => ({ ...prev, NL_mode: e.target.checked }))}
+                      name="NL_mode"
+                    />
+                  }
+                  label="日本語モード"
+                />
+                <Tooltip
+                  title="日本語での入力が可能です。文章形式でも、単語を区切って入力しても認識されます。例：・ブレザーを着た悲しんでいる男性・ブレザー、悲しい、男性"
+                  arrow
+                  enterDelay={300}
+                >
+                  <HelpOutlineIcon fontSize="small" />
+                </Tooltip>
+              </Box>
             </Box>
           </Grid>
           <Grid item xs={12}>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  disabled={!currentInputImage?.croppedArea}
-                  onChange={(event) => handleTogglePlaceInPanel(event)}
-                  value={generatingParams.placeInPanel}
-                  checked={generatingParams.placeInPanel}
-                />
-              }
-              label={"線の太さ自動調整モード"}
-            />
+            <Box display="flex" alignItems="center" gap={1}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    disabled={!currentInputImage?.croppedArea}
+                    onChange={(event) => handleTogglePlaceInPanel(event)}
+                    value={generatingParams.placeInPanel}
+                    checked={generatingParams.placeInPanel}
+                  />
+                }
+                label={"線の太さ自動調整モード"}
+              />
+              <Tooltip
+                title="CLIP STUDIOに仕上がりデータを配置する際、コマのサイズに合わせて線の太さを自動調整します。"
+                arrow
+                enterDelay={300}
+              >
+                <HelpOutlineIcon fontSize="small" />
+              </Tooltip>
+            </Box>
           </Grid>
           <Grid item xs={12}>
             <Box>
@@ -273,35 +312,63 @@ const GeneratingParamPanel = () => {
                 </FormControl>
               </Grid>
               <Grid item xs={12}>
+                <Box display="flex" alignItems="center" gap={1}>
+                  <Typography variant="body1">キャラクターに近づける →</Typography>
+                  <Tooltip
+                    title="AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）"
+                    arrow
+                    enterDelay={300}
+                  >
+                    <HelpOutlineIcon fontSize="small" />
+                  </Tooltip>
+                </Box>
                 <StrengthSlider
-                  title="キャラクターに近づける →"
+                  title=""
                   value={generatingParams.loraStrength}
                   name="loraStrength"
                   onStrengthChange={handleInputChange}
                 />
               </Grid>
               <Grid item xs={12}>
-                <TextField
-                  fullWidth
-                  onChange={handleInputChange}
-                  name="seedValue"
-                  label="シード値"
-                  type="number"
-                  value={generatingParams.seedValue}
-                  variant="outlined"
-                />
+                <Box display="flex" alignItems="center" gap={1}>
+                  <TextField
+                    fullWidth
+                    onChange={handleInputChange}
+                    name="seedValue"
+                    label="シード値"
+                    type="number"
+                    value={generatingParams.seedValue}
+                    variant="outlined"
+                  />
+                  <Tooltip
+                    title="生成結果に変化をつけるための値です。同じプロンプトでも、シード値を変えると異なる結果が得られます。同じ値なら同じ結果を再現できます。"
+                    arrow
+                    enterDelay={300}
+                  >
+                    <HelpOutlineIcon fontSize="small" />
+                  </Tooltip>
+                </Box>
               </Grid>
               <Grid item xs={12}>
-                <TextField
-                  fullWidth
-                  onChange={handleInputChange}
-                  multiline
-                  rows={6}
-                  name="negativePrompt"
-                  label="NGリクエスト"
-                  value={generatingParams.negativePrompt}
-                  variant="outlined"
-                />
+                <Box display="flex" alignItems="flex-start" gap={1}>
+                  <TextField
+                    fullWidth
+                    onChange={handleInputChange}
+                    multiline
+                    rows={6}
+                    name="negativePrompt"
+                    label="NGリクエスト"
+                    value={generatingParams.negativePrompt}
+                    variant="outlined"
+                  />
+                  <Tooltip
+                    title="生成してほしくない要素があれば、ここに英語でワードを追加して下さい。"
+                    arrow
+                    enterDelay={300}
+                  >
+                    <HelpOutlineIcon fontSize="small" />
+                  </Tooltip>
+                </Box>
               </Grid>
             </Grid>
           </AccordionDetails>

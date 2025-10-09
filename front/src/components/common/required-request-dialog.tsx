@@ -1,3 +1,4 @@
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import { Button } from "@mui/material";
 import Box from "@mui/material/Box";
 import Checkbox from "@mui/material/Checkbox";
@@ -7,8 +8,9 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { OFTEN_USE_PROMPT_SET, OFTEN_USE_PROMPT_SET_LABELS } from "../../types/const";
 
 interface RequiredRequestDialogProps {
@@ -224,9 +226,18 @@ const RequiredRequestDialog = ({
         </Box>
 
         <Box mb={3}>
-          <Typography variant="subtitle1" mb={1}>
-            特徴タグ：
-          </Typography>
+          <Box display="flex" alignItems="center" gap={1}>
+            <Typography variant="subtitle1" mb={1}>
+              特徴タグ：
+            </Typography>
+            <Tooltip
+              title="AI学習時に設定したキャラクターデザインの特徴的な要素です。AI学習したキャラクターデザインに近けるための設定です。"
+              arrow
+              enterDelay={300}
+            >
+              <HelpOutlineIcon fontSize="small" />
+            </Tooltip>
+          </Box>
           <Box mb={2} display="flex" gap={1}>
             <Button
               size="small"
