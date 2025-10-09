@@ -207,7 +207,8 @@ export const fixingParamsState = atom<FixingRequestParams>({
 export const minorAdjustParamsState = atom<MinorAdjustParams>({
   key: RECOIL_ATOM_KEYS.MINOR_ADJUST_PARAMS,
   default: {
-    currentLineWidth: DEFAULT_PEN_THICKNESS,
+    eraserLineWidth: DEFAULT_PEN_THICKNESS,
+    penLineWidth: DEFAULT_PEN_THICKNESS,
     mode: MinorAdjustMode.eraser,
   },
 });

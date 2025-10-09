@@ -37,7 +37,8 @@ export type FixingRequestParams = {
 };
 
 export type MinorAdjustParams = {
-  currentLineWidth: number; // 1-80
+  eraserLineWidth: number; // 1-80
+  penLineWidth: number; // 1-80
   mode: MinorAdjustMode;
 };
 
