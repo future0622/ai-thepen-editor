@@ -174,7 +174,6 @@ const MainContent: React.FC<{
       return true;
     }
     // available_func_ids に含まれているかチェック
-    console.log(teamAvailableFuncIds)
     return teamAvailableFuncIds.includes(funcId);
   };
 

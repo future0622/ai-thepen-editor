@@ -60,7 +60,14 @@ const App = () => {
         checkToken();
         getAndSetAvailableModels(user.email);
       }
-    }, [getAccessTokenSilently, isAuthenticated, navigate, setAvailableLoraModels, setTeamAvailableFuncIds, setUserTeam]);
+    }, [
+      getAccessTokenSilently,
+      isAuthenticated,
+      navigate,
+      setAvailableLoraModels,
+      setTeamAvailableFuncIds,
+      setUserTeam,
+    ]);
 
     if (isLoading) return <Loading />;
 
