@@ -1,7 +1,6 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { useRef } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -12,8 +11,8 @@ import {
   operationHistoriesState,
 } from "../../states/global-state";
 import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import LinerProgressBar from "../common/liner-progress-bar";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const ImageSearchToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -94,9 +93,9 @@ const ImageSearchToolContent = () => {
   };
 
   return (
-    <Fragment>
-      <ExecuteButtonContainer>
-        {imageSearchProcess.isSubmitting ? (
+    <ToolContentTemplate
+      executeButton={
+        imageSearchProcess.isSubmitting ? (
           <LinerProgressBar
             currentProgress={imageSearchProcess.progress}
             maxProgress={DEFAULT_MAX_PROGRESS}
@@ -110,8 +109,9 @@ const ImageSearchToolContent = () => {
               画像を取得
             </Button>
           </>
-        )}
-      </ExecuteButtonContainer>
+        )
+      }
+    >
       {currentImage?.url && (
         <Box
           textAlign={"center"}
@@ -127,7 +127,7 @@ const ImageSearchToolContent = () => {
           />
         </Box>
       )}
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

@@ -3,7 +3,6 @@ import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
@@ -16,10 +15,10 @@ import {
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
 import { FileUtil } from "../../utils/file-util";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const MinorAdjustToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
@@ -171,7 +170,23 @@ const MinorAdjustToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        minorAdjustProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={minorAdjustProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
           <Typography width={"100%"}>消しゴム又はペンを選択し、ネームを修正してください</Typography>
@@ -231,22 +246,7 @@ const MinorAdjustToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
-      <ExecuteButtonContainer>
-        {minorAdjustProcess.isSubmitting ? (
-          <LinerProgressBar
-            currentProgress={minorAdjustProcess.progress}
-            maxProgress={DEFAULT_MAX_PROGRESS}
-            progressMilSec={1000}
-            cancelProcess={cancelProcess}
-            setProgress={setProgress}
-          />
-        ) : (
-          <Button onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
-            実行
-          </Button>
-        )}
-      </ExecuteButtonContainer>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

@@ -1,5 +1,5 @@
 import { Box, Button, Grid, Typography } from "@mui/material";
-import { FC, Fragment, useState } from "react";
+import { FC, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -10,10 +10,10 @@ import {
   upscaleParamsState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const FinishBatchToolContent: FC = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -165,24 +165,9 @@ const FinishBatchToolContent: FC = () => {
   };
 
   return (
-    <Fragment>
-      <Grid container>
-        <Grid item>
-          <Typography>拡大、背景透明化、ネームへの再配置を実行します</Typography>
-        </Grid>
-        <Grid item flex={1} />
-        <Grid item></Grid>
-      </Grid>
-      <Grid container spacing={2} mt={1}>
-        <Grid item xs={6}>
-          {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
-        </Grid>
-        <Grid item xs={6}>
-          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
-        </Grid>
-      </Grid>
-      <ExecuteButtonContainer>
-        {isProcessing ? (
+    <ToolContentTemplate
+      executeButton={
+        isProcessing ? (
           <Box display="flex" flexDirection="column" alignItems="center">
             <Typography>{currentStep}</Typography>
 
@@ -198,9 +183,25 @@ const FinishBatchToolContent: FC = () => {
           <Button onClick={handleBatchProcess} variant="contained" color="primary" tabIndex={-1}>
             実行
           </Button>
-        )}
-      </ExecuteButtonContainer>
-    </Fragment>
+        )
+      }
+    >
+      <Grid container>
+        <Grid item>
+          <Typography>拡大、背景透明化、ネームへの再配置を実行します</Typography>
+        </Grid>
+        <Grid item flex={1} />
+        <Grid item></Grid>
+      </Grid>
+      <Grid container spacing={2} mt={1}>
+        <Grid item xs={6}>
+          {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
+        </Grid>
+        <Grid item xs={6}>
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
+        </Grid>
+      </Grid>
+    </ToolContentTemplate>
   );
 };
 

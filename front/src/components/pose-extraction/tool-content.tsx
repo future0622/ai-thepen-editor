@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -12,9 +11,9 @@ import {
   poseExtractionProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
+import ToolContentTemplate from "../common/tool-content-template";
 import ThreeDToolContent from "../pose-extraction/three-d/tool-content";
 
 const PoseExtractionToolContent = () => {
@@ -86,29 +85,29 @@ const PoseExtractionToolContent = () => {
       {isFetchedFbx && fbxContentUrl ? (
         <ThreeDToolContent url={fbxContentUrl} />
       ) : (
-        <Fragment>
+        <ToolContentTemplate
+          executeButton={
+            poseExtractionProcess.isSubmitting ? (
+              <LinerProgressBar
+                currentProgress={poseExtractionProcess.progress}
+                maxProgress={DEFAULT_MAX_PROGRESS}
+                progressMilSec={1000}
+                cancelProcess={cancelProcess}
+                setProgress={setProgress}
+              />
+            ) : (
+              <Button onClick={handleOperatePoseExtraction} variant="contained" color="primary" tabIndex={-1}>
+                実行
+              </Button>
+            )
+          }
+        >
           <Grid container>
             <Grid item>
               <Typography width={"100%"}>ポーズ抽出を行います</Typography>
             </Grid>
             <Grid item flex={1} />
-            <Grid item>
-              <ExecuteButtonContainer>
-                {poseExtractionProcess.isSubmitting ? (
-                  <LinerProgressBar
-                    currentProgress={poseExtractionProcess.progress}
-                    maxProgress={DEFAULT_MAX_PROGRESS}
-                    progressMilSec={1000}
-                    cancelProcess={cancelProcess}
-                    setProgress={setProgress}
-                  />
-                ) : (
-                  <Button onClick={handleOperatePoseExtraction} variant="contained" color="primary" tabIndex={-1}>
-                    実行
-                  </Button>
-                )}
-              </ExecuteButtonContainer>
-            </Grid>
+            <Grid item></Grid>
           </Grid>
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
@@ -116,7 +115,7 @@ const PoseExtractionToolContent = () => {
               {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
             </Grid>
           </Grid>
-        </Fragment>
+        </ToolContentTemplate>
       )}
     </>
   );
