@@ -628,6 +628,8 @@ async def operate_change_background_angle(
     upload_file: UploadFile = File(...),
     angle_types: str = Form(...),
     num: int = Form(...),
+    prompt: Optional[str] = Form(None),
+    NL_mode: Annotated[bool, Form(description="NLモードを使用するか")] = False,
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
@@ -638,6 +640,8 @@ async def operate_change_background_angle(
             tmp_folder_path,
             angle_types_list,
             num,
+            prompt,
+            NL_mode,
         )
         zip_buffer = await write_zip(output_filepaths)
         headers = {

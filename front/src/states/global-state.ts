@@ -499,6 +499,8 @@ export const changeBackgroundAngleParamsState = atom<ChangeBackgroundAngleReques
   default: {
     angleTypes: ["move_up"],
     num: 1,
+    prompt: "",
+    NL_mode: false,
   },
 });
 

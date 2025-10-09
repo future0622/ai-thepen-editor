@@ -175,6 +175,8 @@ export type ChangeBackgroundAngleRequestParams = {
     | "zoom_out"
   )[];
   num: number;
+  prompt: string;
+  NL_mode: boolean;
 };
 
 export type PaintingRequestParams = {

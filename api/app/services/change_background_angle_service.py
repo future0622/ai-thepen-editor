@@ -21,6 +21,8 @@ class ChangeBackgroundAngleService:
         tmp_folder_path: str,
         angle_types: list[str],
         num: int,
+        prompt: str = "",
+        NL_mode: bool = False,
     ) -> list[str]:
         input_filepath = os.path.join(tmp_folder_path, file_name)
         with open(input_filepath, "wb") as f:
@@ -32,7 +34,9 @@ class ChangeBackgroundAngleService:
             f"""
             input_filepath: {input_filepath},
             angle_types: {angle_types},
-            num: {num}
+            num: {num},
+            prompt: {prompt},
+            NL_mode: {NL_mode}
             """
         )
 
@@ -40,6 +44,8 @@ class ChangeBackgroundAngleService:
             image_filepath=input_filepath,
             angle_types=angle_types,
             num=num,
+            prompt=prompt,
+            NL_mode=NL_mode,
             output_folder=tmp_folder_path,
         )
         
