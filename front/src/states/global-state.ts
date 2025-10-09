@@ -516,3 +516,8 @@ export const generatingFeatureTagOptionsState = atom<string[]>({
   key: RECOIL_ATOM_KEYS.GENERATING_FEATURE_TAG_OPTIONS,
   default: [],
 });
+
+export const teamAvailableFuncIdsState = atom<string[]>({
+  key: RECOIL_ATOM_KEYS.TEAM_AVAILABLE_FUNC_IDS,
+  default: [],
+});

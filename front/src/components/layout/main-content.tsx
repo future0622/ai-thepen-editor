@@ -25,6 +25,7 @@ import {
   paintingParamsState,
   popupMessageState,
   rightSideMenuState,
+  teamAvailableFuncIdsState,
   userTeamState,
 } from "../../states/global-state";
 import {
@@ -40,9 +41,8 @@ import {
 import ChangeBackgroundAngleToolContent from "../change-background-angle/tool-content";
 import CharaGeneratingToolContent from "../chara-generating/tool-content";
 import CharaModelPredictionToolContent from "../chara-model-prediction/tool-content";
-import ColorPaintingToolContent from "../color-painting/tool-content";
-import PaintingToolContent from "../painting/tool-content";
 import CharaTrainingToolContent from "../chara-training/tool-content";
+import ColorPaintingToolContent from "../color-painting/tool-content";
 import CropToolContent from "../crop/tool-content";
 import FaceExpressionToolContent from "../face-expression/tool-content";
 import FaceInpaintToolContent from "../face-inpaint/tool-content";
@@ -52,6 +52,7 @@ import GenerateBackgroundToolContent from "../generate-background/tool-content";
 import GeneratingToolContent from "../generating/tool-content";
 import ImageSearchToolContent from "../image-search/tool-content";
 import LineRemoveToolContent from "../minor-adjust/tool-content";
+import PaintingToolContent from "../painting/tool-content";
 import PlacingToolContent from "../placing/tool-content";
 import PoseExtractionToolContent from "../pose-extraction/tool-content";
 import TaggingToolContent from "../tagging/tool-content";
@@ -107,6 +108,7 @@ const MainContent: React.FC<{
   const setColorPaintingParams = useSetRecoilState(colorPaintingParamsState);
   const setPaintingParams = useSetRecoilState(paintingParamsState);
   const userTeam = useRecoilValue(userTeamState);
+  const teamAvailableFuncIds = useRecoilValue(teamAvailableFuncIdsState);
   const popupMessage = useRecoilValue(popupMessageState);
   const setPopupMessage = useSetRecoilState(popupMessageState);
 
@@ -164,6 +166,18 @@ const MainContent: React.FC<{
     resetState();
     setTab(newValue);
   };
+
+  // サブ機能が利用可能かどうかを判定する関数
+  const isSubFuncAvailable = (funcId: string): boolean => {
+    // admin の場合は全て利用可能
+    if (userTeam === "admin") {
+      return true;
+    }
+    // available_func_ids に含まれているかチェック
+    console.log(teamAvailableFuncIds)
+    return teamAvailableFuncIds.includes(funcId);
+  };
+
   return (
     <MainContentWrapper
       openleft={isOpenLeftSideMenu.toString() as "true" | "false"}
@@ -248,15 +262,27 @@ const MainContent: React.FC<{
               },
             }}
           >
-            <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
-            <Tab value={EditorMenu.generateBackground} label={EditorMenuLabel.get(EditorMenu.generateBackground)} />
-            <Tab
-              value={EditorMenu.changeBackgroundAngle}
-              label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)}
-            />
-            <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
-            <Tab value={EditorMenu.colorPainting} label={EditorMenuLabel.get(EditorMenu.colorPainting)} />
-            <Tab value={EditorMenu.painting} label={EditorMenuLabel.get(EditorMenu.painting)} />
+            {isSubFuncAvailable("fixing") && (
+              <Tab value={EditorMenu.fill} label={EditorMenuLabel.get(EditorMenu.fill)} />
+            )}
+            {isSubFuncAvailable("generate_background") && (
+              <Tab value={EditorMenu.generateBackground} label={EditorMenuLabel.get(EditorMenu.generateBackground)} />
+            )}
+            {isSubFuncAvailable("change_background_angle") && (
+              <Tab
+                value={EditorMenu.changeBackgroundAngle}
+                label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)}
+              />
+            )}
+            {isSubFuncAvailable("image_search") && (
+              <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
+            )}
+            {isSubFuncAvailable("color_painting") && (
+              <Tab value={EditorMenu.colorPainting} label={EditorMenuLabel.get(EditorMenu.colorPainting)} />
+            )}
+            {isSubFuncAvailable("painting") && (
+              <Tab value={EditorMenu.painting} label={EditorMenuLabel.get(EditorMenu.painting)} />
+            )}
             {userTeam === "admin" && [
               <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
               <Tab

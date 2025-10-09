@@ -93,6 +93,12 @@ class FetchTagResponseBody(BaseModel):
     tags: list[str] = Field(description="表示するタグリスト。入力と同じ順番で返す", default_factory=list)
 
 
+class FetchTeamAvailableFuncsResponseBody(BaseModel):
+    """/v1/db/fetch_team_available_funcs/... の endpoint に対する Response"""
+
+    available_func_ids: list[str] = Field(description="利用可能なサブ機能のIDリスト", default_factory=list)
+
+
 @router.get(
     path="/fetch_available_models/{user_id}",
     responses={
@@ -250,6 +256,41 @@ async def update_db(
         raise HTTPException(status_code=500, detail=detail)
 
     return response
+
+
+@router.get(
+    path="/fetch_team_available_funcs/{team_name}",
+    responses={
+        200: {"model": FetchTeamAvailableFuncsResponseBody, "description": "Successful Response"},
+        500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
+    },
+)
+async def fetch_team_available_funcs(team_name: str) -> FetchTeamAvailableFuncsResponseBody:
+    """
+    Args:
+        team_name: チーム名
+    """
+    try:
+        # admin の場合は空のリストを返す
+        if team_name == "admin":
+            return FetchTeamAvailableFuncsResponseBody(available_func_ids=[])
+
+        # groupDB から available_func_ids を取得
+        group_data = group_db.read(key={"team_name": team_name})
+        if not group_data:
+            logger.warning(f"Team not found: team_name={team_name}")
+            return FetchTeamAvailableFuncsResponseBody(available_func_ids=[])
+
+        available_func_ids: str = group_data.get("available_func_ids", []).split(",")
+        return FetchTeamAvailableFuncsResponseBody(available_func_ids=available_func_ids)
+
+    except Exception as e:
+        logger.error(repr(e))
+        detail = ResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
+        raise HTTPException(status_code=500, detail=detail)
 
 
 @router.post(

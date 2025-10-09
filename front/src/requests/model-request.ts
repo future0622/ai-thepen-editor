@@ -24,4 +24,15 @@ export const ModelRequest = {
         throw error;
       });
   },
+  getTeamAvailableFuncs: async (teamName: string): Promise<string[]> => {
+    return AxiosUtil.createBase()
+      .get(`/db/fetch_team_available_funcs/${teamName}`)
+      .then((response) => {
+        return response.data.available_func_ids || [];
+      })
+      .catch((error) => {
+        console.error("Error fetching team available funcs:", error);
+        throw error;
+      });
+  },
 };
