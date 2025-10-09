@@ -200,13 +200,15 @@ export const fixingParamsState = atom<FixingRequestParams>({
     prompt: "",
     NL_mode: false, // NLモードを使用するか
     points: [],
+    refImages: [], // 参照画像（最大6枚）
   },
 });
 
 export const minorAdjustParamsState = atom<MinorAdjustParams>({
   key: RECOIL_ATOM_KEYS.MINOR_ADJUST_PARAMS,
   default: {
-    currentLineWidth: DEFAULT_PEN_THICKNESS,
+    eraserLineWidth: DEFAULT_PEN_THICKNESS,
+    penLineWidth: DEFAULT_PEN_THICKNESS,
     mode: MinorAdjustMode.eraser,
   },
 });
@@ -497,6 +499,8 @@ export const changeBackgroundAngleParamsState = atom<ChangeBackgroundAngleReques
   default: {
     angleTypes: ["move_up"],
     num: 1,
+    prompt: "",
+    NL_mode: false,
   },
 });
 

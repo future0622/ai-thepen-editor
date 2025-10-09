@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -15,10 +14,10 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { CropTargetRect, EditorMenu } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -145,7 +144,23 @@ const CropToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        cropProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={cropProcess.progress}
+            maxProgress={90}
+            progressMilSec={100}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
           <Typography>ネームから、切り抜きたい領域をドラッグで選択して下さい</Typography>
@@ -169,22 +184,7 @@ const CropToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
-      <ExecuteButtonContainer>
-        {cropProcess.isSubmitting ? (
-          <LinerProgressBar
-            currentProgress={cropProcess.progress}
-            maxProgress={90}
-            progressMilSec={100}
-            cancelProcess={cancelProcess}
-            setProgress={setProgress}
-          />
-        ) : (
-          <Button onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
-            実行
-          </Button>
-        )}
-      </ExecuteButtonContainer>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

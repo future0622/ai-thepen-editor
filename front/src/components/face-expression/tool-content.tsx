@@ -2,7 +2,6 @@ import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -15,10 +14,10 @@ import {
   rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const FaceExpressionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
@@ -105,29 +104,29 @@ const FaceExpressionToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        faceExpressionProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={faceExpressionProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
           <Typography width={"100%"}>表情調整を行います</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          <ExecuteButtonContainer>
-            {faceExpressionProcess.isSubmitting ? (
-              <LinerProgressBar
-                currentProgress={faceExpressionProcess.progress}
-                maxProgress={DEFAULT_MAX_PROGRESS}
-                progressMilSec={1000}
-                cancelProcess={cancelProcess}
-                setProgress={setProgress}
-              />
-            ) : (
-              <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
-                実行
-              </Button>
-            )}
-          </ExecuteButtonContainer>
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>
@@ -139,7 +138,7 @@ const FaceExpressionToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

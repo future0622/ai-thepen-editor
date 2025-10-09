@@ -4,7 +4,6 @@ import Typography from "@mui/material/Typography";
 import Konva from "konva";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
@@ -20,11 +19,11 @@ import {
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 import OutputSelectionDialog from "../common/output-selection-dialog";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const RED_RGBA = [255, 0, 0, 1];
 const FixingToolContent = () => {
@@ -188,15 +187,17 @@ const FixingToolContent = () => {
     }));
   };
 
+  const handleResetRefImages = () => {
+    setFixingRequestParams((prev) => ({
+      ...prev,
+      refImages: [],
+    }));
+  };
+
   return (
-    <Fragment>
-      <Grid container>
-        <Grid item>
-          <Typography width={"100%"}>画像をアップロードして、編集指示を記入して下さい</Typography>
-        </Grid>
-      </Grid>
-      <ExecuteButtonContainer>
-        {fixingProcess.isSubmitting ? (
+    <ToolContentTemplate
+      executeButton={
+        fixingProcess.isSubmitting ? (
           <LinerProgressBar
             currentProgress={fixingProcess.progress}
             maxProgress={DEFAULT_MAX_PROGRESS}
@@ -208,8 +209,14 @@ const FixingToolContent = () => {
           <Button onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
             実行
           </Button>
-        )}
-      </ExecuteButtonContainer>
+        )
+      }
+    >
+      <Grid container>
+        <Grid item>
+          <Typography width={"100%"}>画像をアップロードして、編集指示を記入して下さい</Typography>
+        </Grid>
+      </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6} container>
           <Grid item xs={6}>
@@ -258,6 +265,25 @@ const FixingToolContent = () => {
           <Typography>処理結果</Typography>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
+        {fixingRequestParams.refImages.length > 0 && (
+          <>
+            <Grid item xs={6} container>
+              <Grid item xs={6}>
+                <Typography>参照画像</Typography>
+              </Grid>
+              <Grid item xs={6} textAlign={"right"}>
+                <Button onClick={handleResetRefImages} variant="outlined" sx={{ textColor: "black" }}>
+                  参照画像をクリア
+                </Button>
+              </Grid>
+              {fixingRequestParams.refImages.map((refImage, index) => (
+                <Grid item xs={12} mt={1} key={index}>
+                  <OutputImageCanvas url={refImage.url} />
+                </Grid>
+              ))}
+            </Grid>
+          </>
+        )}
       </Grid>
 
       {/* CONFIRM DIALOG */}
@@ -267,7 +293,7 @@ const FixingToolContent = () => {
         handleConfirmOutputImage={handleConfirmOutputImage}
         outputImages={outputImages}
       />
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

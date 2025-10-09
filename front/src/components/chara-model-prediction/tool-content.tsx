@@ -5,11 +5,10 @@ import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState } from "recoil";
 import { charaModelPredictionParamsState } from "../../states/global-state";
 import LinerProgressBar from "../common/liner-progress-bar";
-import ExecuteButtonContainer from "../common/execute-button-container";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const CharaModelPredictionToolContent = () => {
   const isCanceledRef = useRef(false);
@@ -72,29 +71,29 @@ const CharaModelPredictionToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        progressStatus.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={progressStatus.progress}
+            maxProgress={100}
+            progressMilSec={50}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
           <Typography width={"100%"}>キャラクターモデル推定を行います</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item>
-          <ExecuteButtonContainer>
-            {progressStatus.isSubmitting ? (
-              <LinerProgressBar
-                currentProgress={progressStatus.progress}
-                maxProgress={100}
-                progressMilSec={50}
-                cancelProcess={cancelProcess}
-                setProgress={setProgress}
-              />
-            ) : (
-              <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
-                実行
-              </Button>
-            )}
-          </ExecuteButtonContainer>
-        </Grid>
+        <Grid item></Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={12}>
@@ -157,7 +156,7 @@ const CharaModelPredictionToolContent = () => {
           )}
         </Grid>
       </Grid>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 

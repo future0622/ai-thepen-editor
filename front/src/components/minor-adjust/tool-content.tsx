@@ -3,7 +3,6 @@ import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { Line } from "react-konva";
-import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
@@ -16,10 +15,10 @@ import {
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
 import { FileUtil } from "../../utils/file-util";
-import ExecuteButtonContainer from "../common/execute-button-container";
 import ImageCanvas, { InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
+import ToolContentTemplate from "../common/tool-content-template";
 
 const MinorAdjustToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
@@ -57,6 +56,8 @@ const MinorAdjustToolContent = () => {
     const image = new window.Image();
     image.src = currentInputImage.url;
     clonedStage.size({ width: image.width, height: image.height });
+    clonedStage.position({ x: 0, y: 0 });
+    clonedStage.scale({ x: 1, y: 1 });
     const imageLayer = clonedStage.findOne("#image-layer");
     imageLayer?.position({ x: 0, y: 0 });
     imageLayer?.scale({ x: 1, y: 1 });
@@ -153,9 +154,13 @@ const MinorAdjustToolContent = () => {
       minorAdjustParams.mode === MinorAdjustMode.eraser
         ? currentMinorAdjustEraserTargetLines
         : currentMinorAdjustPenTargetLines;
+    const lineWidth =
+      minorAdjustParams.mode === MinorAdjustMode.eraser
+        ? minorAdjustParams.eraserLineWidth
+        : minorAdjustParams.penLineWidth;
     const newMinorAdjustTargetLines = [
       ...confirmedMinorAdjustTargetLines,
-      { points: currentMinorAdustPoints, lineWidth: minorAdjustParams.currentLineWidth, mode: minorAdjustParams.mode },
+      { points: currentMinorAdustPoints, lineWidth: lineWidth, mode: minorAdjustParams.mode },
     ];
     setConfirmedMinorAdjustTargetLines(newMinorAdjustTargetLines);
 
@@ -165,10 +170,26 @@ const MinorAdjustToolContent = () => {
   };
 
   return (
-    <Fragment>
+    <ToolContentTemplate
+      executeButton={
+        minorAdjustProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={minorAdjustProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
+        ) : (
+          <Button onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
+        )
+      }
+    >
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>消しゴム又はペンを選択し、太さを調節した後、ネームを修正してください</Typography>
+          <Typography width={"100%"}>消しゴム又はペンを選択し、ネームを修正してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>
@@ -183,7 +204,11 @@ const MinorAdjustToolContent = () => {
               mouseMoveAction={drawOnMouseMove}
               mouseUpAction={confirmOnMouseUp}
               useHoverCircle
-              lineWidth={minorAdjustParams.currentLineWidth}
+              lineWidth={
+                minorAdjustParams.mode === MinorAdjustMode.eraser
+                  ? minorAdjustParams.eraserLineWidth
+                  : minorAdjustParams.penLineWidth
+              }
               isPenMode={minorAdjustParams.mode === "pen"}
             >
               {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
@@ -200,7 +225,7 @@ const MinorAdjustToolContent = () => {
                 <Line
                   points={currentMinorAdjustEraserTargetLines}
                   stroke={"white"}
-                  strokeWidth={minorAdjustParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.eraserLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
@@ -209,7 +234,7 @@ const MinorAdjustToolContent = () => {
                 <Line
                   points={currentMinorAdjustPenTargetLines}
                   stroke={"black"}
-                  strokeWidth={minorAdjustParams.currentLineWidth}
+                  strokeWidth={minorAdjustParams.penLineWidth}
                   lineCap="round"
                   lineJoin="round"
                 />
@@ -221,22 +246,7 @@ const MinorAdjustToolContent = () => {
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
-      <ExecuteButtonContainer>
-        {minorAdjustProcess.isSubmitting ? (
-          <LinerProgressBar
-            currentProgress={minorAdjustProcess.progress}
-            maxProgress={DEFAULT_MAX_PROGRESS}
-            progressMilSec={1000}
-            cancelProcess={cancelProcess}
-            setProgress={setProgress}
-          />
-        ) : (
-          <Button onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
-            実行
-          </Button>
-        )}
-      </ExecuteButtonContainer>
-    </Fragment>
+    </ToolContentTemplate>
   );
 };
 
