@@ -13,7 +13,7 @@ import {
   operationHistoriesState,
   rightSideMenuState,
 } from "../../states/global-state";
-import { CropTargetRect, EditorMenu } from "../../types/const";
+import { type CropTargetRect, EditorMenu } from "../../types/const";
 import ImageCanvas from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
@@ -134,8 +134,19 @@ const CropToolContent = () => {
     const lower = Math.max(startY, startY + height);
 
     if (left < 0 || upper < 0 || right > imageWidth || lower > imageHeight) {
-      setCropTargetRect(undefined);
-      setCropRequestParams((prev) => ({ ...prev, cropTargetRect: null }));
+      const adjustedLeft = Math.max(0, left);
+      const adjustedUpper = Math.max(0, upper);
+      const adjustedRight = Math.min(imageWidth, right);
+      const adjustedLower = Math.min(imageHeight, lower);
+
+      const formatRect: [number, number, number, number] = [adjustedLeft, adjustedUpper, adjustedRight, adjustedLower];
+      setCropTargetRect({
+        x: adjustedLeft,
+        y: adjustedUpper,
+        width: adjustedRight - adjustedLeft,
+        height: adjustedLower - adjustedUpper,
+      });
+      setCropRequestParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
       return;
     }
 
@@ -166,7 +177,7 @@ const CropToolContent = () => {
           <Typography>ネームから、切り抜きたい領域をドラッグで選択して下さい</Typography>
         </Grid>
         <Grid item flex={1} />
-        <Grid item></Grid>
+        <Grid />
       </Grid>
       <Grid container spacing={2} mt={1}>
         <Grid item xs={6}>

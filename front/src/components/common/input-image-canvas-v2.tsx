@@ -8,7 +8,7 @@ import { useRecoilState } from "recoil";
 import useImage from "use-image";
 import { computeCanvasUiState } from "../../states/canvas-functions";
 import { canvasUiState } from "../../states/global-state";
-import { CANVAS_BACKGROUND_COLOR, CropTargetRect, ZOOM_RATE } from "../../types/const";
+import { CANVAS_BACKGROUND_COLOR, type CropTargetRect, ZOOM_RATE } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 
 const BLUE_RGBA = [0, 0, 255, 1];
@@ -185,8 +185,29 @@ const InputImageCanvas = forwardRef<
       setIsHovering(true);
     };
 
-    const handleMouseLeave = () => {
+    const handleMouseLeave = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
       setIsHovering(false);
+      if (isDrawing) {
+        const stage = e.target.getStage();
+        if (!stage) {
+          setIsDrawing(false);
+          return;
+        }
+        const pos = stage.getPointerPosition();
+        if (!pos) {
+          setIsDrawing(false);
+          return;
+        }
+        if (!canvasState.isPanning) {
+          const adjustedX = (pos.x - canvasState.stagePosition.x) / canvasState.stageScale;
+          const adjustedY = (pos.y - canvasState.stagePosition.y) / canvasState.stageScale;
+          mouseUpAction?.(
+            (adjustedX - canvasState.imagePosition.x) / canvasState.imageScale,
+            (adjustedY - canvasState.imagePosition.y) / canvasState.imageScale,
+          );
+        }
+        setIsDrawing(false);
+      }
     };
 
     const handleZoomOut = () => {
