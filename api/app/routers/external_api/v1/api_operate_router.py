@@ -1,11 +1,36 @@
 import json
+from collections import defaultdict
 from typing import Annotated, Optional
 from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel, Field
+from app.infrastructure.dynamodb import DynamoDBOperator
 from app.types.custom_enum import ControlNetModelEnum, ScaleEnum
 from app.routers.dependencies import auth, generating_service, upscale_service, face_inpaint_service, shading_service
 from app.shared.utils.file_util import write_zip
+from app.types.db_schemas import ModelDBSchema
+
+user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
+group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
+model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
+
+class MLModelParamsPerType(BaseModel):
+    model_config = {"protected_namespaces": ()}
+
+    model_type: str = Field(description="モデルのタイプ", examples=["loras", "controlnet"])
+    model_params: list[ModelDBSchema] = Field(description="タイプに合致するモデルパラメータのリスト")
+
+class FetchAvailableModelsResponseBodySuccessful(BaseModel):
+    """/api/v1/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 200)"""
+
+    available_models: list[MLModelParamsPerType] = Field(default_factory=list)
+
+class FetchAvailableModelsResponseBodyFail(BaseModel):
+    """/api/v1/fetch_available_models/... の endpoint に対する Response (HTTP Status Code = 500)"""
+
+    error_message: str = Field(description="エラーメッセージ")
+    error_cause: str = Field(description="エラーの原因")
 
 
 router = APIRouter(
@@ -312,3 +337,63 @@ async def operate_shading(
         raise e
     finally:
         background_tasks.add_task(rm_tmp_folder, tmp_folder_path)
+
+
+@router.get(
+    path="/fetch_available_models/{user_id}",
+    summary="利用可能なモデルの取得",
+    description="利用可能なモデルを取得するAPI。指定されたユーザIDに基づいて、利用可能なモデルのリストを返します。",
+    response_description="利用可能なモデルのリスト",
+    responses={
+        200: {"model": FetchAvailableModelsResponseBodySuccessful, "description": "Successful Response"},
+        500: {"model": FetchAvailableModelsResponseBodyFail, "description": "Internal Server Error"},
+    },
+)
+async def fetch_available_models(
+    user_id: str,
+    auth0_user_id: Annotated[str, Security(auth.verifyAPI)],
+) -> FetchAvailableModelsResponseBodySuccessful:
+    response = FetchAvailableModelsResponseBodySuccessful()
+
+    # (1) extract team_name from user_id
+    try:
+        user_group = user_db.read(key={"user_id": user_id})
+        if user_group:
+            team_name = user_group.get("team_name", "other")
+        else:
+            team_name = "other"
+
+        if team_name == "admin":
+            # skip: (2) extract target_models from team_name
+
+            # (3) extract model_params from list of model_ids
+            model_params = model_db.read_all()
+
+        else:
+            # (2) extract target_models from team_name
+            group_models = group_db.read(key={"team_name": team_name})
+
+            if not group_models:
+                return response
+
+            target_models = group_models.get("target_models")
+            if not target_models:
+                return response
+
+            # (3) extract model_params from list of model_ids
+            model_params = model_db.reads(keys=target_models)
+
+        # extract model parameters
+        model_params_per_type = defaultdict(list)
+
+        for model_param in model_params:
+            if model_type := model_param.get("model_type"):
+                model_params_per_type[model_type].append(ModelDBSchema(**model_param))
+
+        response.available_models = [
+            MLModelParamsPerType(model_type=model_type, model_params=model_params) for model_type, model_params in model_params_per_type.items()
+        ]
+
+        return response
+    except Exception as e:
+        raise e
