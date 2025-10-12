@@ -108,33 +108,36 @@ class DynamoDBDownloader:
         df = pd.DataFrame(rows)
 
         # target_models を平坦化する
-        df = df.explode("target_models")
+        df_explode = df.explode("target_models")
         data = []
-        for row in df.to_dict(orient="records"):
+        for row in df_explode.to_dict(orient="records"):
             target_models = row.pop("target_models")
             data.append(row | target_models)
-        df = pd.DataFrame(data)  # 上書き
+        df_explode = pd.DataFrame(data)  # 上書き
 
-        # df_model とマージする
-        df_merge = pd.merge(df, df_model, on=["model_type", "model_id"], how="left")
-
-        # admin は削除する
-        df_merge = df_merge.query("team_name != 'admin'")
-
-        # チーム名とアーティスト名だけに絞り、重複を排除する
+        # df_model とマージしてチーム名とアーティスト名だけに絞り重複排除
+        df_merge = pd.merge(df_explode, df_model, on=["model_type", "model_id"], how="left")[["team_name", "artist"]]
+        df_merge = df_merge.query("team_name != 'admin'")  # admin は削除
         df_merge = df_merge[["team_name", "artist"]].drop_duplicates()
 
-        # rename
-        df_merge = df_merge.rename({"artist": "artist_names"}, axis=1)
+        # artist をカラム区切りの String にし artist_names へ rename
+        df_agg = df_merge.groupby("team_name").agg(lambda x: ",".join(x)).reset_index()
+        df_agg = df_agg.rename({"artist": "artist_names"}, axis=1)
 
-        # カラム区切りにマージする
-        df_merge = df_merge.groupby("team_name").agg(lambda x: ",".join(x))
+        # 元の DB とくっつける
+        df.pop("target_models")
+        df = pd.merge(df, df_agg, on=["team_name"], how="left")
 
         # 行のソート
-        df_merge = df_merge.sort_values(["team_name", "artist_names"], ascending=[True, True]).reset_index()
+        df = df.sort_values(["team_name", "artist_names"], ascending=[True, True]).reset_index(drop=True)
+
+        # 列のソート
+        known_col_names = ["team_name", "artist_names"]
+        unknown_col_names = set(df.columns) - set(known_col_names)
+        ordered_col_names = known_col_names + sorted(unknown_col_names)
 
         # 出力
-        df_merge.to_csv(self.tsv_path_group, columns=["team_name", "artist_names"], index=False, sep="\t")
+        df.to_csv(self.tsv_path_group, columns=ordered_col_names, index=False, sep="\t")
 
     def download_tag_db(self) -> None:
         """tagDB の値を TSV へ反映する"""

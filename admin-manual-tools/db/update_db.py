@@ -58,13 +58,13 @@ class DynamoDBUploader:
     def update_group_db(self) -> None:
         """groupDB の更新を実施する"""
         for row in self.df_group.to_dict(orient="records"):
-            team_name = row["team_name"]
-            target_artists = row["artist_names"].split(",")
+            target_artists = row.pop("artist_names").split(",")
             target_models = [
                 {"model_id": _row["model_id"], "model_type": _row["model_type"]}
                 for _, _row in self.df_model[self.df_model["artist"].isin(target_artists)].iterrows()
             ]
-            row = {"team_name": team_name, "target_models": target_models}
+            additional_columns = {"target_models": target_models}
+            row = row | additional_columns
             self._update_dynamodb_row(self.db_group, row, ["team_name"])
 
     def update_tag_db(self) -> None:
