@@ -98,14 +98,13 @@ class VerifyToken:
             async with httpx.AsyncClient() as client:
                 response = await client.get(
                     f"https://{AUTH0_DOMAIN}/api/v2/users/{auth0_user_id}",
-                    headers={"Authorization": f"Bearer: {token.credentials}"},
+                    headers={"Authorization": f"Bearer {token.credentials}"},
                 )
                 response.raise_for_status()
                 email = response.json().get("email")
+                return email
         except Exception as e:
             logger.error(e)
-
-        return email
 
     async def verifyAPI(
         self, security_scopes: SecurityScopes, token: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer())
