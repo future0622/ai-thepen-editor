@@ -21,16 +21,19 @@ class DynamoDBDownloader:
         self.db_model = DynamoDBOperator(table_name="modelDB")
         self.db_group = DynamoDBOperator(table_name="groupDB")
         self.db_tag = DynamoDBOperator(table_name="tagDB")
+        self.db_func = DynamoDBOperator(table_name="funcDB")
 
         self.tsv_path_user = DATA_DIR / "user.tsv"
         self.tsv_path_model = DATA_DIR / "model.tsv"
         self.tsv_path_group = DATA_DIR / "group.tsv"
         self.tsv_path_tag = DATA_DIR / "tag.tsv"
+        self.tsv_path_func = DATA_DIR / "func.tsv"
 
     def __call__(self) -> None:
-        """tagDB, userDB, groupDB, modelDB の値を TSV へ反映する"""
+        """tagDB, userDB, funcDB, groupDB, modelDB の値を TSV へ反映する"""
         self.download_tag_db()
         self.download_user_db()
+        self.download_func_db()
         df_model = self.download_model_db()
         self.download_group_db(df_model)  # model と依存関係あり
 
@@ -155,6 +158,22 @@ class DynamoDBDownloader:
 
         # 出力
         df.to_csv(self.tsv_path_tag, columns=ordered_col_names, index=False, sep="\t")
+
+    def download_func_db(self) -> None:
+        """funcDB の値を TSV へ反映する"""
+        rows = self.db_func.read_all()
+        df = pd.DataFrame(rows)
+
+        # 列のソート
+        known_col_names = ["func_id", "func_name"]
+        unknown_col_names = set(df.columns) - set(known_col_names)
+        ordered_col_names = known_col_names + sorted(unknown_col_names)
+
+        # 行のソート
+        df = df.sort_values(["func_id"], ascending=[True]).reset_index(drop=True)
+
+        # 出力
+        df.to_csv(self.tsv_path_func, columns=ordered_col_names, index=False, sep="\t")
 
 
 def main() -> None:
