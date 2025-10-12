@@ -1,14 +1,19 @@
 import base64
 import json
 import os
+import uuid
+from datetime import datetime
 from typing import Optional, Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import (APIRouter, BackgroundTasks, File, Form, UploadFile, Security)
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
+from app.infrastructure.dynamodb import DynamoDBOperator
 from app.middlewares.authentication import VerifyToken
+from app.services.change_background_angle_service import ChangeBackgroundAngleService
 from app.services.chara_generating_service import CharaGeneratingService
 from app.services.color_generating_service import ColorGeneratingService
 from app.services.crop_service import CropService
@@ -21,13 +26,12 @@ from app.services.image_search_service import ImageSearcherService
 from app.services.painting_service import PaintingService
 from app.services.placing_service import PlacingService
 from app.services.pose_extract_service import PoseExtractService
-from app.services.change_background_angle_service import ChangeBackgroundAngleService
 from app.services.shading_service import ShadingService
 from app.services.tagging_service import TaggingService
 from app.services.transparent_service import TransparentService
 from app.services.upscale_service import UpscaleService
-from app.types.custom_enum import ControlNetModelEnum
 from app.shared.utils.file_util import create_tmp_folder, rm_tmp_folder, write_zip
+from app.types.custom_enum import ControlNetModelEnum
 
 auth = VerifyToken()
 crop_service = CropService()
@@ -58,10 +62,37 @@ router = APIRouter(
 )
 
 
+# DB
+logging_db = DynamoDBOperator(table_name="loggingDB", region_name="ap-northeast-1")
+
+
 class CropResponseBody(BaseModel):
     file_data: str = Field(description="Base64エンコードされた画像データ")
     original_size: tuple[int, int] = Field(description="元の画像のサイズ")
     filename: str = Field(description="出力ファイル名")
+
+
+class LoggingSchema(BaseModel):
+    logging_id: str = Field(
+        description="ログ識別用のランダムでユニークな ID",
+        default=uuid.uuid4().hex
+    )
+    datetime: str = Field(
+        description="発火時刻 (yyyy-mm-dd HH:MM:SS)",
+        default=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S"),
+    )
+    user_id: str | None = Field(
+        description="操作したユーザーID (通常は個人のメールアドレスが用いられる)",
+        default=None,
+    )
+    api_name: str | None = Field(
+        description="操作した API の名称",
+        default=None,
+    )
+    custom_log: str | None = Field(
+        description="JSON 形式のカスタムログ",
+        default=None,
+    )
 
 
 @router.post("/crop")
@@ -570,12 +601,21 @@ async def operate_chara_generating(
 @router.post("/image-search")
 async def operate_image_search(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Security(auth.verify),
+    user_id: str = Security(auth.verify_email),
     image_id: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
     try:
         output_filepaths = await image_searcher_service.search_image(image_id, tmp_folder_path)
+
+        # 正常に検索できたらログを落とす
+        logging_schema = LoggingSchema(
+            user_id=user_id,
+            api_name="image-search",
+            custom_log=json.dumps({"image_id": image_id}, ensure_ascii=False)
+        )
+        logging_db.create(logging_schema.model_dump())
+
         zip_buffer = await write_zip(output_filepaths)
         headers = {
             "Content-Disposition": "attachment; filename=image_search.zip",
