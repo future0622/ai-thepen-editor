@@ -1,8 +1,8 @@
-team_name	artist_names
-cmam	三田紀房,市真ケンジ,THE PEN
-cork	三田紀房,コルク
-jun	水野ジュンイチロ,岸田奈美
-other	THE PEN
-test	水野ジュンイチロ,TOON CRACKER,THE PEN
-tooncracker	TOON CRACKER,THE PEN
-trial	三田紀房,THE PEN
+team_name	artist_names	available_func_ids
+cmam	三田紀房,市真ケンジ,THE PEN	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+cork	三田紀房,コルク	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+jun	水野ジュンイチロ,岸田奈美	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+other	THE PEN	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+test	水野ジュンイチロ,TOON CRACKER,THE PEN	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+tooncracker	TOON CRACKER,THE PEN	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training
+trial	三田紀房,THE PEN	fixing,generate_background,change_background_angle,image_searcher,color_generating,painting,tagging,pose_extraction,chara_estimation,lora_training

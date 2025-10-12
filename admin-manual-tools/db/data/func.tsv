@@ -1,0 +1,13 @@
+func_id	func_name
+change_background_angle	背景アングル変更
+chara_estimation	キャラクターモデル推定
+chara_generating	キャラクター出力
+color_generating	下塗り
+face_expression	表情調整
+fixing	画像修正
+generate_background	写真背景変換
+image_searcher	ストック画像検索
+lora_training	キャラクター学習
+painting	着彩
+pose_extraction	ポーズ抽出
+tagging	タグ付け

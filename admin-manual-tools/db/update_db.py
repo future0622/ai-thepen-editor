@@ -31,18 +31,21 @@ class DynamoDBUploader:
         self.db_model = DynamoDBOperator(table_name="modelDB")
         self.db_group = DynamoDBOperator(table_name="groupDB")
         self.db_tag = DynamoDBOperator(table_name="tagDB")
+        self.db_func = DynamoDBOperator(table_name="funcDB")
 
         self.df_user = pd.read_csv(DATA_DIR / "user.tsv", sep="\t")
         self.df_model = pd.read_csv(DATA_DIR / "model.tsv", sep="\t")
         self.df_group = pd.read_csv(DATA_DIR / "group.tsv", sep="\t")
         self.df_tag = pd.read_csv(DATA_DIR / "tag.tsv", sep="\t")
+        self.df_func = pd.read_csv(DATA_DIR / "func.tsv", sep="\t")
 
     def __call__(self) -> None:
-        """userDB, groupDB, modelDB の更新を実施する"""
+        """userDB, groupDB, modelDB, tagDB, funcDB の更新を実施する"""
         self.update_user_db()
         self.update_model_db()
         self.update_group_db()
         self.update_tag_db()
+        self.update_func_db()
 
     def update_user_db(self) -> None:
         """userDB の更新を実施する"""
@@ -58,19 +61,24 @@ class DynamoDBUploader:
     def update_group_db(self) -> None:
         """groupDB の更新を実施する"""
         for row in self.df_group.to_dict(orient="records"):
-            team_name = row["team_name"]
-            target_artists = row["artist_names"].split(",")
+            target_artists = row.pop("artist_names").split(",")
             target_models = [
                 {"model_id": _row["model_id"], "model_type": _row["model_type"]}
                 for _, _row in self.df_model[self.df_model["artist"].isin(target_artists)].iterrows()
             ]
-            row = {"team_name": team_name, "target_models": target_models}
+            additional_columns = {"target_models": target_models}
+            row = row | additional_columns
             self._update_dynamodb_row(self.db_group, row, ["team_name"])
 
     def update_tag_db(self) -> None:
         """tagDB の更新を実施する"""
         for row in self.df_tag.fillna("*").to_dict(orient="records"):
             self._update_dynamodb_row(self.db_tag, row, ["tag_name_en", "character"])
+
+    def update_func_db(self) -> None:
+        """funcDB の更新を実施する"""
+        for row in self.df_func.to_dict(orient="records"):
+            self._update_dynamodb_row(self.db_func, row, ["func_id"])
 
     @staticmethod
     def _create_model_db_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -154,7 +162,7 @@ class DynamoDBUploader:
         Args:
             local_row:    TSV の 1 行
             dynamodb_row: DynamoDB の 1 行
-            key_name:       対象の key の名前
+            key_name:     対象の key の名前
 
         Returns:
             diff
