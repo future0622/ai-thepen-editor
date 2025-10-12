@@ -601,7 +601,7 @@ async def operate_chara_generating(
 @router.post("/image-search")
 async def operate_image_search(
     background_tasks: BackgroundTasks,
-    auth0_user_id: str = Security(auth.verify),
+    user_id: str = Security(auth.verify_email),
     image_id: str = Form(...),
 ):
     tmp_folder_path = await create_tmp_folder()
@@ -610,7 +610,7 @@ async def operate_image_search(
 
         # 正常に検索できたらログを落とす
         logging_schema = LoggingSchema(
-            user_id=str(auth0_user_id),
+            user_id=user_id,
             api_name="image-search",
             custom_log=json.dumps({"image_id": image_id}, ensure_ascii=False)
         )
