@@ -75,11 +75,11 @@ class CropResponseBody(BaseModel):
 class LoggingSchema(BaseModel):
     logging_id: str = Field(
         description="ログ識別用のランダムでユニークな ID",
-        default_factory=uuid.uuid4().hex
+        default=uuid.uuid4().hex
     )
     datetime: str = Field(
         description="発火時刻 (yyyy-mm-dd HH:MM:SS)",
-        default_factory=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S"),
+        default=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S"),
     )
     user_id: str | None = Field(
         description="操作したユーザーID (通常は個人のメールアドレスが用いられる)",
@@ -610,8 +610,6 @@ async def operate_image_search(
 
         # 正常に検索できたらログを落とす
         logging_schema = LoggingSchema(
-            logging_id=uuid.uuid4().hex,
-            datetime=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S"),
             user_id=str(auth0_user_id),
             api_name="image-search",
             custom_log=json.dumps({"image_id": image_id}, ensure_ascii=False)
