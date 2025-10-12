@@ -609,7 +609,7 @@ async def operate_image_search(
 
         # 正常に検索できたらログを落とす
         logging_schema = LoggingSchema(
-            user_id="",
+            user_id=auth0_user_id,
             api_name="image-search",
             custom_log=json.dumps({"image_id": image_id})
         )
