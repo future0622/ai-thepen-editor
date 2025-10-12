@@ -1,4 +1,5 @@
 import logging
+import uuid
 from collections import defaultdict
 from datetime import datetime
 from typing import Any
@@ -31,6 +32,7 @@ group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
 model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
 tag_db = DynamoDBOperator(table_name="tagDB", region_name="ap-northeast-1")
+logging_db = DynamoDBOperator(table_name="loggingDB", region_name="ap-northeast-1")
 
 router = APIRouter(
     prefix="/v1/db",
@@ -59,6 +61,12 @@ class FetchTagRequestBody(BaseModel):
 
     tags: list[str] = Field(description="英語のタグリスト", default_factory=list)
     character: str | None = Field(description="対象のキャラクター名(モデル名)", default=None)
+
+
+class LoggingRequestBody(BaseModel):
+    """/v1/db/logging の endpoint に対する Request"""
+    api_name: str | None = Field(description="操作した API の名称", default=None)
+    custom_log: str | None = Field(description="JSON 形式のカスタムログ", default=None)
 
 
 # Responses
@@ -91,6 +99,36 @@ class FetchTagResponseBody(BaseModel):
     """/v1/db/fetch_tag の endpoint に対する Response"""
 
     tags: list[str] = Field(description="表示するタグリスト。入力と同じ順番で返す", default_factory=list)
+
+
+class LoggingResponseBody(BaseModel):
+    """/v1/db/logging の endpoint に対する Response"""
+
+    message: str = Field(description="ロギングの処理結果")
+
+
+# DB Schema
+class LoggingDBSchema(BaseModel):
+    logging_id: str = Field(
+        description="ログ識別用のランダムでユニークな ID",
+        default_factory=uuid.uuid4().hex
+    )
+    datetime: str = Field(
+        description="発火時刻 (yyyy-mm-dd HH:MM:SS)",
+        default_factory=datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M:%S"),
+    )
+    user_id: str | None = Field(
+        description="操作したユーザーID (通常は個人のメールアドレスが用いられる)",
+        default=None,
+    )
+    api_name: str | None = Field(
+        description="操作した API の名称",
+        default=None,
+    )
+    custom_log: str | None = Field(
+        description="JSON 形式のカスタムログ",
+        default=None,
+    )
 
 
 @router.get(
@@ -292,6 +330,44 @@ async def fetch_tag(
             tags.append(tag)
 
         response = FetchTagResponseBody(tags=tags)
+
+    except Exception as e:
+        logger.error(repr(e))
+        detail = ResponseBodyFail(
+            error_message=str(e),
+            error_cause=e.__class__.__name__,
+        ).model_dump()
+        raise HTTPException(status_code=500, detail=detail)
+
+    return response
+
+
+@router.post(
+    path="/logging",
+    responses={
+        200: {"model": LoggingResponseBody, "description": "Successful Response"},
+        400: {"model": ResponseBodyFail, "description": "Bad Request"},
+        500: {"model": ResponseBodyFail, "description": "Internal Server Error"},
+    },
+)
+async def logging_to_db(
+        request_body: LoggingRequestBody,
+        auth0_user_id: str = Security(auth.verify),
+) -> LoggingResponseBody:
+    """
+    Args:
+        request_body: POST request body
+        auth0_user_id: 認証に利用
+    """
+
+    try:
+        logging_schema = LoggingDBSchema(
+            user_id=auth0_user_id,
+            api_name=request_body.api_name,
+            custom_log=request_body.custom_log,
+        )
+        logging_db.create(logging_schema.model_dump())
+        response = LoggingResponseBody(message="ロギングに成功しました")
 
     except Exception as e:
         logger.error(repr(e))
