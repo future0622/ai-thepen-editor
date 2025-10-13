@@ -27,6 +27,7 @@ token_auth_scheme = HTTPBearer()
 
 # DB
 user_db = DynamoDBOperator(table_name="userDB", region_name="ap-northeast-1")
+func_db = DynamoDBOperator(table_name="funcDB", region_name="ap-northeast-1")
 group_db = DynamoDBOperator(table_name="groupDB", region_name="ap-northeast-1")
 model_db = DynamoDBOperator(table_name="modelDB", region_name="ap-northeast-1")
 job_order_db = DynamoDBOperator(table_name="jobOrderDB", region_name="ap-northeast-1")
@@ -280,8 +281,20 @@ async def fetch_team_available_funcs(team_name: str) -> FetchTeamAvailableFuncsR
         if not group_data:
             logger.warning(f"Team not found: team_name={team_name}")
             return FetchTeamAvailableFuncsResponseBody(available_func_ids=[])
+        # funcDB から 機能コード一覧を取得
+        func_data = func_db.read_all()
+        if not func_data:
+            logger.warning("Funcs not found")
+            return FetchTeamAvailableFuncsResponseBody(available_func_ids=[])
 
-        available_func_ids: str = group_data.get("available_func_ids", []).split(",")
+        available_func_ids: list[str] = group_data.get("available_func_ids", []).split(",")
+
+        # funcDB に存在する func_id のセットを作成
+        valid_func_ids = [func.get("func_id") for func in func_data]
+        is_subset = set(available_func_ids).issubset(set(valid_func_ids))
+        if not is_subset:
+            logger.warning(f"Invalid func_ids found for team {team_name}: {available_func_ids}")
+
         return FetchTeamAvailableFuncsResponseBody(available_func_ids=available_func_ids)
 
     except Exception as e:
