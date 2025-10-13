@@ -3,7 +3,7 @@
 ## Development + Deployment
 
 1. Prepare AWS profile.
-    * https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_auth
+    * [auth](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_auth)
 2. Set environment variables.
     * `AUTH0_DOMAIN`
     * `AUTH0_CLIENT_ID`
@@ -28,7 +28,6 @@ This operation is executed by hand.
 When you need to setup to the new AWS environment, please refer the following steps.
 
 1. Prepare AWS profile.
-    * https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_auth
+    * [auth](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html#getting_started_auth)
 2. Run bootstrap command.
     * `yarn run cdk -- bootstrap aws://ACCOUNT-NUM/REGION --profile YOUR_PROFILE`
-    
