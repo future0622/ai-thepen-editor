@@ -9,11 +9,7 @@ import Grid from "@mui/material/Grid";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
-import {
-  availableLoraModelsState,
-  paintingParamsState,
-  operationHistoriesState,
-} from "../../states/global-state";
+import { availableLoraModelsState, paintingParamsState, operationHistoriesState } from "../../states/global-state";
 import {
   EditorMenu,
   EditorMenuLabel,
@@ -49,31 +45,32 @@ const PaintingParamPanel = () => {
     }
   };
 
-  const handleImageUpload = (imageType: "lineartImage" | "colorImage") => async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.currentTarget.files;
-    if (!files || files?.length === 0) return;
+  const handleImageUpload =
+    (imageType: "lineartImage" | "colorImage") => async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.currentTarget.files;
+      if (!files || files?.length === 0) return;
 
-    const file = files[0];
-    const previewUrl = URL.createObjectURL(file);
-    setPaintingParams((prev) => ({
-      ...prev,
-      [imageType]: { file, url: previewUrl },
-    }));
-    setOperationHistories((prev) => [
-      {
-        id: (prev.length + 1).toString(),
-        contentUrl: previewUrl,
-        file: file,
-        isSelecting: true,
-        operation: EditorMenu.upload,
-        croppedArea: null,
-        originalSize: null,
-        createdAt: new Date().toISOString(),
-        config: null,
-        filledImage: null,
-      },
-      ...prev.map((history) => ({ ...history, isSelecting: false })),
-    ]);
+      const file = files[0];
+      const previewUrl = URL.createObjectURL(file);
+      setPaintingParams((prev) => ({
+        ...prev,
+        [imageType]: { file, url: previewUrl },
+      }));
+      setOperationHistories((prev) => [
+        {
+          id: (prev.length + 1).toString(),
+          contentUrl: previewUrl,
+          file: file,
+          isSelecting: true,
+          operation: EditorMenu.upload,
+          croppedArea: null,
+          originalSize: null,
+          createdAt: new Date().toISOString(),
+          config: null,
+          filledImage: null,
+        },
+        ...prev.map((history) => ({ ...history, isSelecting: false })),
+      ]);
   };
 
   return (

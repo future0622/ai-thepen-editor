@@ -51,10 +51,7 @@ const PaintingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const generatedOutputs = await AIProcessRequest.painting(
-        accessToken,
-        paintingRequestParams,
-      );
+      const generatedOutputs = await AIProcessRequest.painting(accessToken, paintingRequestParams);
 
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -87,7 +84,9 @@ const PaintingToolContent = () => {
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
     if (!paintingRequestParams.lineartImage) return;
     const imageUrl = URL.createObjectURL(confirmedImage);
-    const file = new File([confirmedImage], paintingRequestParams.lineartImage.file.name, { type: confirmedImage.type });
+    const file = new File([confirmedImage], paintingRequestParams.lineartImage.file.name, {
+      type: confirmedImage.type,
+    });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
