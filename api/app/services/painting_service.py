@@ -16,8 +16,10 @@ class PaintingService:
 
     async def painting(
         self,
-        file_data,
-        file_name: str,
+        lineart_file_data,
+        lineart_file_name: str,
+        color_file_data,
+        color_file_name: str,
         tmp_folder_path: str,
         num: int,
         control_net_model: str,
@@ -35,15 +37,20 @@ class PaintingService:
         default_tags_list: list[str] | None = None,
         NL_mode: bool = False,
     ) -> list[str]:
-        input_filepath = os.path.join(tmp_folder_path, file_name)
-        with open(input_filepath, "wb") as f:
-            shutil.copyfileobj(file_data, f)
+        lineart_filepath = os.path.join(tmp_folder_path, lineart_file_name)
+        with open(lineart_filepath, "wb") as f:
+            shutil.copyfileobj(lineart_file_data, f)
+
+        color_filepath = os.path.join(tmp_folder_path, color_file_name)
+        with open(color_filepath, "wb") as f:
+            shutil.copyfileobj(color_file_data, f)
 
         self._logger.info("######## Start Painting ########")
         start = time.time()
         self._logger.info(
             f"""
-            input_filepath: {input_filepath},
+            lineart_filepath: {lineart_filepath},
+            color_filepath: {color_filepath},
             num: {num},
             control_net_model: {control_net_model},
             control_net_strength: {control_net_strength},
@@ -63,7 +70,8 @@ class PaintingService:
         )
 
         output_filepaths, config_filepath = penclient.painting(
-            image_filepath=input_filepath,
+            lineart_filepath=lineart_filepath,
+            color_filepath=color_filepath,
             control_net_model_name=control_net_model,
             lora_strength=lora_strength,
             control_net_strength=control_net_strength,
@@ -87,6 +95,7 @@ class PaintingService:
             config_filepath: {config_filepath},
             """
         )
+
         generated_image_with_config = output_filepaths
         generated_image_with_config.append(config_filepath)
         elapsed_time = get_elapsed_time(start)

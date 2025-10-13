@@ -279,6 +279,8 @@ export const paintingParamsState = atom<PaintingRequestParams>({
     loraStrength: 1,
     seedValue: DEFAULT_SEED_VALUE,
     num: 1,
+    lineartImage: null, // 線画画像
+    colorImage: null, // 下塗り画像
     prompt: "",
     negativePrompt: DEFAULT_NEGATIVE_PROMPT.join(", "),
     featureTags: [],
@@ -294,10 +296,6 @@ export const paintingProcessState = atom<OperationProcessVO>({
     progress: 0,
     isSubmitting: false,
   },
-});
-export const paintingFeatureTagOptionsState = atom<string[]>({
-  key: RECOIL_ATOM_KEYS.PAINTING_FEATURE_TAG_OPTIONS,
-  default: [],
 });
 
 // ペン入れフォーム
