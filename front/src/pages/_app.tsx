@@ -5,7 +5,7 @@ import { useSetRecoilState } from "recoil";
 import Loading from "../components/common/loading";
 import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import { ModelRequest } from "../requests/model-request";
-import { availableLoraModelsState, userTeamState } from "../states/global-state";
+import { availableLoraModelsState, teamAvailableFuncIdsState, userTeamState } from "../states/global-state";
 import Error from "./error";
 import Login from "./login";
 import Main from "./main";
@@ -20,6 +20,7 @@ const App = () => {
     const navigate = useNavigate();
     const setAvailableLoraModels = useSetRecoilState(availableLoraModelsState);
     const setUserTeam = useSetRecoilState(userTeamState);
+    const setTeamAvailableFuncIds = useSetRecoilState(teamAvailableFuncIdsState);
 
     useBeforeUnload();
 
@@ -47,6 +48,8 @@ const App = () => {
           setAvailableLoraModels(availableLoraModels?.model_params || []);
           const team = await ModelRequest.getUserTeam(email);
           setUserTeam(team);
+          const availableFuncIds = await ModelRequest.getTeamAvailableFuncs(team);
+          setTeamAvailableFuncIds(availableFuncIds);
         } catch (error) {
           console.error("Error fetching available models:", error);
           navigate("/error");
@@ -57,7 +60,14 @@ const App = () => {
         checkToken();
         getAndSetAvailableModels(user.email);
       }
-    }, [getAccessTokenSilently, isAuthenticated, navigate, setAvailableLoraModels]);
+    }, [
+      getAccessTokenSilently,
+      isAuthenticated,
+      navigate,
+      setAvailableLoraModels,
+      setTeamAvailableFuncIds,
+      setUserTeam,
+    ]);
 
     if (isLoading) return <Loading />;
 
