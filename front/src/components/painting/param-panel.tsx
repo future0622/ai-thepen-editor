@@ -71,7 +71,7 @@ const PaintingParamPanel = () => {
         },
         ...prev.map((history) => ({ ...history, isSelecting: false })),
       ]);
-  };
+    };
 
   return (
     <Box p={2}>
