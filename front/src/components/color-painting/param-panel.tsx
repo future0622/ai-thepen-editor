@@ -12,6 +12,7 @@ import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
 import { useRecoilState, useRecoilValue } from "recoil";
 import {
   availableLoraModelsState,
@@ -27,12 +28,14 @@ import {
   convertAvailableModelsToLoRaModelGroups,
 } from "../../types/const";
 import type { AvailableModelVO } from "../../types/vos/available-models-vo";
+import { ModelRequest } from "../../requests/model-request";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
 import RequiredRequestDialog from "../common/required-request-dialog";
 
 const ColorPaintingParamPanel = () => {
+  const { getAccessTokenSilently } = useAuth0();
   const [colorPaintingParams, setColorPaintingParams] = useRecoilState(colorPaintingParamsState);
   const [featureTagOptions, setFeatureTagOptions] = useRecoilState(colorPaintingFeatureTagOptionsState);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -40,7 +43,7 @@ const ColorPaintingParamPanel = () => {
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels, { colorPalette: true });
 
-  const handleInputChange = (event: React.ChangeEvent | Event) => {
+  const handleInputChange = async (event: React.ChangeEvent | Event) => {
     const target = event.target as HTMLInputElement;
     const value = target.value;
     const name = target.name;
@@ -51,8 +54,17 @@ const ColorPaintingParamPanel = () => {
         loraModel: selectedModel || null,
         featureTags: [],
       }));
+
       const featureTags = selectedModel?.params.feature_tags || [];
-      setFeatureTagOptions(featureTags);
+      const accessToken = await getAccessTokenSilently();
+      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.display_name || "", accessToken);
+
+      const tagMapping = featureTags.map((tag, index) => ({
+        en: tag,
+        ja: jaFeatureTags[index] || tag,
+      }));
+
+      setFeatureTagOptions(tagMapping);
     } else {
       setColorPaintingParams((prev) => ({ ...prev, [name]: value }));
     }

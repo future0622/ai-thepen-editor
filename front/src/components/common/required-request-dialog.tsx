@@ -16,7 +16,7 @@ interface RequiredRequestDialogProps {
   onClose: () => void;
   generatingParams: any;
   setGeneratingParams: any;
-  featureTagOptions: string[];
+  featureTagOptions: { en: string; ja: string }[];
   handlePromptSetChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -68,7 +68,7 @@ const RequiredRequestDialog = ({
   );
 
   const handleFeatureTagsSelectAll = useCallback(() => {
-    setGeneratingParams((prev: any) => ({ ...prev, featureTags: featureTagOptions }));
+    setGeneratingParams((prev: any) => ({ ...prev, featureTags: featureTagOptions.map((tag) => tag.en) }));
   }, [setGeneratingParams, featureTagOptions]);
 
   const handleFeatureTagsDeselectAll = useCallback(() => {
@@ -354,14 +354,16 @@ const RequiredRequestDialog = ({
           <Box display="flex" flexWrap="wrap" gap={1}>
             {featureTagOptions.map((featureTag) => (
               <Chip
-                key={featureTag}
-                label={`${featureTag} ${generatingParams.featureTags.includes(featureTag) ? "×" : "+"}`}
-                onClick={() => handleFeatureTagChangeWithScroll(featureTag)}
+                key={featureTag.en}
+                label={`${featureTag.ja} ${generatingParams.featureTags.includes(featureTag.en) ? "×" : "+"}`}
+                onClick={() => handleFeatureTagChangeWithScroll(featureTag.en)}
                 sx={{
                   cursor: "pointer",
                   backgroundColor: "transparent",
                   color: "white",
-                  border: generatingParams.featureTags.includes(featureTag) ? "1px solid #1976d2" : "1px solid white",
+                  border: generatingParams.featureTags.includes(featureTag.en)
+                    ? "1px solid #1976d2"
+                    : "1px solid white",
                   borderRadius: "4px",
                   "&:hover": {
                     backgroundColor: "rgba(255, 255, 255, 0.1)",

@@ -1,4 +1,4 @@
-import { AvailableModelVO } from "../types/vos/available-models-vo";
+import type { AvailableModelVO } from "../types/vos/available-models-vo";
 import { AxiosUtil } from "../utils/axios-util";
 
 export const ModelRequest = {
@@ -21,6 +21,17 @@ export const ModelRequest = {
       })
       .catch((error) => {
         console.error("Error fetching user team:", error);
+        throw error;
+      });
+  },
+  getTags: async (tags: string[], character: string, accessToken: string): Promise<string[]> => {
+    return AxiosUtil.createBase(accessToken)
+      .post("/db/fetch_tag", { tags, character })
+      .then((response) => {
+        return response.data.tags;
+      })
+      .catch((error) => {
+        console.error("Error fetching tags:", error);
         throw error;
       });
   },

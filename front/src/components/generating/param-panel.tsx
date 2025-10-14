@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import AddIcon from "@mui/icons-material/Add";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
@@ -18,6 +19,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
+import { ModelRequest } from "../../requests/model-request";
 import {
   availableLoraModelsState,
   currentInputImageState,
@@ -41,6 +43,7 @@ import StrengthSlider from "../common/inputs/strength-slider";
 import RequiredRequestDialog from "../common/required-request-dialog";
 
 const GeneratingParamPanel = () => {
+  const { getAccessTokenSilently } = useAuth0();
   const [generatingParams, setGeneratingParams] = useRecoilState(generatingParamsState);
   const [featureTagOptions, setFeatureTagOptions] = useRecoilState(featureTagOptionsState);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -48,7 +51,7 @@ const GeneratingParamPanel = () => {
   const availableLoraModels = useRecoilValue(availableLoraModelsState);
   const loraModelGroups = convertAvailableModelsToLoRaModelGroups(availableLoraModels);
 
-  const handleInputChange = (
+  const handleInputChange = async (
     event: React.ChangeEvent | SelectChangeEvent<GeneratingControlNetModelOptions> | Event,
   ) => {
     const target = event.target as HTMLInputElement;
@@ -61,8 +64,17 @@ const GeneratingParamPanel = () => {
         loraModel: selectedModel || null,
         featureTags: [],
       }));
+
       const featureTags = selectedModel?.params.feature_tags || [];
-      setFeatureTagOptions(featureTags);
+      const accessToken = await getAccessTokenSilently();
+      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.display_name || "", accessToken);
+
+      const tagMapping = featureTags.map((tag, index) => ({
+        en: tag,
+        ja: jaFeatureTags[index] || tag,
+      }));
+
+      setFeatureTagOptions(tagMapping);
     } else {
       setGeneratingParams((prev) => ({ ...prev, [name]: value }));
     }
@@ -202,7 +214,9 @@ const GeneratingParamPanel = () => {
                 {generatingParams.featureTags.length > 0 && (
                   <Box>
                     <Typography variant="body2" color="text.secondary">
-                      {generatingParams.featureTags.join(", ")}
+                      {generatingParams.featureTags
+                        .map((enTag: string) => featureTagOptions.find((opt) => opt.en === enTag)?.ja || enTag)
+                        .join(", ")}
                     </Typography>
                   </Box>
                 )}

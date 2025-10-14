@@ -264,7 +264,7 @@ export const colorPaintingProcessState = atom<OperationProcessVO>({
   },
 });
 
-export const colorPaintingFeatureTagOptionsState = atom<string[]>({
+export const colorPaintingFeatureTagOptionsState = atom<{ en: string; ja: string }[]>({
   key: RECOIL_ATOM_KEYS.COLOR_PAINTING_FEATURE_TAG_OPTIONS,
   default: [],
 });
@@ -509,12 +509,12 @@ export const imageSearchParamsState = atom<ImageSearchRequestParams>({
   },
 });
 
-export const inpaintFeatureTagOptionsState = atom<string[]>({
+export const inpaintFeatureTagOptionsState = atom<{ en: string; ja: string }[]>({
   key: RECOIL_ATOM_KEYS.INPAINT_FEATURE_TAG_OPTIONS,
   default: [],
 });
 
-export const generatingFeatureTagOptionsState = atom<string[]>({
+export const generatingFeatureTagOptionsState = atom<{ en: string; ja: string }[]>({
   key: RECOIL_ATOM_KEYS.GENERATING_FEATURE_TAG_OPTIONS,
   default: [],
 });
