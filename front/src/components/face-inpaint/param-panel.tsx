@@ -69,7 +69,7 @@ const FaceInpaintParamPanel = () => {
 
       const featureTags = selectedModel?.params.feature_tags || [];
       const accessToken = await getAccessTokenSilently();
-      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.display_name || "", accessToken);
+      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.model_id || "", accessToken);
 
       const tagMapping = featureTags.map((tag, index) => ({
         en: tag,

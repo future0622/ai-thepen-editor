@@ -1,3 +1,4 @@
+import { useAuth0 } from "@auth0/auth0-react";
 import AddIcon from "@mui/icons-material/Add";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
@@ -12,8 +13,8 @@ import Slider from "@mui/material/Slider";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import { useAuth0 } from "@auth0/auth0-react";
 import { useRecoilState, useRecoilValue } from "recoil";
+import { ModelRequest } from "../../requests/model-request";
 import {
   availableLoraModelsState,
   colorPaintingFeatureTagOptionsState,
@@ -28,7 +29,6 @@ import {
   convertAvailableModelsToLoRaModelGroups,
 } from "../../types/const";
 import type { AvailableModelVO } from "../../types/vos/available-models-vo";
-import { ModelRequest } from "../../requests/model-request";
 import BaseImageUploadButton from "../common/base-image-upload-button";
 import { LoRaSelectRadioList } from "../common/inputs/lora-select-radio-list";
 import StrengthSlider from "../common/inputs/strength-slider";
@@ -57,7 +57,7 @@ const ColorPaintingParamPanel = () => {
 
       const featureTags = selectedModel?.params.feature_tags || [];
       const accessToken = await getAccessTokenSilently();
-      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.display_name || "", accessToken);
+      const jaFeatureTags = await ModelRequest.getTags(featureTags, selectedModel?.model_id || "", accessToken);
 
       const tagMapping = featureTags.map((tag, index) => ({
         en: tag,
