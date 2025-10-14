@@ -296,7 +296,8 @@ async def operate_generating(
 async def operate_painting(
     background_tasks: BackgroundTasks,
     auth0_user_id: Annotated[str, Security(auth.verify)],
-    upload_file: Annotated[UploadFile, File(description="処理する画像ファイル")],
+    lineart_file: Annotated[UploadFile, File(description="線画ファイル")],
+    color_file: Annotated[UploadFile, File(description="下塗りファイル")],
     control_net_model: Annotated[str, Form(description="コントロールネットのモデル")],
     control_net_strength: Annotated[float, Form(description="コントロールネットの強度")] = 1.0,
     lora_strength: Annotated[float, Form(description="LoRAの強度")] = 1.0,
@@ -322,8 +323,10 @@ async def operate_painting(
         else:
             cropped_int_area = None
         output_filepaths = await painting_service.painting(
-            file_data=upload_file.file,
-            file_name=upload_file.filename,
+            lineart_file_data=lineart_file.file,
+            lineart_file_name=lineart_file.filename,
+            color_file_data=color_file.file,
+            color_file_name=color_file.filename,
             tmp_folder_path=tmp_folder_path,
             num=num,
             control_net_model=control_net_model,

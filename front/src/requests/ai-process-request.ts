@@ -185,11 +185,12 @@ export const AIProcessRequest = {
 
   async painting(
     accessToken: string,
-    imageFile: File,
     requestParams: PaintingRequestParams,
-    croppedArea: [number, number, number, number] | null,
   ): Promise<{ images: Blob[]; config: string }> {
     if (!requestParams.loraModel) throw new Error("Lora model is required for painting");
+    if (!requestParams.lineartImage) throw new Error("Lineart image is required for painting");
+    if (!requestParams.colorImage) throw new Error("Color image is required for painting");
+
     const axios = AxiosUtil.createUploadFileBase(accessToken, undefined, "blob");
     // shouldersをfaceに統合
     const oftenUsePrompts = [
@@ -199,7 +200,8 @@ export const AIProcessRequest = {
       .filter(Boolean)
       .join(", ");
     const formData = new FormData();
-    formData.append("upload_file", imageFile);
+    formData.append("lineart_file", requestParams.lineartImage.file);
+    formData.append("color_file", requestParams.colorImage.file);
     formData.append("control_net_model", requestParams.controlNetModel);
     formData.append("control_net_strength", requestParams.controlNetStrength.toString());
     formData.append("lora_strength", requestParams.loraStrength.toString());
@@ -213,7 +215,6 @@ export const AIProcessRequest = {
     formData.append("checkpoint_file_name", requestParams.loraModel.params.checkpoint_file_name);
     formData.append("default_tags", defaultTags);
     formData.append("NL_mode", requestParams.NL_mode.toString());
-    if (croppedArea) formData.append("cropped_area_json", JSON.stringify(croppedArea));
     const response = await axios.post<Blob>("/operate/painting", formData).catch(() => {
       throw new Error("Failed to painting");
     });

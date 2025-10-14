@@ -6,7 +6,6 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
   accessTokenState,
-  currentInputImageState,
   currentOutputImageState,
   paintingParamsState,
   paintingProcessState,
@@ -24,7 +23,6 @@ const PaintingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const currentInputImage = useRecoilValue(currentInputImageState);
   const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const paintingRequestParams = useRecoilValue(paintingParamsState);
@@ -35,8 +33,12 @@ const PaintingToolContent = () => {
   const isCanceledRef = useRef(false);
 
   const handleOperatePainting = async () => {
-    if (!currentInputImage?.file) {
-      alert("画像が選択されていません。");
+    if (!paintingRequestParams.lineartImage) {
+      alert("線画画像が選択されていません。");
+      return;
+    }
+    if (!paintingRequestParams.colorImage) {
+      alert("下塗り画像が選択されていません。");
       return;
     }
     if (!paintingRequestParams.loraModel) {
@@ -49,12 +51,7 @@ const PaintingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const generatedOutputs = await AIProcessRequest.painting(
-        accessToken,
-        currentInputImage.file,
-        paintingRequestParams,
-        currentInputImage.croppedArea,
-      );
+      const generatedOutputs = await AIProcessRequest.painting(accessToken, paintingRequestParams);
 
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -85,17 +82,19 @@ const PaintingToolContent = () => {
   };
 
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
-    if (!currentInputImage?.file) return;
+    if (!paintingRequestParams.lineartImage) return;
     const imageUrl = URL.createObjectURL(confirmedImage);
-    const file = new File([confirmedImage], currentInputImage.file.name, { type: confirmedImage.type });
+    const file = new File([confirmedImage], paintingRequestParams.lineartImage.file.name, {
+      type: confirmedImage.type,
+    });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
         contentUrl: imageUrl,
         file: file,
         isSelecting: false,
-        croppedArea: currentInputImage.croppedArea,
-        originalSize: currentInputImage.originalSize,
+        croppedArea: null,
+        originalSize: null,
         operation: EditorMenu.painting,
         createdAt: new Date().toISOString(),
         config: outputConfig,
@@ -142,24 +141,34 @@ const PaintingToolContent = () => {
     >
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>・着彩したい画像をアップロードしてください</Typography>
+          <Typography width={"100%"}>・線画と下塗りの画像をアップロードしてください</Typography>
           <Typography width={"100%"}>・キャラクターを選択してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item />
       </Grid>
       <Grid container spacing={2} mt={1}>
-        <Grid item xs={6}>
-          {currentInputImage?.url && (
+        <Grid item xs={4}>
+          {paintingRequestParams.lineartImage?.url && (
             <ImageCanvas
               mouseDownAction={() => {}}
               mouseMoveAction={() => {}}
               mouseUpAction={() => {}}
-              imageUrl={currentInputImage.url}
+              imageUrl={paintingRequestParams.lineartImage.url}
             />
           )}
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={4}>
+          {paintingRequestParams.colorImage?.url && (
+            <ImageCanvas
+              mouseDownAction={() => {}}
+              mouseMoveAction={() => {}}
+              mouseUpAction={() => {}}
+              imageUrl={paintingRequestParams.colorImage.url}
+            />
+          )}
+        </Grid>
+        <Grid item xs={4}>
           {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>

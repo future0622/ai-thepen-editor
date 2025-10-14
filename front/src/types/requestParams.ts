@@ -186,6 +186,8 @@ export type PaintingRequestParams = {
   loraStrength: number; // 0-1
   seedValue: number; // default: 1000000000
   num: number;
+  lineartImage: { file: File; url: string } | null; // 線画画像
+  colorImage: { file: File; url: string } | null; // 下塗り画像
   prompt: string;
   negativePrompt: string;
   oftenUsePrompts: string[];
