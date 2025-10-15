@@ -1,17 +1,53 @@
 name: 'CDK Deploy'
 description: 'Deploy AWS CDK stack'
 inputs:
-  env:
+  ENV:
     description: 'Environment name'
     required: true
-    default: 'env'
+    default: 'dev'
   stack-name:
     description: 'Stack name to diff (default: all stacks)'
     required: false
-  bootstrap:
-    description: 'Whether to run cdk bootstrap'
+  AUTH0_DOMAIN:
+    description: 'Use on container'
     required: false
-    default: 'false'
+  AUTH0_CLIENT_ID:
+    description: 'Use on container'
+    required: false
+  AUTH0_CLIENT_SECRET:
+    description: 'Use on container'
+    required: false
+  API_KEYS:
+    description: 'Use on container'
+    required: false
+  COMFYUI_SERVER_ADDRESS:
+    description: 'Use on container'
+    required: false
+  RUNPOD_API_KEY:
+    description: 'Use on container'
+    required: false
+  RUNPOD_ENDPOINT_ID:
+    description: 'Use on container'
+    required: false
+  RUNPOD_SERVER_URL:
+    description: 'Use on container'
+    required: false
+  REPLICATE_API_TOKEN:
+    description: 'Use on container'
+    required: false
+  OPENAI_API_KEY:
+    description: 'Use on container'
+    required: false
+  GEMINI_API_KEY:
+    description: 'Use on container'
+    required: false
+  AMANA_EMAIL:
+    description: 'Use on container'
+    required: false
+  AMANA_PASSWORD:
+    description: 'Use on container'
+    required: false
+  # 上記に変数を追加
 runs:
   using: 'composite'
   steps:
