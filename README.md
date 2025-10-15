@@ -87,19 +87,34 @@ Pen Editor におけるフロントエンド・バックエンド・インフラ
     $ docker-compose up --build
     ```
 
-## デプロイ方法
+## CI/CD とデプロイ方法
 
 - dev: https://dev.pen-editor.com/
 - prod: https://pen-editor.com/
 
 デプロイは github Actions から手動実行も可能な上、以下の条件で CI/CD を構築済み
 
-|対象|環境|deploy 方法|
-|---|---|---|
-|フロント / バックエンド|dev|PR を main ブランチにマージ or main ブランチに直接 push|
-|フロント / バックエンド|prod| `v` から始まるタグ名でタグ打ち<br>(あるいは `make release` コマンドを実行)|
-|CDK|dev|`cdk/dev/` から始まるタグ名でタグ打ち (e.g. `cdk/dev/20251013`) |
-|CDK|prod|`cdk/prod/` から始まるタグ名でタグ打ち (e.g. `cdk/prod/20251013`)|
+### 共通
+
+|対象|deploy 方法|
+|---|---|
+|biome linter|以下のいずれか<ul><li>main branch への PR 作成</li><li>main branch への PR マージ</li></ul>|
+
+### dev
+
+|対象|deploy 方法|
+|---|---|
+|フロント / バックエンド deploy|PR を main ブランチにマージ or main ブランチに直接 push|
+|CDK Diff| main branch への PR 作成 (CDK に差分あるときのみ) |
+|CDK Deploy|以下のいずれか<ul><li>main branch への PR マージ (CDK に差分あるときのみ) </li><li>`cdk/dev/` から始まるタグ名でタグ打ち (e.g. `cdk/dev/20251013`)</li></ul> |
+
+### prod
+
+|対象|deploy 方法|
+|---|---|
+|フロント / バックエンド deploy|以下のいずれか<ul><li>`v` から始まるタグ名でタグ打ち</li><li>`make release` コマンドを実行</li></ul>|
+|CDK Diff| main branch への PR マージ (CDK に差分あるときのみ)  |
+|CDK Deploy|`cdk/prod/` から始まるタグ名で main branch にタグ打ち (e.g. `cdk/prod/20251013`)|
 
 ※ PR を作成した場合、CI で formatter が実行される。ローカルで formatter を実行する場合は `make fmt-fix` を実行。
 
