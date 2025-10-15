@@ -84,6 +84,7 @@ runs:
         else
           yarn run cdk diff "$STACK_NAME" --require-approval=never >> diff.txt
         fi
+        echo diff.txt
         EXIT_CODE=$?
         echo "exit_code=$EXIT_CODE" >> $GITHUB_OUTPUT
         base64 diff.txt | tr -d '\n' > diff.b64
