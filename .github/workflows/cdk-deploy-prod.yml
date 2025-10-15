@@ -82,3 +82,19 @@ jobs:
           AMANA_EMAIL: ${{ vars.AMANA_EMAIL }}
           AMANA_PASSWORD: ${{ vars.AMANA_PASSWORD }}
           # 上記に変数を追加
+
+      - name: Find merged PR
+        id: find_pr
+        uses: jwalton/gh-find-current-pr@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          sha: ${{ github.sha }}
+
+      - name: Comment on merged PR
+        if: steps.find_pr.outputs.number != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          number: ${{ steps.find_pr.outputs.number }}
+          header: "cdk-diff-after-merge"
+          path: /tmp/diff/comment_${{ inputs.ENV }}.md

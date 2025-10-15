@@ -73,3 +73,10 @@ jobs:
           AMANA_EMAIL: ${{ vars.AMANA_EMAIL }}
           AMANA_PASSWORD: ${{ vars.AMANA_PASSWORD }}
           # 上記に変数を追加
+
+      - name: Comment CDK Diff on PR
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: cdk-diff
+          path: /tmp/diff/comment_${{ inputs.ENV }}.md
