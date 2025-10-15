@@ -130,4 +130,5 @@ runs:
         echo "\`\`\`" >> /tmp/diff/comment.md
         cat /tmp/diff/comment.md
       env:
+        ENV: ${{ inputs.ENV }}
         ACTION_TYPE: ${{ inputs.ACTION_TYPE }}
