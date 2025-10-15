@@ -286,22 +286,13 @@ const MainContent: React.FC<{
               <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
             )}
             {isSubFuncAvailable("face_expression") && (
-              <Tab
-                value={EditorMenu.faceExpression}
-                label={EditorMenuLabel.get(EditorMenu.faceExpression)}
-              />
+              <Tab value={EditorMenu.faceExpression} label={EditorMenuLabel.get(EditorMenu.faceExpression)} />
             )}
             {isSubFuncAvailable("pose_extraction") && (
-              <Tab
-                value={EditorMenu.poseExtraction}
-                label={EditorMenuLabel.get(EditorMenu.poseExtraction)}
-              />
+              <Tab value={EditorMenu.poseExtraction} label={EditorMenuLabel.get(EditorMenu.poseExtraction)} />
             )}
             {isSubFuncAvailable("chara_generating") && (
-              <Tab
-                value={EditorMenu.charaGenerating}
-                label={EditorMenuLabel.get(EditorMenu.charaGenerating)}
-              />
+              <Tab value={EditorMenu.charaGenerating} label={EditorMenuLabel.get(EditorMenu.charaGenerating)} />
             )}
             {isSubFuncAvailable("chara_estimation") && (
               <Tab
@@ -310,10 +301,7 @@ const MainContent: React.FC<{
               />
             )}
             {isSubFuncAvailable("lora_training") && (
-              <Tab
-                value={EditorMenu.charaTraining}
-                label={EditorMenuLabel.get(EditorMenu.charaTraining)}
-              />
+              <Tab value={EditorMenu.charaTraining} label={EditorMenuLabel.get(EditorMenu.charaTraining)} />
             )}
           </Tabs>
         )}
