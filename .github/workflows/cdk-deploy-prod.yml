@@ -98,4 +98,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           number: ${{ steps.find_pr.outputs.number }}
           header: cdk-diff-prod-after-merge
-          path: /tmp/diff/comment_prod.md
+          path: /tmp/diff/comment.md

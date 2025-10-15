@@ -77,4 +77,4 @@ jobs:
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: cdk-diff-dev
-          path: /tmp/diff/comment_dev.md
+          path: /tmp/diff/comment.md
