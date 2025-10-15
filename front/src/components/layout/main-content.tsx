@@ -273,43 +273,48 @@ const MainContent: React.FC<{
                 label={EditorMenuLabel.get(EditorMenu.changeBackgroundAngle)}
               />
             )}
-            {isSubFuncAvailable("image_search") && (
+            {isSubFuncAvailable("image_searcher") && (
               <Tab value={EditorMenu.imageSearch} label={EditorMenuLabel.get(EditorMenu.imageSearch)} />
             )}
-            {isSubFuncAvailable("color_painting") && (
+            {isSubFuncAvailable("color_generating") && (
               <Tab value={EditorMenu.colorPainting} label={EditorMenuLabel.get(EditorMenu.colorPainting)} />
             )}
             {isSubFuncAvailable("painting") && (
               <Tab value={EditorMenu.painting} label={EditorMenuLabel.get(EditorMenu.painting)} />
             )}
-            {userTeam === "admin" && [
-              <Tab key={EditorMenu.tag} value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />,
+            {isSubFuncAvailable("tagging") && (
+              <Tab value={EditorMenu.tag} label={EditorMenuLabel.get(EditorMenu.tag)} />
+            )}
+            {isSubFuncAvailable("face_expression") && (
               <Tab
-                key={EditorMenu.faceExpression}
                 value={EditorMenu.faceExpression}
                 label={EditorMenuLabel.get(EditorMenu.faceExpression)}
-              />,
+              />
+            )}
+            {isSubFuncAvailable("pose_extraction") && (
               <Tab
-                key={EditorMenu.poseExtraction}
                 value={EditorMenu.poseExtraction}
                 label={EditorMenuLabel.get(EditorMenu.poseExtraction)}
-              />,
+              />
+            )}
+            {isSubFuncAvailable("chara_generating") && (
               <Tab
-                key={EditorMenu.charaGenerating}
                 value={EditorMenu.charaGenerating}
                 label={EditorMenuLabel.get(EditorMenu.charaGenerating)}
-              />,
+              />
+            )}
+            {isSubFuncAvailable("chara_estimation") && (
               <Tab
-                key={EditorMenu.charaModelPrediction}
                 value={EditorMenu.charaModelPrediction}
                 label={EditorMenuLabel.get(EditorMenu.charaModelPrediction)}
-              />,
+              />
+            )}
+            {isSubFuncAvailable("lora_training") && (
               <Tab
-                key={EditorMenu.charaTraining}
                 value={EditorMenu.charaTraining}
                 label={EditorMenuLabel.get(EditorMenu.charaTraining)}
-              />,
-            ]}
+              />
+            )}
           </Tabs>
         )}
 
