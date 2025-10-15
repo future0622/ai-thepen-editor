@@ -56,6 +56,7 @@ jobs:
         with:
           bootstrap: 'false'
           ENV: 'dev'
+          ACTION_TYPE: 'Diff'
           AUTH0_DOMAIN: ${{ vars.VITE_APP_AUTH0_DOMAIN }}
           AUTH0_CLIENT_ID: ${{ vars.AUTH0_CLIENT_ID }}
           AUTH0_CLIENT_SECRET: ${{ vars.AUTH0_CLIENT_SECRET }}
@@ -75,5 +76,5 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          header: cdk-diff
+          header: cdk-diff-dev
           path: /tmp/diff/comment_dev.md

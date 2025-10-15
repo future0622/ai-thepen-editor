@@ -68,6 +68,7 @@ jobs:
         with:
           bootstrap: 'false'
           ENV: 'prod'
+          ACTION_TYPE: 'Deploy'
           AUTH0_DOMAIN: ${{ vars.VITE_APP_AUTH0_DOMAIN }}
           AUTH0_CLIENT_ID: ${{ vars.AUTH0_CLIENT_ID }}
           AUTH0_CLIENT_SECRET: ${{ vars.AUTH0_CLIENT_SECRET }}
@@ -96,5 +97,5 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           number: ${{ steps.find_pr.outputs.number }}
-          header: "cdk-diff-after-merge"
+          header: cdk-diff-prod-after-merge
           path: /tmp/diff/comment_prod.md

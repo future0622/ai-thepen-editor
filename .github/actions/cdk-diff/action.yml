@@ -12,6 +12,10 @@ inputs:
     description: 'Whether to run cdk bootstrap'
     required: false
     default: 'false'
+  ACTION_TYPE:
+    description: 'Diff or Deploy'
+    required: false
+    default: 'Diff'
   AUTH0_DOMAIN:
     description: 'Use on container'
     required: false
@@ -120,9 +124,10 @@ runs:
       run: |
         mkdir -p /tmp/diff
         echo "${{ steps.cdkdiff.outputs.diff_b64 }}" | base64 --decode > /tmp/diff/diff.txt
-        echo "### 🧩 CDK Diff Result (${ENV})" > /tmp/diff/comment_${ENV}.md
+        echo "### 🧩 CDK ${ACTION_TYPE} Result (${ENV})" > /tmp/diff/comment_${ENV}.md
         echo "\`\`\`" >> /tmp/diff/comment_${ENV}.md
         cat /tmp/diff/diff.txt >> /tmp/diff/comment_${ENV}.md
         echo "\`\`\`" >> /tmp/diff/comment_${ENV}.md
       env:
         ENV: ${{ inputs.ENV }}
+        ACTION_TYPE: ${{ inputs.ACTION_TYPE }}
