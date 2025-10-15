@@ -113,7 +113,7 @@ Pen Editor におけるフロントエンド・バックエンド・インフラ
 |対象|deploy 方法|
 |---|---|
 |フロント / バックエンド deploy|以下のいずれか<ul><li>`v` から始まるタグ名でタグ打ち</li><li>`make release` コマンドを実行</li></ul>|
-|CDK Diff| main branch への PR マージ (CDK に差分あるときのみ)  |
+|CDK Diff|以下のいずれか<ul><li>main branch への PR 作成</li><li>main branch への PR マージ</li></ul>|
 |CDK Deploy|`cdk/prod/` から始まるタグ名で main branch にタグ打ち (e.g. `cdk/prod/20251013`)|
 
 ※ PR を作成した場合、CI で formatter が実行される。ローカルで formatter を実行する場合は `make fmt-fix` を実行。
