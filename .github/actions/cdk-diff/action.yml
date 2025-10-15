@@ -120,15 +120,16 @@ runs:
       run: |
         mkdir -p /tmp/diff
         echo "${{ steps.cdkdiff.outputs.diff_b64 }}" | base64 --decode > /tmp/diff/diff.txt
-        echo "### 🧩 CDK Diff Result" > /tmp/diff/comment.md
-        echo "\`\`\`" >> /tmp/diff/comment.md
-        cat /tmp/diff/diff.txt >> /tmp/diff/comment.md
-        echo "\`\`\`" >> /tmp/diff/comment.md
-        echo "PR diff comment prepared"
+        echo "### 🧩 CDK Diff Result (${ENV})" > /tmp/diff/comment_${ENV}.md
+        echo "\`\`\`" >> /tmp/diff/comment_${ENV}.md
+        cat /tmp/diff/diff.txt >> /tmp/diff/comment_${ENV}.md
+        echo "\`\`\`" >> /tmp/diff/comment_${ENV}.md
+      env:
+        ENV: ${{ inputs.ENV }}
 
     - name: Comment CDK Diff on PR
       if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
       uses: marocchino/sticky-pull-request-comment@v2
       with:
         header: cdk-diff
-        path: /tmp/diff/comment.md
+        path: /tmp/diff/comment_${{ inputs.ENV }}.md
