@@ -8,7 +8,10 @@ import requests
 API_URL = "http://localhost:8000/v1/operate/pose-extract"
 
 # テスト用の画像ファイルパス（テスト用の画像ファイルを用意してください）
-IMAGE_PATH = "./test_image.png"  # テスト用の画像ファイルのパスを指定
+TEST_OUT_DIR = Path(__file__).parent / "output"
+TEST_DATA_DIR = Path(__file__).parent / "data"
+IMAGE_PATH = TEST_DATA_DIR / "test_image.png"  # テスト用の画像ファイルのパスを指定
+
 
 def test_pose_extract():
     # ファイルが存在するか確認
@@ -39,7 +42,7 @@ def test_pose_extract():
         # レスポンスのステータスコードを確認
         if response.status_code == 200:
             # 成功した場合、ZIPファイルを保存
-            output_path = Path("./pose_extract_result.zip")
+            output_path = TEST_OUT_DIR / "pose_extract_result.zip"
             with open(output_path, 'wb') as f:
                 f.write(response.content)
             print(f"成功: ポーズ抽出結果を {output_path.absolute()} に保存しました")
@@ -52,5 +55,6 @@ def test_pose_extract():
         # ファイルハンドルを閉じる
         files['upload_file'][1].close()
 
+
 if __name__ == "__main__":
-    test_pose_extract() 
+    test_pose_extract()
