@@ -119,7 +119,6 @@ runs:
         # 上記に変数を追加
 
     - name: Decode diff to markdown
-      if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
       shell: bash
       run: |
         mkdir -p /tmp/diff
