@@ -11,7 +11,6 @@ import { DBStack } from "../lib/db-stack";
 const env = getEnv();
 
 const app = new cdk.App();
-
 new EcrStack(app, "EcrStack", {});
 new IamStack(app, "GitHubActionsDeployer", {});
 const dbStack = new DBStack(app, "DBStack", {});
