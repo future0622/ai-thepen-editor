@@ -103,4 +103,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           number: ${{ steps.find_pr.outputs.number }}
           header: "cdk-diff-after-merge"
-          path: /tmp/diff/comment_${{ inputs.ENV }}.md
+          path: /tmp/diff/comment_dev.md
