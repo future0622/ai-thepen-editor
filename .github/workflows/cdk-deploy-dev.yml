@@ -12,8 +12,8 @@ jobs:
   detect-changes-cdk:
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: read
+      pull-requests: read
     outputs:
       cdk_changed: ${{ steps.filter.outputs.cdk }}
     steps:
