@@ -1,0 +1,66 @@
+name: 'CDK Diff'
+description: 'Diff AWS CDK stack'
+inputs:
+  env:
+    description: 'Environment name'
+    required: true
+    default: 'env'
+  stack-name:
+    description: 'Stack name to diff (default: all stacks)'
+    required: false
+  bootstrap:
+    description: 'Whether to run cdk bootstrap'
+    required: false
+    default: 'false'
+runs:
+  using: 'composite'
+  steps:
+    - name: Cache Yarn dependencies
+      uses: actions/cache@v3
+      with:
+        path: cdk/node_modules
+        key: ${{ runner.os }}-yarn-${{ hashFiles('cdk/yarn.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-yarn-
+
+    - name: Install CDK dependencies
+      shell: bash
+      run: yarn install --frozen-lockfile
+      working-directory: cdk
+
+    - name: Bootstrap
+      shell: bash
+      run: |
+        if [ "$BOOTSTRAP" = "true" ]; then
+          yarn run cdk bootstrap
+        fi
+      working-directory: cdk
+      env:
+        BOOTSTRAP: ${{ inputs.bootstrap }}
+
+    - name: CDK diff
+      shell: bash
+      run: |
+        if [ -z "$STACK_NAME" ]; then
+          yarn run cdk diff --all --require-approval=never
+        else
+          yarn run cdk diff "$STACK_NAME" --require-approval=never
+        fi
+      working-directory: cdk
+      env:
+        CI: true
+        STACK_NAME: ${{ inputs.stack-name }}
+        ENV: ${{ inputs.ENV }}
+        AUTH0_DOMAIN: ${{ inputs.AUTH0_DOMAIN }}
+        AUTH0_CLIENT_ID: ${{ inputs.AUTH0_CLIENT_ID }}
+        AUTH0_CLIENT_SECRET: ${{ inputs.AUTH0_CLIENT_SECRET }}
+        API_KEYS: ${{ inputs.API_KEYS }}
+        COMFYUI_SERVER_ADDRESS: ${{ inputs.COMFYUI_SERVER_ADDRESS }}
+        RUNPOD_API_KEY: ${{ inputs.RUNPOD_API_KEY }}
+        RUNPOD_ENDPOINT_ID: ${{ inputs.RUNPOD_ENDPOINT_ID }}
+        RUNPOD_SERVER_URL: ${{ inputs.RUNPOD_SERVER_URL }}
+        REPLICATE_API_TOKEN: ${{ inputs.REPLICATE_API_TOKEN }}
+        OPENAI_API_KEY: ${{ inputs.OPENAI_API_KEY }}
+        GEMINI_API_KEY: ${{ inputs.GEMINI_API_KEY }}
+        AMANA_EMAIL: ${{ inputs.AMANA_EMAIL }}
+        AMANA_PASSWORD: ${{ inputs.AMANA_PASSWORD }}
