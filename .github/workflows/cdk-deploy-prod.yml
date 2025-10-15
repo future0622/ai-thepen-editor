@@ -7,30 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  detect-changes-cdk:
-    runs-on: ubuntu-latest
-    outputs:
-      cdk_changed: ${{ steps.filter.outputs.cdk }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Filter changed paths
-        id: filter
-        uses: dorny/paths-filter@v2
-        with:
-          filters: |
-            cdk:
-              - "cdk/bin/cdk.ts"
-              - "cdk/lib/backend-stack.ts"
-              - "cdk/lib/db-stack.ts"
-              - "cdk/lib/ecr-stack.ts"
-              - "cdk/lib/frontend-stack.ts"
-              - "cdk/lib/iam-stack.ts"
-
   cdk-deploy:
-    needs: detect-changes-cdk
-    if: ${{ needs.detect-changes-cdk.outputs.cdk_changed == 'true' }}
     runs-on: ubuntu-latest
     environment: prod
     permissions:

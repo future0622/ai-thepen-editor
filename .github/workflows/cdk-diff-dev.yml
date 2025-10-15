@@ -22,11 +22,7 @@ jobs:
           filters: |
             cdk:
               - "cdk/bin/cdk.ts"
-              - "cdk/lib/backend-stack.ts"
-              - "cdk/lib/db-stack.ts"
-              - "cdk/lib/ecr-stack.ts"
-              - "cdk/lib/frontend-stack.ts"
-              - "cdk/lib/iam-stack.ts"
+              - "cdk/lib/**"
 
   cdk-diff:
     needs: detect-changes-cdk
