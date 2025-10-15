@@ -118,6 +118,23 @@ Pen Editor におけるフロントエンド・バックエンド・インフラ
 
 ※ PR を作成した場合、CI で formatter が実行される。ローカルで formatter を実行する場合は `make fmt-fix` を実行。
 
+## 環境変数の新規追加
+
+1. Github の Settings からサイドバーにある「Environments」を選択し、編集したい環境名 (`dev` or `prod`) を選択
+2. Environment variables から「Add environment variable」をクリックし、変数を登録
+    - ![docs/img/github-vars](./docs/img/github-vars.png)
+
+3. 以下のスクリプトを編集
+    - [.github/workflows/cdk-diff-dev.yml](./.github/workflows/cdk-diff-dev.yml)
+    - [.github/workflows/cdk-diff-prod.yml](./.github/workflows/cdk-diff-prod.yml)
+    - [.github/workflows/cdk-deploy-dev.yml](./.github/workflows/cdk-deploy-dev.yml)
+    - [.github/workflows/cdk-deploy-prod.yml](./.github/workflows/cdk-deploy-prod.yml)
+    - [.github/actions/cdk-diff/action.yml](./.github/actions/cdk-diff/action.yml)
+    - [.github/actions/cdk-deploy/action.yml](./.github/actions/cdk-deploy/action.yml)
+    - [cdk/lib/backend-stack.ts](./cdk/lib/backend-stack.ts)
+    - [cdk/task-definitions/dev.json](./cdk/task-definitions/dev.json)
+    - [cdk/task-definitions/prod.json](./cdk/task-definitions/prod.json)
+
 ## Tech Stack
 
 ### Front

@@ -64,3 +64,4 @@ jobs:
           GEMINI_API_KEY: ${{ vars.GEMINI_API_KEY }}
           AMANA_EMAIL: ${{ vars.AMANA_EMAIL }}
           AMANA_PASSWORD: ${{ vars.AMANA_PASSWORD }}
+          # 上記に変数を追加
