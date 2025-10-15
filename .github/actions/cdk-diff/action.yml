@@ -8,6 +8,10 @@ inputs:
   stack-name:
     description: 'Stack name to diff (default: all stacks)'
     required: false
+  bootstrap:
+    description: 'Whether to run cdk bootstrap'
+    required: false
+    default: 'false'
   AUTH0_DOMAIN:
     description: 'Use on container'
     required: false
