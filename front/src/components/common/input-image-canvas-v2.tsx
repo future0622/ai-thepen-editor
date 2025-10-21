@@ -80,13 +80,15 @@ const InputImageCanvas = forwardRef<
             const imageScale = Math.min(imageScaleX, imageScaleY);
             const x = (stageWidth - imgWidth * imageScale) / 2;
             const y = (stageHeight - imgHeight * imageScale) / 2;
-            const stageScale = stageRef.current.scaleX();
             setCanvasState((prev) => ({
               ...prev,
-              imageScale,
+              stageScale: 1,
+              isPanning: false,
+              dragStartPosition: { x: 0, y: 0 },
+              stagePosition: { x: 0, y: 0 },
               imagePosition: { x, y },
+              imageScale,
               imageSize: { width: imgWidth, height: imgHeight },
-              stageScale,
             }));
           }
         };

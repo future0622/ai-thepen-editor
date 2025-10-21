@@ -14,7 +14,6 @@ import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { StorageRequest } from "../../requests/storage-request";
 import {
   accessTokenState,
-  canvasUiState,
   currentInputImageState,
   currentOutputImageState,
   generatingParamsState,
@@ -41,7 +40,6 @@ const RightSidebar: FC = () => {
   const setCurrentInputImage = useSetRecoilState(currentInputImageState);
   const setCurrentOutputImage = useSetRecoilState(currentOutputImageState);
   const setGeneratingParams = useSetRecoilState(generatingParamsState);
-  const [, setCanvasState] = useRecoilState(canvasUiState);
 
   const handleSelectHistory = async (selectedHistory: OperationHistoryVO) => {
     setOperationHistories((prev) =>
@@ -50,15 +48,6 @@ const RightSidebar: FC = () => {
       ),
     );
     setCurrentOutputImage(undefined);
-    setCanvasState({
-      stageScale: 1,
-      isPanning: false,
-      dragStartPosition: { x: 0, y: 0 },
-      stagePosition: { x: 0, y: 0 },
-      imagePosition: { x: 0, y: 0 },
-      imageScale: 1,
-      imageSize: { width: 0, height: 0 },
-    });
     setCurrentInputImage({
       file: selectedHistory.file,
       url: selectedHistory.contentUrl,
