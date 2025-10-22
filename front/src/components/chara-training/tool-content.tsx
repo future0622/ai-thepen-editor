@@ -193,22 +193,18 @@ const CharaTrainingToolContent = () => {
   return (
     <ToolContentTemplate
       executeButton={
-        viewMode === "training" ? (
-          charaTrainingProcess.isSubmitting ? (
-            <LinerProgressBar
-              currentProgress={charaTrainingProcess.progress}
-              maxProgress={DEFAULT_MAX_PROGRESS}
-              progressMilSec={1000}
-              cancelProcess={cancelProcess}
-              setProgress={setProgress}
-            />
-          ) : (
-            <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
-              実行
-            </Button>
-          )
+        charaTrainingProcess.isSubmitting ? (
+          <LinerProgressBar
+            currentProgress={charaTrainingProcess.progress}
+            maxProgress={DEFAULT_MAX_PROGRESS}
+            progressMilSec={1000}
+            cancelProcess={cancelProcess}
+            setProgress={setProgress}
+          />
         ) : (
-          <></>
+          <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
+            実行
+          </Button>
         )
       }
     >
@@ -239,8 +235,6 @@ const CharaTrainingToolContent = () => {
             <Grid item>
               <Typography width={"100%"}>キャラクター学習を行います</Typography>
             </Grid>
-            <Grid item flex={1} />
-            <Grid item></Grid>
           </Grid>
           <Grid item xs={12}>
             <Typography>対象画像</Typography>
@@ -327,7 +321,7 @@ const CharaTrainingToolContent = () => {
       ) : (
         // 履歴確認ビュー
         <Fragment>
-          <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+          <Box display="flex" alignItems="center" gap={1} mb={2}>
             <Typography variant="h6">学習ジョブ履歴</Typography>
             <IconButton onClick={refreshJobStatus} title="履歴を更新">
               <RefreshIcon />
