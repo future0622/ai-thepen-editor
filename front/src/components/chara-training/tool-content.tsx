@@ -207,7 +207,9 @@ const CharaTrainingToolContent = () => {
               実行
             </Button>
           )
-        ) : <></>
+        ) : (
+          <></>
+        )
       }
     >
       {/* ビュー切り替えタブ */}
