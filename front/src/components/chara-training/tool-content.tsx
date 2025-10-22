@@ -193,19 +193,21 @@ const CharaTrainingToolContent = () => {
   return (
     <ToolContentTemplate
       executeButton={
-        charaTrainingProcess.isSubmitting ? (
-          <LinerProgressBar
-            currentProgress={charaTrainingProcess.progress}
-            maxProgress={DEFAULT_MAX_PROGRESS}
-            progressMilSec={1000}
-            cancelProcess={cancelProcess}
-            setProgress={setProgress}
-          />
-        ) : (
-          <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
-            実行
-          </Button>
-        )
+        viewMode === "training" ? (
+          charaTrainingProcess.isSubmitting ? (
+            <LinerProgressBar
+              currentProgress={charaTrainingProcess.progress}
+              maxProgress={DEFAULT_MAX_PROGRESS}
+              progressMilSec={1000}
+              cancelProcess={cancelProcess}
+              setProgress={setProgress}
+            />
+          ) : (
+            <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
+              実行
+            </Button>
+          )
+        ) : <></>
       }
     >
       {/* ビュー切り替えタブ */}
