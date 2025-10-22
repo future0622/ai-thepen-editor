@@ -329,7 +329,7 @@ const GeneratingParamPanel = () => {
                 <Box display="flex" alignItems="center" gap={1}>
                   <Typography variant="body1">キャラクターに近づける →</Typography>
                   <Tooltip
-                    title="AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）"
+                    title="AI学習したキャラクターデザインに近づけるための設定です。デフォルト値10（推奨）"
                     arrow
                     enterDelay={300}
                   >
