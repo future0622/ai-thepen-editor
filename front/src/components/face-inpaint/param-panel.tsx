@@ -413,7 +413,7 @@ const FaceInpaintParamPanel = () => {
                     onStrengthChange={handleInputChange}
                   />
                   <Tooltip
-                    title="AI学習したキャラクターデザインに近けるための設定です。デフォルト値10（推奨）"
+                    title="AI学習したキャラクターデザインに近づけるための設定です。デフォルト値10（推奨）"
                     arrow
                     enterDelay={300}
                   >
