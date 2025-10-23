@@ -72,7 +72,7 @@ const CharaTrainingParamPanel = () => {
               },
             }}
           >
-            画像と対応するtxtアップロード
+            学習データをアップロード
             <HiddenFileInput
               type="file"
               multiple={true}
