@@ -42,8 +42,16 @@ export const ModelRequest = {
         return response.data.available_func_ids || [];
       })
       .catch((error) => {
+        // 通信失敗やエラー時はデフォルト機能を利用可能とする
         console.error("Error fetching team available funcs:", error);
-        throw error;
+        return [
+          "fixing",
+          "generate_background",
+          "change_background_angle",
+          "image_searcher",
+          "color_generating",
+          "painting",
+        ];
       });
   },
 };
