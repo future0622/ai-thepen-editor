@@ -12,11 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
-import {
-  accessTokenState,
-  charaTrainingParamsState,
-  charaTrainingProcessState,
-} from "../../states/global-state";
+import { accessTokenState, charaTrainingParamsState, charaTrainingProcessState } from "../../states/global-state";
 import {
   CANVAS_BACKGROUND_COLOR,
   DEFAULT_MAX_PROGRESS,
