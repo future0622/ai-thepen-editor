@@ -5,13 +5,13 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    cropParamsState,
-    cropProcessState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  cropParamsState,
+  cropProcessState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { type CropTargetRect, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -23,15 +23,10 @@ const CropToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [cropRequestParams, setCropRequestParams] =
-    useRecoilState(cropParamsState);
+  const [cropRequestParams, setCropRequestParams] = useRecoilState(cropParamsState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [cropTargetRect, setCropTargetRect] = useState<
-    CropTargetRect | undefined
-  >(undefined);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [cropTargetRect, setCropTargetRect] = useState<CropTargetRect | undefined>(undefined);
   const [cropProcess, setCropProcess] = useRecoilState(cropProcessState);
   const isCanceledRef = useRef(false);
 
@@ -46,11 +41,7 @@ const CropToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const croppedImage = await AIProcessRequest.crop(
-        accessToken,
-        currentInputImage.file,
-        cropRequestParams,
-      );
+      const croppedImage = await AIProcessRequest.crop(accessToken, currentInputImage.file, cropRequestParams);
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setCropProcess((prev) => ({
@@ -150,12 +141,7 @@ const CropToolContent = () => {
       const adjustedRight = Math.min(imageWidth, right);
       const adjustedLower = Math.min(imageHeight, lower);
 
-      const formatRect: [number, number, number, number] = [
-        adjustedLeft,
-        adjustedUpper,
-        adjustedRight,
-        adjustedLower,
-      ];
+      const formatRect: [number, number, number, number] = [adjustedLeft, adjustedUpper, adjustedRight, adjustedLower];
       setCropTargetRect({
         x: adjustedLeft,
         y: adjustedUpper,
@@ -166,12 +152,7 @@ const CropToolContent = () => {
       return;
     }
 
-    const formatRect: [number, number, number, number] = [
-      left,
-      upper,
-      right,
-      lower,
-    ];
+    const formatRect: [number, number, number, number] = [left, upper, right, lower];
     setCropRequestParams((prev) => ({ ...prev, cropTargetRect: formatRect }));
   };
 
@@ -179,9 +160,7 @@ const CropToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography>
-            ネームから、切り抜きたい領域をドラッグで選択して下さい
-          </Typography>
+          <Typography>ネームから、切り抜きたい領域をドラッグで選択して下さい</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid />
@@ -199,12 +178,7 @@ const CropToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateCrop}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateCrop} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
@@ -222,9 +196,7 @@ const CropToolContent = () => {
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

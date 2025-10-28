@@ -7,22 +7,20 @@ import { Line } from "react-konva";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    canvasUiState,
-    currentInputImageState,
-    currentOutputImageState,
-    faceInpaintDrawLineState,
-    faceInpaintParamsState,
-    faceInpaintProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  canvasUiState,
+  currentInputImageState,
+  currentOutputImageState,
+  faceInpaintDrawLineState,
+  faceInpaintParamsState,
+  faceInpaintProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, {
-    type InputImageCanvasRef,
-} from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 import OutputSelectionDialog from "../common/output-selection-dialog";
@@ -34,11 +32,8 @@ const FaceInpaintToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const inputImageCanvasRef = useRef<InputImageCanvasRef>(null);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<{
     config: string;
@@ -47,18 +42,12 @@ const FaceInpaintToolContent = () => {
     config: "",
     filledImageUrl: "",
   });
-  const [faceInpaintRequestParams, setFaceInpaintRequestParams] =
-    useRecoilState(faceInpaintParamsState);
-  const [faceInpaintDrawLine, setFaceInpaintDrawLine] = useRecoilState(
-    faceInpaintDrawLineState,
-  );
-  const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(
-    faceInpaintProcessState,
-  );
+  const [faceInpaintRequestParams, setFaceInpaintRequestParams] = useRecoilState(faceInpaintParamsState);
+  const [faceInpaintDrawLine, setFaceInpaintDrawLine] = useRecoilState(faceInpaintDrawLineState);
+  const [faceInpaintProcess, setFaceInpaintProcess] = useRecoilState(faceInpaintProcessState);
   const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
   const isCanceledRef = useRef(false);
-  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] =
-    useState<number[]>([]); // [x,y]
+  const [currentFaceInpaintTargetLines, setCurrentFaceInpaintTargetLines] = useState<number[]>([]); // [x,y]
   const canvasStateValue = useRecoilValue(canvasUiState);
 
   const handleOperateFaceInpaint = async () => {
@@ -179,11 +168,7 @@ const FaceInpaintToolContent = () => {
         },
       }));
     } else {
-      setCurrentFaceInpaintTargetLines([
-        ...currentFaceInpaintTargetLines,
-        x,
-        y,
-      ]);
+      setCurrentFaceInpaintTargetLines([...currentFaceInpaintTargetLines, x, y]);
     }
   };
 
@@ -287,11 +272,7 @@ const FaceInpaintToolContent = () => {
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button
-              onClick={handleResetConfirmLine}
-              variant="outlined"
-              sx={{ textColor: "black" }}
-            >
+            <Button onClick={handleResetConfirmLine} variant="outlined" sx={{ textColor: "black" }}>
               マスク領域をクリア
             </Button>
           </Grid>
@@ -307,12 +288,7 @@ const FaceInpaintToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperateFaceInpaint}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )
@@ -337,18 +313,16 @@ const FaceInpaintToolContent = () => {
                       lineCap="round"
                     />
                   )}
-                  {faceInpaintDrawLine.confirmedFillTargetLines.map(
-                    (confirmedFaceInpaintTargetLine, index) => (
-                      <Line
-                        key={`${confirmedFaceInpaintTargetLine.points[0] + confirmedFaceInpaintTargetLine.points[1]}-${index}`}
-                        points={confirmedFaceInpaintTargetLine.points}
-                        stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.5)}
-                        strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
-                        lineCap="round"
-                        lineJoin="round"
-                      />
-                    ),
-                  )}
+                  {faceInpaintDrawLine.confirmedFillTargetLines.map((confirmedFaceInpaintTargetLine, index) => (
+                    <Line
+                      key={`${confirmedFaceInpaintTargetLine.points[0] + confirmedFaceInpaintTargetLine.points[1]}-${index}`}
+                      points={confirmedFaceInpaintTargetLine.points}
+                      stroke={DrawUtil.getOpacifiedColor(GREEN_RGBA, 0.5)}
+                      strokeWidth={confirmedFaceInpaintTargetLine.lineWidth}
+                      lineCap="round"
+                      lineJoin="round"
+                    />
+                  ))}
                 </ImageCanvas>
               )}
             </ExecuteButtonContainer>
@@ -356,27 +330,19 @@ const FaceInpaintToolContent = () => {
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
         <Grid item xs={6} container>
           <Grid item xs={6}>
             <Typography>参照画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button
-              onClick={handleResetRefImage}
-              variant="outlined"
-              sx={{ textColor: "black" }}
-            >
+            <Button onClick={handleResetRefImage} variant="outlined" sx={{ textColor: "black" }}>
               参照画像をクリア
             </Button>
           </Grid>
           <Grid item xs={12} mt={1}>
-            {faceInpaintRequestParams.refImage && (
-              <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />
-            )}
+            {faceInpaintRequestParams.refImage && <OutputImageCanvas url={faceInpaintRequestParams.refImage.url} />}
           </Grid>
         </Grid>
       </Grid>

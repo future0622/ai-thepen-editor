@@ -6,23 +6,17 @@ import { Line } from "react-konva";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { useKeyDownListener } from "../../hooks/useKeyDownListener";
 import {
-    currentInputImageState,
-    currentOutputImageState,
-    minorAdjustParamsState,
-    minorAdjustProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  currentInputImageState,
+  currentOutputImageState,
+  minorAdjustParamsState,
+  minorAdjustProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
-import {
-    DEFAULT_MAX_PROGRESS,
-    EditorMenu,
-    MinorAdjustMode,
-} from "../../types/const";
+import { DEFAULT_MAX_PROGRESS, EditorMenu, MinorAdjustMode } from "../../types/const";
 import { FileUtil } from "../../utils/file-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, {
-    type InputImageCanvasRef,
-} from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 
@@ -31,28 +25,17 @@ const MinorAdjustToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const inputImageCanvasRef = useRef<InputImageCanvasRef>(null);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [minorAdjustProcess, setMinorAdjustProcess] = useRecoilState(
-    minorAdjustProcessState,
-  );
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [minorAdjustProcess, setMinorAdjustProcess] = useRecoilState(minorAdjustProcessState);
   const [stageUrl, setStageUrl] = useState<string | undefined>(undefined);
   const minorAdjustParams = useRecoilValue(minorAdjustParamsState);
 
-  const [
-    currentMinorAdjustEraserTargetLines,
-    setCurrentMinorAdjustEraserTargetLines,
-  ] = useState<number[]>([]); // [x,y]
-  const [
-    currentMinorAdjustPenTargetLines,
-    setCurrentMinorAdjustPenTargetLines,
-  ] = useState<number[]>([]); // [x,y]
+  const [currentMinorAdjustEraserTargetLines, setCurrentMinorAdjustEraserTargetLines] = useState<number[]>([]); // [x,y]
+  const [currentMinorAdjustPenTargetLines, setCurrentMinorAdjustPenTargetLines] = useState<number[]>([]); // [x,y]
 
-  const [confirmedMinorAdjustTargetLines, setConfirmedMinorAdjustTargetLines] =
-    useState<{ points: number[]; lineWidth: number; mode: MinorAdjustMode }[]>(
-      [],
-    ); // points: [x1,y1,x2,y2...]
+  const [confirmedMinorAdjustTargetLines, setConfirmedMinorAdjustTargetLines] = useState<
+    { points: number[]; lineWidth: number; mode: MinorAdjustMode }[]
+  >([]); // points: [x1,y1,x2,y2...]
 
   const isCanceledRef = useRef(false);
   useKeyDownListener(
@@ -87,9 +70,7 @@ const MinorAdjustToolContent = () => {
   const undo = () => {
     if (confirmedMinorAdjustTargetLines.length === 0) return;
 
-    const newConfirmedMinorAdjustTargetLines = [
-      ...confirmedMinorAdjustTargetLines,
-    ];
+    const newConfirmedMinorAdjustTargetLines = [...confirmedMinorAdjustTargetLines];
     newConfirmedMinorAdjustTargetLines.pop();
     setConfirmedMinorAdjustTargetLines(newConfirmedMinorAdjustTargetLines);
     renderStage();
@@ -108,10 +89,7 @@ const MinorAdjustToolContent = () => {
     try {
       if (!currentInputImage?.file) return;
       if (!stageUrl) return;
-      const file = FileUtil.dataURLToFile(
-        stageUrl,
-        `line_removed_${currentInputImage.file.name}`,
-      );
+      const file = FileUtil.dataURLToFile(stageUrl, `line_removed_${currentInputImage.file.name}`);
       setCurrentOutputImage({ file, url: stageUrl });
 
       setOperationHistories((prev) => [
@@ -165,17 +143,9 @@ const MinorAdjustToolContent = () => {
   };
   const drawOnMouseMove = (x: number, y: number) => {
     if (minorAdjustParams.mode === MinorAdjustMode.eraser) {
-      setCurrentMinorAdjustEraserTargetLines([
-        ...currentMinorAdjustEraserTargetLines,
-        x,
-        y,
-      ]);
+      setCurrentMinorAdjustEraserTargetLines([...currentMinorAdjustEraserTargetLines, x, y]);
     } else {
-      setCurrentMinorAdjustPenTargetLines([
-        ...currentMinorAdjustPenTargetLines,
-        x,
-        y,
-      ]);
+      setCurrentMinorAdjustPenTargetLines([...currentMinorAdjustPenTargetLines, x, y]);
     }
   };
   const confirmOnMouseUp = () => {
@@ -207,9 +177,7 @@ const MinorAdjustToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            消しゴム又はペンを選択し、ネームを修正してください
-          </Typography>
+          <Typography width={"100%"}>消しゴム又はペンを選択し、ネームを修正してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>
@@ -227,12 +195,7 @@ const MinorAdjustToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateMinorAdjust}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateMinorAdjust} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
@@ -253,23 +216,16 @@ const MinorAdjustToolContent = () => {
                 }
                 isPenMode={minorAdjustParams.mode === "pen"}
               >
-                {confirmedMinorAdjustTargetLines.map(
-                  (confirmedMinorAdjustPenTargetLine, index) => (
-                    <Line
-                      key={`${confirmedMinorAdjustPenTargetLine.points[0] + confirmedMinorAdjustPenTargetLine.points[1]}-${index}`}
-                      points={confirmedMinorAdjustPenTargetLine.points}
-                      stroke={
-                        confirmedMinorAdjustPenTargetLine.mode ===
-                        MinorAdjustMode.pen
-                          ? "black"
-                          : "white"
-                      }
-                      strokeWidth={confirmedMinorAdjustPenTargetLine.lineWidth}
-                      lineCap="round"
-                      lineJoin="round"
-                    />
-                  ),
-                )}
+                {confirmedMinorAdjustTargetLines.map((confirmedMinorAdjustPenTargetLine, index) => (
+                  <Line
+                    key={`${confirmedMinorAdjustPenTargetLine.points[0] + confirmedMinorAdjustPenTargetLine.points[1]}-${index}`}
+                    points={confirmedMinorAdjustPenTargetLine.points}
+                    stroke={confirmedMinorAdjustPenTargetLine.mode === MinorAdjustMode.pen ? "black" : "white"}
+                    strokeWidth={confirmedMinorAdjustPenTargetLine.lineWidth}
+                    lineCap="round"
+                    lineJoin="round"
+                  />
+                ))}
                 {currentMinorAdjustEraserTargetLines.length > 0 && (
                   <Line
                     points={currentMinorAdjustEraserTargetLines}
@@ -293,9 +249,7 @@ const MinorAdjustToolContent = () => {
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

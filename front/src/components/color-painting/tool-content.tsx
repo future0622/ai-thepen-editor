@@ -5,13 +5,13 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    colorPaintingParamsState,
-    colorPaintingProcessState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  colorPaintingParamsState,
+  colorPaintingProcessState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -25,11 +25,8 @@ const ColorPaintingToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const colorPaintingRequestParams = useRecoilValue(colorPaintingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<{
@@ -42,9 +39,7 @@ const ColorPaintingToolContent = () => {
     areasOnly: [],
   });
 
-  const [colorPaintingProcess, setColorPaintingProcess] = useRecoilState(
-    colorPaintingProcessState,
-  );
+  const [colorPaintingProcess, setColorPaintingProcess] = useRecoilState(colorPaintingProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateColorPainting = async () => {
@@ -105,9 +100,7 @@ const ColorPaintingToolContent = () => {
     if (!currentInputImage?.file) return;
 
     // confirmedImageと一致するoutputImagesのインデックスを特定
-    const selectedIndex = outputImages.findIndex(
-      (outputImage) => outputImage === confirmedImage,
-    );
+    const selectedIndex = outputImages.findIndex((outputImage) => outputImage === confirmedImage);
 
     const imageUrl = URL.createObjectURL(confirmedImage);
     const file = new File([confirmedImage], currentInputImage.file.name, {
@@ -126,11 +119,8 @@ const ColorPaintingToolContent = () => {
         createdAt: new Date().toISOString(),
         filledImage: null,
         config: outputConfig.config,
-        referencedColored:
-          outputConfig.referencedColored[selectedIndex] ||
-          outputConfig.referencedColored[0],
-        areasOnly:
-          outputConfig.areasOnly[selectedIndex] || outputConfig.areasOnly[0],
+        referencedColored: outputConfig.referencedColored[selectedIndex] || outputConfig.referencedColored[0],
+        areasOnly: outputConfig.areasOnly[selectedIndex] || outputConfig.areasOnly[0],
       },
       ...prev.map((history) => history),
     ]);
@@ -157,12 +147,8 @@ const ColorPaintingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            ・下塗りしたい画像をアップロードしてください
-          </Typography>
-          <Typography width={"100%"}>
-            ・キャラクターを選択してください
-          </Typography>
+          <Typography width={"100%"}>・下塗りしたい画像をアップロードしてください</Typography>
+          <Typography width={"100%"}>・キャラクターを選択してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item />
@@ -180,12 +166,7 @@ const ColorPaintingToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateColorPainting}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateColorPainting} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
@@ -202,9 +183,7 @@ const ColorPaintingToolContent = () => {
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
       {/* CONFIRM DIALOG */}

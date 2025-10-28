@@ -9,17 +9,14 @@ import { Fragment, useRef } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    rightSideMenuState,
-    taggingParamsState,
-    taggingProcessState,
-    tagsState,
+  accessTokenState,
+  currentInputImageState,
+  rightSideMenuState,
+  taggingParamsState,
+  taggingProcessState,
+  tagsState,
 } from "../../states/global-state";
-import {
-    CANVAS_BACKGROUND_COLOR,
-    DEFAULT_MAX_PROGRESS,
-} from "../../types/const";
+import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
 import LinerProgressBar from "../common/liner-progress-bar";
 
@@ -28,8 +25,7 @@ const TaggingToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentImage = useRecoilValue(currentInputImageState);
   const taggingRequestParams = useRecoilValue(taggingParamsState);
-  const [taggingProcess, setTaggingProcess] =
-    useRecoilState(taggingProcessState);
+  const [taggingProcess, setTaggingProcess] = useRecoilState(taggingProcessState);
   const [tags, setTags] = useRecoilState(tagsState);
   const isCanceledRef = useRef(false);
 
@@ -41,11 +37,7 @@ const TaggingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const tags = await AIProcessRequest.tagging(
-        accessToken,
-        currentImage.file,
-        taggingRequestParams,
-      );
+      const tags = await AIProcessRequest.tagging(accessToken, currentImage.file, taggingRequestParams);
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setTaggingProcess((prev) => ({
@@ -55,9 +47,7 @@ const TaggingToolContent = () => {
         return;
       }
       setTags(tags.join(", "));
-      alert(
-        "タグ付処理が完了しました。タグ情報をコピーして、クリップボードにコピーしてください。",
-      );
+      alert("タグ付処理が完了しました。タグ情報をコピーして、クリップボードにコピーしてください。");
       setIsOpenRightSideMenu(true);
     } catch (error) {
       console.error(error);
@@ -114,12 +104,7 @@ const TaggingToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperateTagging}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperateTagging} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )
@@ -149,11 +134,7 @@ const TaggingToolContent = () => {
             <ExecuteButtonContainer
               executeButton={
                 <Tooltip title="クリップボードにコピー">
-                  <Button
-                    variant="contained"
-                    startIcon={<ContentCopyIcon />}
-                    onClick={handleCopyToClipboard}
-                  >
+                  <Button variant="contained" startIcon={<ContentCopyIcon />} onClick={handleCopyToClipboard}>
                     コピー
                   </Button>
                 </Tooltip>

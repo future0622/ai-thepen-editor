@@ -5,12 +5,12 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentOutputImageState,
-    operationHistoriesState,
-    paintingParamsState,
-    paintingProcessState,
-    rightSideMenuState,
+  accessTokenState,
+  currentOutputImageState,
+  operationHistoriesState,
+  paintingParamsState,
+  paintingProcessState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -23,17 +23,13 @@ const PaintingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const paintingRequestParams = useRecoilValue(paintingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
 
-  const [paintingProcess, setPaintingProcess] =
-    useRecoilState(paintingProcessState);
+  const [paintingProcess, setPaintingProcess] = useRecoilState(paintingProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperatePainting = async () => {
@@ -55,10 +51,7 @@ const PaintingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const generatedOutputs = await AIProcessRequest.painting(
-        accessToken,
-        paintingRequestParams,
-      );
+      const generatedOutputs = await AIProcessRequest.painting(accessToken, paintingRequestParams);
 
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
@@ -91,13 +84,9 @@ const PaintingToolContent = () => {
   const handleConfirmOutputImage = (confirmedImage: Blob) => {
     if (!paintingRequestParams.lineartImage) return;
     const imageUrl = URL.createObjectURL(confirmedImage);
-    const file = new File(
-      [confirmedImage],
-      paintingRequestParams.lineartImage.file.name,
-      {
-        type: confirmedImage.type,
-      },
-    );
+    const file = new File([confirmedImage], paintingRequestParams.lineartImage.file.name, {
+      type: confirmedImage.type,
+    });
     setOperationHistories((prev) => [
       {
         id: (prev.length + 1).toString(),
@@ -136,12 +125,8 @@ const PaintingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            ・線画と下塗りの画像をアップロードしてください
-          </Typography>
-          <Typography width={"100%"}>
-            ・キャラクターを選択してください
-          </Typography>
+          <Typography width={"100%"}>・線画と下塗りの画像をアップロードしてください</Typography>
+          <Typography width={"100%"}>・キャラクターを選択してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item />
@@ -169,12 +154,7 @@ const PaintingToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperatePainting}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperatePainting} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
@@ -191,9 +171,7 @@ const PaintingToolContent = () => {
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={4}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
       {/* CONFIRM DIALOG */}

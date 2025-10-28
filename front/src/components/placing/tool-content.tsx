@@ -5,12 +5,12 @@ import { Fragment, useRef } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    placingProcessState,
-    rightSideMenuState,
+  accessTokenState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  placingProcessState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -23,12 +23,9 @@ const PlacingToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
 
-  const [placingProcess, setPlacingProcess] =
-    useRecoilState(placingProcessState);
+  const [placingProcess, setPlacingProcess] = useRecoilState(placingProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperatePlacing = async () => {
@@ -126,26 +123,17 @@ const PlacingToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperatePlacing}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperatePlacing} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
             }
           >
-            {currentInputImage?.url && (
-              <ImageCanvas imageUrl={currentInputImage.url} />
-            )}
+            {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

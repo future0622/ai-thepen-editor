@@ -3,11 +3,11 @@ import { type FC, Fragment, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    upscaleParamsState,
+  accessTokenState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  upscaleParamsState,
 } from "../../states/global-state";
 import { EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -18,9 +18,7 @@ import OutputImageCanvas from "../common/output-image-canvas";
 const FinishBatchToolContent: FC = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const upscaleParams = useRecoilValue(upscaleParamsState);
 
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
@@ -31,11 +29,7 @@ const FinishBatchToolContent: FC = () => {
   const executeUpscale = async (file: File) => {
     if (!currentInputImage?.file) return;
     setCurrentStep("拡大処理中...");
-    const response = await AIProcessRequest.upscale(
-      accessToken,
-      currentInputImage.file,
-      upscaleParams,
-    );
+    const response = await AIProcessRequest.upscale(accessToken, currentInputImage.file, upscaleParams);
     if (response) {
       const blob = new Blob([response], { type: "image/png" });
       const upscaledFile = new File([blob], file.name, { type: "image/png" });
@@ -61,8 +55,7 @@ const FinishBatchToolContent: FC = () => {
   };
 
   const executePlacing = async (file: File) => {
-    if (!currentInputImage?.croppedArea || !currentInputImage?.originalSize)
-      return null;
+    if (!currentInputImage?.croppedArea || !currentInputImage?.originalSize) return null;
     setCurrentStep("ネームへの再配置処理中...");
     const response = await AIProcessRequest.placing(
       accessToken,
@@ -139,9 +132,7 @@ const FinishBatchToolContent: FC = () => {
           url: placingResult.url,
         });
       } else {
-        setCurrentStep(
-          "切り抜き情報がありません。ネームへの再配置処理をスキップします。",
-        );
+        setCurrentStep("切り抜き情報がありません。ネームへの再配置処理をスキップします。");
         setProgress(100);
 
         // 最終結果のみ履歴に追加
@@ -179,9 +170,7 @@ const FinishBatchToolContent: FC = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography>
-            拡大、背景透明化、ネームへの再配置を実行します
-          </Typography>
+          <Typography>拡大、背景透明化、ネームへの再配置を実行します</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>
@@ -203,26 +192,17 @@ const FinishBatchToolContent: FC = () => {
                   />
                 </Box>
               ) : (
-                <Button
-                  onClick={handleBatchProcess}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleBatchProcess} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
             }
           >
-            {currentInputImage?.url && (
-              <ImageCanvas imageUrl={currentInputImage.url} />
-            )}
+            {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

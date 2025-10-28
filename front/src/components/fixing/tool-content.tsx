@@ -7,22 +7,20 @@ import { Line } from "react-konva";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    canvasUiState,
-    currentInputImageState,
-    currentOutputImageState,
-    fixingDrawLineState,
-    fixingParamsState,
-    fixingProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  canvasUiState,
+  currentInputImageState,
+  currentOutputImageState,
+  fixingDrawLineState,
+  fixingParamsState,
+  fixingProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import { DrawUtil } from "../../utils/draw-util";
 import ExecuteButtonContainer from "../common/execute-button-container";
-import ImageCanvas, {
-    type InputImageCanvasRef,
-} from "../common/input-image-canvas-v2";
+import ImageCanvas, { type InputImageCanvasRef } from "../common/input-image-canvas-v2";
 import LinerProgressBar from "../common/liner-progress-bar";
 import OutputImageCanvas from "../common/output-image-canvas";
 import OutputSelectionDialog from "../common/output-selection-dialog";
@@ -34,21 +32,14 @@ const FixingToolContent = () => {
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const inputImageCanvasRef = useRef<InputImageCanvasRef>(null);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
-  const [fixingRequestParams, setFixingRequestParams] =
-    useRecoilState(fixingParamsState);
-  const [fixingDrawLine, setFixingDrawLine] =
-    useRecoilState(fixingDrawLineState);
+  const [fixingRequestParams, setFixingRequestParams] = useRecoilState(fixingParamsState);
+  const [fixingDrawLine, setFixingDrawLine] = useRecoilState(fixingDrawLineState);
   const [fixingProcess, setFixingProcess] = useRecoilState(fixingProcessState);
   const isCanceledRef = useRef(false);
-  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<
-    number[]
-  >([]); // [x,y]
+  const [currentFillTargetLines, setCurrentFillTargetLines] = useState<number[]>([]); // [x,y]
   const canvasState = useRecoilValue(canvasUiState);
 
   const handleOperateFixing = async () => {
@@ -62,11 +53,7 @@ const FixingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const fixedImages = await AIProcessRequest.fixing(
-        accessToken,
-        currentInputImage.file,
-        fixingRequestParams,
-      );
+      const fixedImages = await AIProcessRequest.fixing(accessToken, currentInputImage.file, fixingRequestParams);
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setFixingProcess((prev) => ({
@@ -216,9 +203,7 @@ const FixingToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            画像をアップロードして、編集指示を記入して下さい
-          </Typography>
+          <Typography width={"100%"}>画像をアップロードして、編集指示を記入して下さい</Typography>
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
@@ -227,11 +212,7 @@ const FixingToolContent = () => {
             <Typography>対象画像</Typography>
           </Grid>
           <Grid item xs={6} textAlign={"right"}>
-            <Button
-              onClick={handleResetConfirmLine}
-              variant="outlined"
-              sx={{ textColor: "black" }}
-            >
+            <Button onClick={handleResetConfirmLine} variant="outlined" sx={{ textColor: "black" }}>
               マスク領域をクリア
             </Button>
           </Grid>
@@ -247,12 +228,7 @@ const FixingToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperateFixing}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperateFixing} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )
@@ -277,18 +253,16 @@ const FixingToolContent = () => {
                       lineCap="round"
                     />
                   )}
-                  {fixingDrawLine.confirmedFillTargetLines.map(
-                    (confirmedFillTargetLine, index) => (
-                      <Line
-                        key={`${confirmedFillTargetLine.points[0] + confirmedFillTargetLine.points[1]}-${index}`}
-                        points={confirmedFillTargetLine.points}
-                        stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.5)}
-                        strokeWidth={confirmedFillTargetLine.lineWidth}
-                        lineCap="round"
-                        lineJoin="round"
-                      />
-                    ),
-                  )}
+                  {fixingDrawLine.confirmedFillTargetLines.map((confirmedFillTargetLine, index) => (
+                    <Line
+                      key={`${confirmedFillTargetLine.points[0] + confirmedFillTargetLine.points[1]}-${index}`}
+                      points={confirmedFillTargetLine.points}
+                      stroke={DrawUtil.getOpacifiedColor(RED_RGBA, 0.5)}
+                      strokeWidth={confirmedFillTargetLine.lineWidth}
+                      lineCap="round"
+                      lineJoin="round"
+                    />
+                  ))}
                 </ImageCanvas>
               )}
             </ExecuteButtonContainer>
@@ -296,9 +270,7 @@ const FixingToolContent = () => {
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
         {fixingRequestParams.refImages.length > 0 && (
           <>
@@ -307,11 +279,7 @@ const FixingToolContent = () => {
                 <Typography>参照画像</Typography>
               </Grid>
               <Grid item xs={6} textAlign={"right"}>
-                <Button
-                  onClick={handleResetRefImages}
-                  variant="outlined"
-                  sx={{ textColor: "black" }}
-                >
+                <Button onClick={handleResetRefImages} variant="outlined" sx={{ textColor: "black" }}>
                   参照画像をクリア
                 </Button>
               </Grid>

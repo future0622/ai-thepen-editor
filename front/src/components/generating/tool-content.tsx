@@ -5,14 +5,14 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    canvasUiState,
-    currentInputImageState,
-    currentOutputImageState,
-    generatingParamsState,
-    generatingProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  canvasUiState,
+  currentInputImageState,
+  currentOutputImageState,
+  generatingParamsState,
+  generatingProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -26,18 +26,13 @@ const GeneratingToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const generatingRequestParams = useRecoilValue(generatingParamsState);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
 
-  const [generatingProcess, setGeneratingProcess] = useRecoilState(
-    generatingProcessState,
-  );
+  const [generatingProcess, setGeneratingProcess] = useRecoilState(generatingProcessState);
   const [canvasState, setCanvasState] = useRecoilState(canvasUiState);
   const isCanceledRef = useRef(false);
 
@@ -156,9 +151,7 @@ const GeneratingToolContent = () => {
       <Grid container>
         <Grid item>
           <Typography width={"100%"}>・キャラクターを選択して下さい</Typography>
-          <Typography width={"100%"}>
-            ・ネームの様子を説明してください
-          </Typography>
+          <Typography width={"100%"}>・ネームの様子を説明してください</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item />
@@ -176,12 +169,7 @@ const GeneratingToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateGenerating}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateGenerating} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
@@ -197,9 +185,7 @@ const GeneratingToolContent = () => {
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
       {/* CONFIRM DIALOG */}

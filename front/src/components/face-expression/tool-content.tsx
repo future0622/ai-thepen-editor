@@ -5,13 +5,13 @@ import { Fragment, useRef } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    currentOutputImageState,
-    faceExpressionParamsState,
-    faceExpressionProcessState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  currentInputImageState,
+  currentOutputImageState,
+  faceExpressionParamsState,
+  faceExpressionProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -24,13 +24,9 @@ const FaceExpressionToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
   const faceExpressionRequestParams = useRecoilValue(faceExpressionParamsState);
-  const [faceExpressionProcess, setFaceExpressionProcess] = useRecoilState(
-    faceExpressionProcessState,
-  );
+  const [faceExpressionProcess, setFaceExpressionProcess] = useRecoilState(faceExpressionProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateFaceExpression = async () => {
@@ -131,28 +127,19 @@ const FaceExpressionToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateFaceExpression}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )
             }
           >
             <Typography>対象画像</Typography>
-            {currentInputImage?.url && (
-              <ImageCanvas imageUrl={currentInputImage.url} />
-            )}
+            {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
           </ExecuteButtonContainer>
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
     </Fragment>

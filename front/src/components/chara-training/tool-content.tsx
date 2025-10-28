@@ -13,15 +13,15 @@ import { Fragment } from "react/jsx-runtime";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    charaTrainingParamsState,
-    charaTrainingProcessState,
+  accessTokenState,
+  charaTrainingParamsState,
+  charaTrainingProcessState,
 } from "../../states/global-state";
 import {
-    CANVAS_BACKGROUND_COLOR,
-    DEFAULT_MAX_PROGRESS,
-    LAYOUT_HOVER_COLOR,
-    RIGHT_SIDEBAR_SELECTED_LINE_COLOR,
+  CANVAS_BACKGROUND_COLOR,
+  DEFAULT_MAX_PROGRESS,
+  LAYOUT_HOVER_COLOR,
+  RIGHT_SIDEBAR_SELECTED_LINE_COLOR,
 } from "../../types/const";
 import type { JobOrderDBSchema } from "../../types/jobTypes";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -31,15 +31,11 @@ const CharaTrainingToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const { user } = useAuth0();
   const charaTrainingRequestParams = useRecoilValue(charaTrainingParamsState);
-  const [selectedImageFileName, setSelectedImageFileName] = useState<
-    string | null
-  >(null);
+  const [selectedImageFileName, setSelectedImageFileName] = useState<string | null>(null);
   const [captionContent, setCaptionContent] = useState<string>("");
   const [jobStatus, setJobStatus] = useState<JobOrderDBSchema[]>([]);
   const [viewMode, setViewMode] = useState<"training" | "history">("training");
-  const [charaTrainingProcess, setCharaTrainingProcess] = useRecoilState(
-    charaTrainingProcessState,
-  );
+  const [charaTrainingProcess, setCharaTrainingProcess] = useRecoilState(charaTrainingProcessState);
   const isCanceledRef = useRef(false);
 
   useEffect(() => {
@@ -58,9 +54,7 @@ const CharaTrainingToolContent = () => {
   // 選択されたファイルが存在するかチェック
   useEffect(() => {
     if (selectedImageFileName !== null) {
-      const fileExists = charaTrainingRequestParams.imageFiles.some(
-        (file) => file.name === selectedImageFileName,
-      );
+      const fileExists = charaTrainingRequestParams.imageFiles.some((file) => file.name === selectedImageFileName);
       if (!fileExists) {
         setSelectedImageFileName(null);
       }
@@ -73,10 +67,7 @@ const CharaTrainingToolContent = () => {
       if (!user?.email || !accessToken) return;
 
       try {
-        const response = await AIProcessRequest.getJobStatus(
-          accessToken,
-          user.email,
-        );
+        const response = await AIProcessRequest.getJobStatus(accessToken, user.email);
         setJobStatus(response.jobs);
       } catch (error) {
         console.error("Failed to fetch initial job status:", error);
@@ -90,10 +81,7 @@ const CharaTrainingToolContent = () => {
     if (!user?.email || !accessToken) return;
 
     try {
-      const response = await AIProcessRequest.getJobStatus(
-        accessToken,
-        user.email,
-      );
+      const response = await AIProcessRequest.getJobStatus(accessToken, user.email);
       setJobStatus(response.jobs);
     } catch (error) {
       console.error("Failed to refresh job status:", error);
@@ -147,11 +135,7 @@ const CharaTrainingToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      await AIProcessRequest.executeLoraTraining(
-        accessToken,
-        user.email,
-        charaTrainingRequestParams,
-      );
+      await AIProcessRequest.executeLoraTraining(accessToken, user.email, charaTrainingRequestParams);
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setCharaTrainingProcess((prev) => ({
@@ -160,13 +144,8 @@ const CharaTrainingToolContent = () => {
         }));
         return;
       }
-      alert(
-        "学習処理のリクエストが完了しました。ジョブ履歴タブから進捗を確認できます。",
-      );
-      const response = await AIProcessRequest.getJobStatus(
-        accessToken,
-        user.email,
-      );
+      alert("学習処理のリクエストが完了しました。ジョブ履歴タブから進捗を確認できます。");
+      const response = await AIProcessRequest.getJobStatus(accessToken, user.email);
       setJobStatus(response.jobs);
     } catch (error: any) {
       console.error(error);
@@ -190,10 +169,7 @@ const CharaTrainingToolContent = () => {
 
     const captionFile = charaTrainingRequestParams.captionFiles.find((file) => {
       const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
-      const imageNameWithoutExt = selectedImageFileName.replace(
-        /\.[^/.]+$/,
-        "",
-      );
+      const imageNameWithoutExt = selectedImageFileName.replace(/\.[^/.]+$/, "");
       return fileNameWithoutExt === imageNameWithoutExt;
     });
 
@@ -261,12 +237,7 @@ const CharaTrainingToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperateTraining}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperateTraining} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )
@@ -276,13 +247,7 @@ const CharaTrainingToolContent = () => {
                 {charaTrainingRequestParams.imageFiles.map((file) => {
                   const hasCaptionMatch = hasMatchingCaption(file);
                   return (
-                    <Grid
-                      item
-                      key={file.name}
-                      xs={12 / 5}
-                      sm={12 / 5}
-                      md={12 / 5}
-                    >
+                    <Grid item key={file.name} xs={12 / 5} sm={12 / 5} md={12 / 5}>
                       <Box
                         position="relative"
                         onClick={() => {
@@ -357,14 +322,7 @@ const CharaTrainingToolContent = () => {
                   </Grid>
 
                   <Grid item xs={6}>
-                    <TextField
-                      fullWidth
-                      multiline
-                      rows={20}
-                      label="タグ"
-                      value={captionContent}
-                      variant="outlined"
-                    />
+                    <TextField fullWidth multiline rows={20} label="タグ" value={captionContent} variant="outlined" />
                   </Grid>
                 </Grid>
               );
@@ -418,8 +376,7 @@ const CharaTrainingToolContent = () => {
                         </Grid>
                         <Grid item xs={12}>
                           <Typography variant="body2">
-                            <strong>ジョブタイプ:</strong>{" "}
-                            {job.job_type || "N/A"}
+                            <strong>ジョブタイプ:</strong> {job.job_type || "N/A"}
                           </Typography>
                         </Grid>
                         <Grid item xs={12}>
@@ -429,8 +386,7 @@ const CharaTrainingToolContent = () => {
                         </Grid>
                         <Grid item xs={12}>
                           <Typography variant="body2">
-                            <strong>実行ユーザー:</strong>{" "}
-                            {job.execute_user_id || "N/A"}
+                            <strong>実行ユーザー:</strong> {job.execute_user_id || "N/A"}
                           </Typography>
                         </Grid>
                         <Grid item xs={12}>
@@ -453,9 +409,7 @@ const CharaTrainingToolContent = () => {
                               maxHeight: "200px",
                             }}
                           >
-                            {job.details
-                              ? JSON.stringify(job.details, null, 2)
-                              : "null"}
+                            {job.details ? JSON.stringify(job.details, null, 2) : "null"}
                           </Box>
                         </Grid>
                       </Grid>

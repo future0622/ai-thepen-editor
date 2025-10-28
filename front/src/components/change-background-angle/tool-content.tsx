@@ -5,13 +5,13 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    changeBackgroundAngleParamsState,
-    changeBackgroundAngleProcessState,
-    currentInputImageState,
-    currentOutputImageState,
-    operationHistoriesState,
-    rightSideMenuState,
+  accessTokenState,
+  changeBackgroundAngleParamsState,
+  changeBackgroundAngleProcessState,
+  currentInputImageState,
+  currentOutputImageState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -25,19 +25,12 @@ const ChangeBackgroundAngleToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
-  const changeBackgroundAngleParams = useRecoilValue(
-    changeBackgroundAngleParamsState,
-  );
-  const [changeProcess, setChangeProcess] = useRecoilState(
-    changeBackgroundAngleProcessState,
-  );
+  const changeBackgroundAngleParams = useRecoilValue(changeBackgroundAngleParamsState);
+  const [changeProcess, setChangeProcess] = useRecoilState(changeBackgroundAngleProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateChangeBackgroundAngle = async () => {
@@ -165,17 +158,13 @@ const ChangeBackgroundAngleToolContent = () => {
                 )
               }
             >
-              {currentInputImage?.url && (
-                <ImageCanvas imageUrl={currentInputImage.url} />
-              )}
+              {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
             </ExecuteButtonContainer>
           </Grid>
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
 

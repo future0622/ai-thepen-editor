@@ -4,29 +4,21 @@ import { Fragment, useRef } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    imageSearchParamsState,
-    imageSearchProcessState,
-    operationHistoriesState,
+  accessTokenState,
+  currentInputImageState,
+  imageSearchParamsState,
+  imageSearchProcessState,
+  operationHistoriesState,
 } from "../../states/global-state";
-import {
-    CANVAS_BACKGROUND_COLOR,
-    DEFAULT_MAX_PROGRESS,
-    EditorMenu,
-} from "../../types/const";
+import { CANVAS_BACKGROUND_COLOR, DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
 import LinerProgressBar from "../common/liner-progress-bar";
 
 const ImageSearchToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
-  const [currentImage, setCurrentImage] = useRecoilState(
-    currentInputImageState,
-  );
+  const [currentImage, setCurrentImage] = useRecoilState(currentInputImageState);
   const [imageSearchParams] = useRecoilState(imageSearchParamsState);
-  const [imageSearchProcess, setImageSearchProcess] = useRecoilState(
-    imageSearchProcessState,
-  );
+  const [imageSearchProcess, setImageSearchProcess] = useRecoilState(imageSearchProcessState);
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const isCanceledRef = useRef(false);
 
@@ -51,10 +43,7 @@ const ImageSearchToolContent = () => {
       isSubmitting: true,
     }));
     try {
-      const imageSearchImages = await AIProcessRequest.imageSearch(
-        accessToken,
-        { imageId: imageSearchParams.imageId },
-      );
+      const imageSearchImages = await AIProcessRequest.imageSearch(accessToken, { imageId: imageSearchParams.imageId });
       if (isCanceledRef.current === true) {
         isCanceledRef.current = false;
         setImageSearchProcess((prev) => ({
@@ -117,12 +106,7 @@ const ImageSearchToolContent = () => {
             />
           ) : (
             <>
-              <Button
-                onClick={handleOperateImageSearch}
-                variant="contained"
-                color="primary"
-                tabIndex={-1}
-              >
+              <Button onClick={handleOperateImageSearch} variant="contained" color="primary" tabIndex={-1}>
                 画像を取得
               </Button>
             </>

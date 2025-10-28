@@ -17,13 +17,10 @@ const CharaModelPredictionToolContent = () => {
     isSubmitting: false,
     progress: 0,
   });
-  const [charaModelPredictionParams, setCharaModelPredictionParams] =
-    useRecoilState(charaModelPredictionParamsState);
+  const [charaModelPredictionParams, setCharaModelPredictionParams] = useRecoilState(charaModelPredictionParamsState);
 
   const handleRemoveImage = (index: number) => {
-    const newImageUrls = charaModelPredictionParams.imageUrls.filter(
-      (_, i) => i !== index,
-    );
+    const newImageUrls = charaModelPredictionParams.imageUrls.filter((_, i) => i !== index);
     setCharaModelPredictionParams({ imageUrls: newImageUrls });
   };
 
@@ -77,9 +74,7 @@ const CharaModelPredictionToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            キャラクターモデル推定を行います
-          </Typography>
+          <Typography width={"100%"}>キャラクターモデル推定を行います</Typography>
         </Grid>
         <Grid item flex={1} />
         <Grid item></Grid>
@@ -98,12 +93,7 @@ const CharaModelPredictionToolContent = () => {
                   setProgress={setProgress}
                 />
               ) : (
-                <Button
-                  onClick={handleOperateFaceExpression}
-                  variant="contained"
-                  color="primary"
-                  tabIndex={-1}
-                >
+                <Button onClick={handleOperateFaceExpression} variant="contained" color="primary" tabIndex={-1}>
                   実行
                 </Button>
               )

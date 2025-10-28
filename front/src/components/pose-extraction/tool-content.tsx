@@ -5,10 +5,10 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-    accessTokenState,
-    currentInputImageState,
-    poseExtractionParamsState,
-    poseExtractionProcessState,
+  accessTokenState,
+  currentInputImageState,
+  poseExtractionParamsState,
+  poseExtractionProcessState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -19,9 +19,7 @@ import ThreeDToolContent from "../pose-extraction/three-d/tool-content";
 const PoseExtractionToolContent = () => {
   const accessToken = useRecoilValue(accessTokenState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [poseExtractionProcess, setPoseExtractionProcess] = useRecoilState(
-    poseExtractionProcessState,
-  );
+  const [poseExtractionProcess, setPoseExtractionProcess] = useRecoilState(poseExtractionProcessState);
   const poseExtractionRequestParams = useRecoilValue(poseExtractionParamsState);
   const isCanceledRef = useRef(false);
   const [isFetchedFbx, setIsFetchedFbx] = useState(false);
@@ -108,21 +106,14 @@ const PoseExtractionToolContent = () => {
                       setProgress={setProgress}
                     />
                   ) : (
-                    <Button
-                      onClick={handleOperatePoseExtraction}
-                      variant="contained"
-                      color="primary"
-                      tabIndex={-1}
-                    >
+                    <Button onClick={handleOperatePoseExtraction} variant="contained" color="primary" tabIndex={-1}>
                       実行
                     </Button>
                   )
                 }
               >
                 <Typography>対象画像</Typography>
-                {currentInputImage?.url && (
-                  <ImageCanvas imageUrl={currentInputImage.url} />
-                )}
+                {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
               </ExecuteButtonContainer>
             </Grid>
           </Grid>

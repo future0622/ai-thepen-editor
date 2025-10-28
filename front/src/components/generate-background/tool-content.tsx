@@ -5,13 +5,13 @@ import { Fragment, useRef, useState } from "react";
 import { useRecoilState, useRecoilValue, useSetRecoilState } from "recoil";
 import { AIProcessRequest } from "../../requests/ai-process-request";
 import {
-	accessTokenState,
-	currentInputImageState,
-	currentOutputImageState,
-	generateBackgroundParamsState,
-	generateBackgroundProcessState,
-	operationHistoriesState,
-	rightSideMenuState,
+  accessTokenState,
+  currentInputImageState,
+  currentOutputImageState,
+  generateBackgroundParamsState,
+  generateBackgroundProcessState,
+  operationHistoriesState,
+  rightSideMenuState,
 } from "../../states/global-state";
 import { DEFAULT_MAX_PROGRESS, EditorMenu } from "../../types/const";
 import ExecuteButtonContainer from "../common/execute-button-container";
@@ -25,19 +25,12 @@ const GenerateBackgroundToolContent = () => {
   const setOperationHistories = useSetRecoilState(operationHistoriesState);
   const setIsOpenRightSideMenu = useSetRecoilState(rightSideMenuState);
   const currentInputImage = useRecoilValue(currentInputImageState);
-  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(
-    currentOutputImageState,
-  );
-  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] =
-    useState(false);
+  const [currentOutputImage, setCurrentOutputImage] = useRecoilState(currentOutputImageState);
+  const [isOpenConfirmOutputImageDialog, setIsOpenConfirmOutputImageDialog] = useState(false);
   const [outputImages, setOutputImages] = useState<Blob[]>([]);
   const [outputConfig, setOutputConfig] = useState<string>("");
-  const generateBackgroundParams = useRecoilValue(
-    generateBackgroundParamsState,
-  );
-  const [generateProcess, setGenerateProcess] = useRecoilState(
-    generateBackgroundProcessState,
-  );
+  const generateBackgroundParams = useRecoilValue(generateBackgroundParamsState);
+  const [generateProcess, setGenerateProcess] = useRecoilState(generateBackgroundProcessState);
   const isCanceledRef = useRef(false);
 
   const handleOperateGenerateBackground = async () => {
@@ -134,9 +127,7 @@ const GenerateBackgroundToolContent = () => {
     <Fragment>
       <Grid container>
         <Grid item>
-          <Typography width={"100%"}>
-            実写画像をアップロードして下さい
-          </Typography>
+          <Typography width={"100%"}>実写画像をアップロードして下さい</Typography>
         </Grid>
       </Grid>
       <Grid container spacing={2} mt={1}>
@@ -156,28 +147,19 @@ const GenerateBackgroundToolContent = () => {
                     setProgress={setProgress}
                   />
                 ) : (
-                  <Button
-                    onClick={handleOperateGenerateBackground}
-                    variant="contained"
-                    color="primary"
-                    tabIndex={-1}
-                  >
+                  <Button onClick={handleOperateGenerateBackground} variant="contained" color="primary" tabIndex={-1}>
                     実行
                   </Button>
                 )
               }
             >
-              {currentInputImage?.url && (
-                <ImageCanvas imageUrl={currentInputImage.url} />
-              )}
+              {currentInputImage?.url && <ImageCanvas imageUrl={currentInputImage.url} />}
             </ExecuteButtonContainer>
           </Grid>
         </Grid>
         <Grid item xs={6}>
           <Typography>処理結果</Typography>
-          {currentOutputImage?.url && (
-            <OutputImageCanvas url={currentOutputImage.url} />
-          )}
+          {currentOutputImage?.url && <OutputImageCanvas url={currentOutputImage.url} />}
         </Grid>
       </Grid>
 
