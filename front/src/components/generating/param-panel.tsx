@@ -144,8 +144,10 @@ const GeneratingParamPanel = () => {
               <Tooltip
                 title={
                   <Typography fontSize={12}>
-                    ネームに近づける度合いを調整できます。デフォルト値6（推奨）<br />
-                    ・数値を上げる → 読み込んだネームに近い仕上がり<br />
+                    ネームに近づける度合いを調整できます。デフォルト値6（推奨）
+                    <br />
+                    ・数値を上げる → 読み込んだネームに近い仕上がり
+                    <br />
                     ・数値を下げる → AI学習したキャラクターデザインに近い仕上がり
                   </Typography>
                 }
@@ -197,7 +199,8 @@ const GeneratingParamPanel = () => {
               <Tooltip
                 title={
                   <Typography fontSize={12}>
-                    キャラクターを正しく生成するために必要な情報を指定します。<br />
+                    キャラクターを正しく生成するために必要な情報を指定します。
+                    <br />
                     （例：構図、キャラクターの目線、特徴タグなど）
                   </Typography>
                 }
@@ -260,7 +263,8 @@ const GeneratingParamPanel = () => {
                 <Tooltip
                   title={
                     <Typography fontSize={12}>
-                      日本語での入力が可能です。文章形式でも、単語を区切って入力しても認識されます。<br />
+                      日本語での入力が可能です。文章形式でも、単語を区切って入力しても認識されます。
+                      <br />
                       例：ブレザーを着た悲しんでいる男性・ブレザー、悲しい、男性
                     </Typography>
                   }
