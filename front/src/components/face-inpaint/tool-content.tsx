@@ -323,7 +323,7 @@ const FaceInpaintToolContent = () => {
                       lineJoin="round"
                     />
                   ))}
-                  </ImageCanvas>
+                </ImageCanvas>
               </ExecuteButtonContainer>
             )}
           </Grid>
