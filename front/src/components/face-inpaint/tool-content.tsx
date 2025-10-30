@@ -277,24 +277,24 @@ const FaceInpaintToolContent = () => {
             </Button>
           </Grid>
           <Grid item xs={12} mt={1}>
-            <ExecuteButtonContainer
-              executeButton={
-                faceInpaintProcess.isSubmitting ? (
-                  <LinerProgressBar
-                    currentProgress={faceInpaintProcess.progress}
-                    maxProgress={DEFAULT_MAX_PROGRESS}
-                    progressMilSec={1000}
-                    cancelProcess={cancelProcess}
-                    setProgress={setProgress}
-                  />
-                ) : (
-                  <Button onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
-                    実行
-                  </Button>
-                )
-              }
-            >
-              {currentInputImage?.url && (
+            {currentInputImage?.url && (
+              <ExecuteButtonContainer
+                executeButton={
+                  faceInpaintProcess.isSubmitting ? (
+                    <LinerProgressBar
+                      currentProgress={faceInpaintProcess.progress}
+                      maxProgress={DEFAULT_MAX_PROGRESS}
+                      progressMilSec={1000}
+                      cancelProcess={cancelProcess}
+                      setProgress={setProgress}
+                    />
+                  ) : (
+                    <Button onClick={handleOperateFaceInpaint} variant="contained" color="primary" tabIndex={-1}>
+                      実行
+                    </Button>
+                  )
+                }
+              >
                 <ImageCanvas
                   ref={inputImageCanvasRef}
                   imageUrl={currentInputImage.url}
@@ -323,9 +323,9 @@ const FaceInpaintToolContent = () => {
                       lineJoin="round"
                     />
                   ))}
-                </ImageCanvas>
-              )}
-            </ExecuteButtonContainer>
+                  </ImageCanvas>
+              </ExecuteButtonContainer>
+            )}
           </Grid>
         </Grid>
         <Grid item xs={6}>
